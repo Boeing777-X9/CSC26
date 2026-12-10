@@ -25,7 +25,7 @@ export default function SectionHeader({
   return (
     <div className={`flex flex-col ${alignment}`}>
       {kicker && (
-        <span className="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-[#FF8C32] bg-[#FF8C32]/10 border border-[#FF8C32]/30 mb-3">
+        <span className="text-xs font-mono font-semibold uppercase tracking-widest text-[#FF8C32] mb-2">
           {kicker}
         </span>
       )}

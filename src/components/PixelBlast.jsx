@@ -332,42 +332,27 @@ const PixelBlast = ({
   const speedRef = useRef(speed);
 
   const threeRef = useRef(null);
-  const prevConfigRef = useRef(null);
+  const autoPauseRef = useRef(autoPauseOffscreen);
+  autoPauseRef.current = autoPauseOffscreen;
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    speedRef.current = speed;
-    const needsReinitKeys = ['antialias', 'liquid', 'noiseAmount'];
-    const cfg = { antialias, liquid, noiseAmount };
-    let mustReinit = false;
-    if (!threeRef.current) mustReinit = true;
-    else if (prevConfigRef.current) {
-      for (const k of needsReinitKeys)
-        if (prevConfigRef.current[k] !== cfg[k]) {
-          mustReinit = true;
-          break;
-        }
-    }
-    if (mustReinit) {
-      if (threeRef.current) {
-        const t = threeRef.current;
-        t.resizeObserver?.disconnect();
-        cancelAnimationFrame(t.raf);
-        t.quad?.geometry.dispose();
-        t.material.dispose();
-        t.composer?.dispose();
-        t.renderer.dispose();
-        t.renderer.forceContextLoss();
-        if (t.renderer.domElement.parentElement === container) container.removeChild(t.renderer.domElement);
-        threeRef.current = null;
-      }
-      const canvas = document.createElement('canvas');
-      const renderer = new THREE.WebGLRenderer({
+    let disposed = false;
+    let raf = 0;
+
+    const canvas = document.createElement('canvas');
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
         canvas,
         antialias,
         alpha: true,
         powerPreference: 'high-performance'
       });
+    } catch {
+      return;
+    }
       renderer.domElement.style.width = '100%';
       renderer.domElement.style.height = '100%';
       renderer.domElement.style.display = 'block';
@@ -496,16 +481,24 @@ const PixelBlast = ({
         const { fx, fy, w, h } = mapToPixels(e);
         touch.addTouch({ x: fx / w, y: fy / h });
       };
+      const onContextLost = e => {
+        e.preventDefault();
+        cancelAnimationFrame(raf);
+      };
+      renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
       renderer.domElement.addEventListener('pointerdown', onPointerDown, {
         passive: true
       });
       renderer.domElement.addEventListener('pointermove', onPointerMove, {
         passive: true
       });
-      let raf = 0;
       const animate = () => {
-        if (autoPauseOffscreen && !visibilityRef.current.visible) {
+        if (disposed) return;
+        const gl = renderer.getContext();
+        if (!gl || gl.isContextLost()) return;
+        if (autoPauseRef.current && !visibilityRef.current.visible) {
           raf = requestAnimationFrame(animate);
+          if (threeRef.current) threeRef.current.raf = raf;
           return;
         }
         uniforms.uTime.value = timeOffset + clock.getElapsedTime() * speedRef.current;
@@ -525,7 +518,10 @@ const PixelBlast = ({
           });
           composer.render();
         } else renderer.render(scene, camera);
-        raf = requestAnimationFrame(animate);
+        if (!disposed) {
+          raf = requestAnimationFrame(animate);
+          if (threeRef.current) threeRef.current.raf = raf;
+        }
       };
       raf = requestAnimationFrame(animate);
       threeRef.current = {
@@ -544,48 +540,49 @@ const PixelBlast = ({
         touch,
         liquidEffect
       };
-    } else {
-      const t = threeRef.current;
-      t.uniforms.uShapeType.value = SHAPE_MAP[variant] ?? 0;
-      t.uniforms.uPixelSize.value = pixelSize * t.renderer.getPixelRatio();
-      t.uniforms.uColor.value.set(color);
-      t.uniforms.uScale.value = patternScale;
-      t.uniforms.uDensity.value = patternDensity;
-      t.uniforms.uPixelJitter.value = pixelSizeJitter;
-      t.uniforms.uEnableRipples.value = enableRipples ? 1 : 0;
-      t.uniforms.uRippleIntensity.value = rippleIntensityScale;
-      t.uniforms.uRippleThickness.value = rippleThickness;
-      t.uniforms.uRippleSpeed.value = rippleSpeed;
-      t.uniforms.uEdgeFade.value = edgeFade;
-      if (transparent) t.renderer.setClearAlpha(0);
-      else t.renderer.setClearColor(0x000000, 1);
-      if (t.liquidEffect) {
-        const uStrength = t.liquidEffect.uniforms?.get('uStrength');
-        if (uStrength) uStrength.value = liquidStrength;
-        const uFreq = t.liquidEffect.uniforms?.get('uFreq');
-        if (uFreq) uFreq.value = liquidWobbleSpeed;
-      }
-      if (t.touch) t.touch.radiusScale = liquidRadius;
-    }
-    prevConfigRef.current = cfg;
+
     return () => {
-      if (threeRef.current && mustReinit) return;
-      if (!threeRef.current) return;
-      const t = threeRef.current;
-      t.resizeObserver?.disconnect();
-      cancelAnimationFrame(t.raf);
-      t.quad?.geometry.dispose();
-      t.material.dispose();
-      t.composer?.dispose();
-      t.renderer.dispose();
-      t.renderer.forceContextLoss();
-      if (t.renderer.domElement.parentElement === container) container.removeChild(t.renderer.domElement);
+      disposed = true;
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost, false);
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      quad.geometry.dispose();
+      material.dispose();
+      composer?.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      if (renderer.domElement.parentElement === container) container.removeChild(renderer.domElement);
       threeRef.current = null;
     };
+  }, [antialias, liquid, noiseAmount]);
+
+  useEffect(() => {
+    speedRef.current = speed;
+    const t = threeRef.current;
+    if (!t) return;
+    t.uniforms.uShapeType.value = SHAPE_MAP[variant] ?? 0;
+    t.uniforms.uPixelSize.value = pixelSize * t.renderer.getPixelRatio();
+    t.uniforms.uColor.value.set(color);
+    t.uniforms.uScale.value = patternScale;
+    t.uniforms.uDensity.value = patternDensity;
+    t.uniforms.uPixelJitter.value = pixelSizeJitter;
+    t.uniforms.uEnableRipples.value = enableRipples ? 1 : 0;
+    t.uniforms.uRippleIntensity.value = rippleIntensityScale;
+    t.uniforms.uRippleThickness.value = rippleThickness;
+    t.uniforms.uRippleSpeed.value = rippleSpeed;
+    t.uniforms.uEdgeFade.value = edgeFade;
+    if (transparent) t.renderer.setClearAlpha(0);
+    else t.renderer.setClearColor(0x000000, 1);
+    if (t.liquidEffect) {
+      const uStrength = t.liquidEffect.uniforms?.get('uStrength');
+      if (uStrength) uStrength.value = liquidStrength;
+      const uFreq = t.liquidEffect.uniforms?.get('uFreq');
+      if (uFreq) uFreq.value = liquidWobbleSpeed;
+    }
+    if (t.touch) t.touch.radiusScale = liquidRadius;
   }, [
-    antialias,
-    liquid,
-    noiseAmount,
     pixelSize,
     patternScale,
     patternDensity,
@@ -599,7 +596,6 @@ const PixelBlast = ({
     liquidStrength,
     liquidRadius,
     liquidWobbleSpeed,
-    autoPauseOffscreen,
     variant,
     color,
     speed

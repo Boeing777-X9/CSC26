@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, createContext, useContext } from "react";
+import React, { useEffect, useState, createContext, useContext } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { gsap } from "gsap";
@@ -15,24 +15,27 @@ export default function SmoothScrollProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // Optimized Lenis configuration for responsive, buttery-smooth scrolling without drag lag
+    // Optimized Lenis configuration for buttery-smooth scrolling
     const lenis = new Lenis({
-      duration: 0.95,
+      duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 1.0,
-      touchMultiplier: 1.2,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.05,
       infinite: false,
     });
 
     lenis.on("scroll", ScrollTrigger.update);
+    setLenisInstance(lenis);
 
     const rafLoop = (time: number) => {
       lenis.raf(time);
@@ -44,8 +47,9 @@ export default function SmoothScrollProvider({
     return () => {
       cancelAnimationFrame(animId);
       lenis.destroy();
+      setLenisInstance(null);
     };
   }, []);
 
-  return <>{children}</>;
+  return <LenisContext.Provider value={lenisInstance}>{children}</LenisContext.Provider>;
 }

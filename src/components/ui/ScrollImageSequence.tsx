@@ -127,9 +127,6 @@ export default function ScrollImageSequence({
           style={{ opacity: textOpacity, y: textY }}
           className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#FF8C32]/40 bg-[#FF8C32]/10 px-4 py-1.5 font-sans text-xs font-bold text-[#FF8C32] mb-3">
-            PHOTO GALLERY
-          </div>
           <h2 className="font-sans text-3xl font-extrabold uppercase text-white sm:text-5xl tracking-tight text-center px-4 drop-shadow-lg">
             Life At CyberSpace Club
           </h2>
