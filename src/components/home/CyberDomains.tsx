@@ -33,9 +33,6 @@ export default function CyberDomains() {
 
       {/* Domain Focus Cards Header */}
       <div className="mx-auto max-w-6xl text-center mb-14">
-        <span className="inline-block px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-[#FF8C32] bg-[#FF8C32]/10 border border-[#FF8C32]/30 mb-3">
-          Cyber Specializations
-        </span>
         <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
           Pillars of CYBER SPACE CLUB
         </h2>

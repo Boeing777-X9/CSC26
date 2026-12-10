@@ -3,78 +3,94 @@
 import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-// Zero-allocation piecewise bezier interpolation for Tenbin scroll choreography
-function getTargetState(p: number, isDesktop: boolean) {
-  const sideX = isDesktop ? 2.35 : 1.2;
+interface TargetState {
+  x: number;
+  y: number;
+  z: number;
+  rotX: number;
+  rotY: number;
+  rotZ: number;
+  scale: number;
+  opacity: number;
+}
+
+// Harmonious, pace-calibrated bezier interpolation for Tenbin scroll choreography
+function getTargetState(p: number, isDesktop: boolean): TargetState {
+  const sideX = isDesktop ? 1.85 : 0.85;
   // Positioned comfortably above the club text and well below the navbar to avoid clipping
   const initialY = isDesktop ? 0.65 : 0.52;
   const initialScale = isDesktop ? 0.72 : 0.55;
-  const activeScale = isDesktop ? 1.20 : 0.85;
+  const activeScale = isDesktop ? 0.92 : 0.75;
 
-  if (p <= 0.15) {
-    // Stage 0: Hero above text -> Surprise swooping detachment
-    const t = Math.max(0, Math.min(1, p / 0.15));
+  if (p <= 0.16) {
+    // Stage 0: Hero above text -> Graceful settle into central focus
+    const t = Math.max(0, Math.min(1, p / 0.16));
     const ease = t * t * (3 - 2 * t);
     return {
       x: 0,
-      y: initialY + (0.0 - initialY) * ease,
-      z: 0.0 + 0.45 * ease,
-      rotX: 0.0 + 0.04 * ease,
-      rotY: 0.0 + 0.22 * ease,
-      rotZ: 0.0 - 0.03 * ease,
+      y: initialY + (0.12 - initialY) * ease,
+      z: 0.0 + 0.3 * ease,
+      rotX: 0.0 + 0.05 * ease,
+      rotY: 0.0 + 0.18 * ease,
+      rotZ: 0.0 - 0.02 * ease,
       scale: initialScale + (activeScale - initialScale) * ease,
+      opacity: 1,
     };
-  } else if (p <= 0.42) {
-    // Stage 1: Swooping to LEFT side, dynamic 3D banking (orange wing facing right)
-    const t = Math.max(0, Math.min(1, (p - 0.15) / (0.42 - 0.15)));
+  } else if (p <= 0.44) {
+    // Stage 1: Smooth drift to LEFT side alongside What We Offer, elegant 3D banking
+    const t = Math.max(0, Math.min(1, (p - 0.16) / (0.44 - 0.16)));
     const ease = t * t * (3 - 2 * t);
     return {
       x: 0.0 + (-sideX - 0.0) * ease,
-      y: 0.0 + (-0.05 - 0.0) * ease,
-      z: 0.45 + (0.2 - 0.45) * ease,
-      rotX: 0.04 + (-0.06 - 0.04) * ease,
-      rotY: 0.22 + (0.65 - 0.22) * ease,
-      rotZ: -0.03 + (-0.02 - -0.03) * ease,
-      scale: activeScale + (activeScale * 0.95 - activeScale) * ease,
+      y: 0.12 + (-0.02 - 0.12) * ease,
+      z: 0.3 + (0.15 - 0.3) * ease,
+      rotX: 0.05 + (-0.04 - 0.05) * ease,
+      rotY: 0.18 + (0.42 - 0.18) * ease,
+      rotZ: -0.02 + (-0.01 - -0.02) * ease,
+      scale: activeScale + (activeScale * 0.92 - activeScale) * ease,
+      opacity: 1,
     };
-  } else if (p <= 0.68) {
-    // Stage 2: Swooping across screen from LEFT to RIGHT, dynamic 3D banking (silver wing facing left)
-    const t = Math.max(0, Math.min(1, (p - 0.42) / (0.68 - 0.42)));
+  } else if (p <= 0.70) {
+    // Stage 2: Gentle cross-glide to right side, reversing banking angle
+    const t = Math.max(0, Math.min(1, (p - 0.44) / (0.70 - 0.44)));
     const ease = t * t * (3 - 2 * t);
     return {
       x: -sideX + (sideX - -sideX) * ease,
-      y: -0.05 + (0.0 - -0.05) * ease,
-      z: 0.2,
-      rotX: -0.06 + (0.06 - -0.06) * ease,
-      rotY: 0.65 + (-0.65 - 0.65) * ease,
-      rotZ: -0.02 + (0.02 - -0.02) * ease,
-      scale: activeScale * 0.95 + (activeScale * 0.98 - activeScale * 0.95) * ease,
+      y: -0.02 + (0.02 - -0.02) * ease,
+      z: 0.15,
+      rotX: -0.04 + (0.04 - -0.04) * ease,
+      rotY: 0.42 + (-0.42 - 0.42) * ease,
+      rotZ: -0.01 + (0.01 - -0.01) * ease,
+      scale: activeScale * 0.92 + (activeScale * 0.94 - activeScale * 0.92) * ease,
+      opacity: 1,
     };
-  } else if (p <= 0.88) {
-    // Stage 3: Swooping back from RIGHT into CENTER-TOP above Bento section
-    const t = Math.max(0, Math.min(1, (p - 0.68) / (0.88 - 0.68)));
+  } else if (p <= 0.86) {
+    // Stage 3: Glide from right back to upper center above WhatIsCyberSec section
+    const t = Math.max(0, Math.min(1, (p - 0.70) / (0.86 - 0.70)));
     const ease = t * t * (3 - 2 * t);
     return {
       x: sideX + (0.0 - sideX) * ease,
-      y: 0.0 + (1.1 - 0.0) * ease,
-      z: 0.2 + (-0.2 - 0.2) * ease,
-      rotX: 0.06 + (0.16 - 0.06) * ease,
-      rotY: -0.65 + (0.05 - -0.65) * ease,
-      rotZ: 0.02 + (0.0 - 0.02) * ease,
-      scale: activeScale * 0.98 + (initialScale * 1.15 - activeScale * 0.98) * ease,
+      y: 0.02 + (0.85 - 0.02) * ease,
+      z: 0.15 + (-0.15 - 0.15) * ease,
+      rotX: 0.04 + (0.12 - 0.04) * ease,
+      rotY: -0.42 + (0.0 - -0.42) * ease,
+      rotZ: 0.01 + (0.0 - 0.01) * ease,
+      scale: activeScale * 0.94 + (initialScale * 1.05 - activeScale * 0.94) * ease,
+      opacity: 1,
     };
   } else {
-    // Stage 4: Outro / Bottom of page into upper atmospheric fog
-    const t = Math.max(0, Math.min(1, (p - 0.88) / (1.0 - 0.88)));
+    // Stage 4: Outro / Near footer into upper atmospheric fog with smooth fade
+    const t = Math.max(0, Math.min(1, (p - 0.86) / (1.0 - 0.86)));
     const ease = t * t * (3 - 2 * t);
     return {
       x: 0,
-      y: 1.1 + (1.9 - 1.1) * ease,
-      z: -0.2 + (-1.0 - -0.2) * ease,
-      rotX: 0.16 + (0.05 - 0.16) * ease,
-      rotY: 0.05 + (0.0 - 0.05) * ease,
-      rotZ: 0,
-      scale: initialScale * 1.15 + (initialScale * 0.85 - initialScale * 1.15) * ease,
+      y: 0.85 + (1.6 - 0.85) * ease,
+      z: -0.15 + (-0.8 - -0.15) * ease,
+      rotX: 0.12 + (0.04 - 0.12) * ease,
+      rotY: 0.0,
+      rotZ: 0.0,
+      scale: initialScale * 1.05 + (initialScale * 0.65 - initialScale * 1.05) * ease,
+      opacity: Math.max(0, 1.0 - ease),
     };
   }
 }
@@ -108,7 +124,8 @@ export default function TenbinScrollShield() {
       powerPreference: "high-performance",
     });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // Optimized pixel ratio capped at 1.5 to slash GPU fillrate overhead while preserving razor sharpness
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
 
@@ -143,6 +160,11 @@ export default function TenbinScrollShield() {
     const shieldInnerGroup = new THREE.Group();
     shieldRootGroup.add(shieldInnerGroup);
 
+    // Material references for opacity transitions
+    let frontMaterial: THREE.MeshStandardMaterial | null = null;
+    let depthMaterial: THREE.MeshBasicMaterial | null = null;
+    let meshGeometry: THREE.BufferGeometry | null = null;
+
     // Load Club Logo Texture
     const textureLoader = new THREE.TextureLoader();
     textureLoader.load(
@@ -156,34 +178,32 @@ export default function TenbinScrollShield() {
 
         const planeWidth = 3.6;
         const planeHeight = planeWidth * (1011 / 1024);
-        const geometry = new THREE.PlaneGeometry(planeWidth, planeHeight, 16, 16);
+        meshGeometry = new THREE.PlaneGeometry(planeWidth, planeHeight, 1, 1);
 
         // Front Face Material
-        const material = new THREE.MeshStandardMaterial({
+        frontMaterial = new THREE.MeshStandardMaterial({
           map: texture,
           transparent: true,
           alphaTest: 0.02,
           roughness: 0.22,
           metalness: 0.75,
-          side: THREE.DoubleSide,
+          side: THREE.FrontSide,
         });
 
-        const shieldMesh = new THREE.Mesh(geometry, material);
+        const shieldMesh = new THREE.Mesh(meshGeometry, frontMaterial);
         shieldInnerGroup.add(shieldMesh);
 
-        // Bevel Silhouette Layer (physical 3D thickness)
-        const depthMaterial = new THREE.MeshStandardMaterial({
+        // Bevel Silhouette Layer (physical 3D thickness with lightweight BasicMaterial)
+        depthMaterial = new THREE.MeshBasicMaterial({
           map: texture,
           color: 0x111622,
           transparent: true,
           alphaTest: 0.05,
-          roughness: 0.5,
-          metalness: 0.9,
-          side: THREE.DoubleSide,
+          side: THREE.FrontSide,
         });
 
         for (let i = 1; i <= 2; i++) {
-          const depthMesh = new THREE.Mesh(geometry, depthMaterial);
+          const depthMesh = new THREE.Mesh(meshGeometry, depthMaterial);
           depthMesh.position.z = -i * 0.04;
           depthMesh.scale.set(1 - i * 0.005, 1 - i * 0.005, 1);
           shieldInnerGroup.add(depthMesh);
@@ -198,7 +218,7 @@ export default function TenbinScrollShield() {
     shieldInnerGroup.add(ringsGroup);
 
     // Ring 1: Glowing Cyber Ring
-    const ring1Geo = new THREE.RingGeometry(2.45, 2.47, 64);
+    const ring1Geo = new THREE.RingGeometry(2.45, 2.47, 48);
     const ring1Mat = new THREE.MeshBasicMaterial({
       color: 0xff7900,
       side: THREE.DoubleSide,
@@ -211,7 +231,7 @@ export default function TenbinScrollShield() {
     ringsGroup.add(ring1);
 
     // Ring 2: Outer Segmented Cyan-Silver Ring
-    const ring2Geo = new THREE.RingGeometry(3.05, 3.07, 64);
+    const ring2Geo = new THREE.RingGeometry(3.05, 3.07, 48);
     const ring2Mat = new THREE.MeshBasicMaterial({
       color: 0xcbd5e1,
       side: THREE.DoubleSide,
@@ -274,42 +294,62 @@ export default function TenbinScrollShield() {
       rotY: 0,
       rotZ: 0,
       scale: isDesktopInit ? 0.72 : 0.55,
+      opacity: 1,
     };
 
-    // 8. High-Performance Render Loop
-    let clock = new THREE.Clock();
+    // Cached scroll bounds to prevent layout thrashing inside requestAnimationFrame
+    let cachedMaxScroll = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+
+    const updateMaxScroll = () => {
+      cachedMaxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+    };
+
+    const layoutTimer = setTimeout(updateMaxScroll, 400);
+    const resizeObserver = new ResizeObserver(updateMaxScroll);
+    resizeObserver.observe(document.documentElement);
+
+    // 8. High-Performance Render Loop with Delta-Time Independence
+    const clock = new THREE.Clock();
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
 
+      const delta = Math.min(clock.getDelta(), 0.05);
       const elapsedTime = clock.getElapsedTime();
       const isDesktop = window.innerWidth >= 1024;
 
-      // Mouse lerp
-      mouse.x += (mouse.targetX - mouse.x) * 0.08;
-      mouse.y += (mouse.targetY - mouse.y) * 0.08;
+      // Mouse lerp with delta time
+      const mouseDamping = 1 - Math.exp(-10 * delta);
+      mouse.x += (mouse.targetX - mouse.x) * mouseDamping;
+      mouse.y += (mouse.targetY - mouse.y) * mouseDamping;
 
       // Update interactive mouse spotlight
       mouseSpotLight.position.x = mouse.x * 4;
       mouseSpotLight.position.y = mouse.y * 3;
 
-      // Calculate instantaneous scroll progress (0.0 to 1.0)
+      // Calculate instantaneous scroll progress mapped across page length
       const scrollY = window.scrollY || window.pageYOffset || 0;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
+      const progress = Math.min(1, Math.max(0, scrollY / cachedMaxScroll));
 
       // Retrieve target coordinates from piecewise choreography function
       const target = getTargetState(progress, isDesktop);
 
-      // Smooth direct lerp (responsive in BOTH directions with zero lag)
-      const lerpSpeed = 0.12;
-      current.x += (target.x - current.x) * lerpSpeed;
-      current.y += (target.y - current.y) * lerpSpeed;
-      current.z += (target.z - current.z) * lerpSpeed;
-      current.rotX += (target.rotX - current.rotX) * lerpSpeed;
-      current.rotY += (target.rotY - current.rotY) * lerpSpeed;
-      current.rotZ += (target.rotZ - current.rotZ) * lerpSpeed;
-      current.scale += (target.scale - current.scale) * lerpSpeed;
+      // Delta-time independent exponential damping for silky-smooth scroll tracking
+      const scrollDamping = 1 - Math.exp(-7.5 * delta);
+      current.x += (target.x - current.x) * scrollDamping;
+      current.y += (target.y - current.y) * scrollDamping;
+      current.z += (target.z - current.z) * scrollDamping;
+      current.rotX += (target.rotX - current.rotX) * scrollDamping;
+      current.rotY += (target.rotY - current.rotY) * scrollDamping;
+      current.rotZ += (target.rotZ - current.rotZ) * scrollDamping;
+      current.scale += (target.scale - current.scale) * scrollDamping;
+      current.opacity += (target.opacity - current.opacity) * scrollDamping;
 
       // Subtle hover oscillation
       const hoverY = Math.sin(elapsedTime * 1.5) * 0.035;
@@ -325,6 +365,20 @@ export default function TenbinScrollShield() {
       shieldRootGroup.rotation.z = current.rotZ;
 
       shieldRootGroup.scale.set(current.scale, current.scale, current.scale);
+
+      // Smooth opacity updates for outro
+      const safeOpacity = Math.max(0, Math.min(1, current.opacity));
+      if (frontMaterial) {
+        frontMaterial.opacity = safeOpacity;
+      }
+      if (depthMaterial) {
+        depthMaterial.opacity = safeOpacity;
+      }
+      ring1Mat.opacity = 0.45 * safeOpacity;
+      ring2Mat.opacity = 0.25 * safeOpacity;
+      particleMat.opacity = 0.6 * safeOpacity;
+
+      shieldRootGroup.visible = safeOpacity > 0.005;
 
       // Rotate Cyber HUD Rings
       ring1.rotation.z += 0.005;
@@ -344,7 +398,8 @@ export default function TenbinScrollShield() {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      updateMaxScroll();
     };
 
     window.addEventListener("resize", handleResize);
@@ -353,8 +408,21 @@ export default function TenbinScrollShield() {
     return () => {
       isDestroyed = true;
       cancelAnimationFrame(animationFrameId);
+      clearTimeout(layoutTimer);
+      resizeObserver.disconnect();
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("resize", handleResize);
+
+      // GPU Resource Cleanup
+      if (meshGeometry) meshGeometry.dispose();
+      if (frontMaterial) frontMaterial.dispose();
+      if (depthMaterial) depthMaterial.dispose();
+      ring1Geo.dispose();
+      ring1Mat.dispose();
+      ring2Geo.dispose();
+      ring2Mat.dispose();
+      particleGeo.dispose();
+      particleMat.dispose();
       renderer.dispose();
     };
   }, []);
@@ -363,9 +431,17 @@ export default function TenbinScrollShield() {
     <div
       ref={containerRef}
       className="fixed inset-0 z-20 pointer-events-none h-screen w-screen overflow-hidden"
+      style={{
+        contain: "strict",
+        transform: "translateZ(0)",
+      }}
       aria-hidden="true"
     >
-      <canvas ref={canvasRef} className="w-full h-full block" />
+      <canvas
+        ref={canvasRef}
+        className="w-full h-full block"
+        style={{ width: "100%", height: "100%" }}
+      />
     </div>
   );
 }

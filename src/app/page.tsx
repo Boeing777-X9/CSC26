@@ -14,7 +14,6 @@ import {
   Calendar,
   Lock,
   Sliders,
-  Sparkles,
 } from "lucide-react";
 
 // Dynamic imports for WebGL components to ensure clean hydration & performance
@@ -135,7 +134,6 @@ export default function HomePage() {
               }}
             />
             <span>{activeTheme.name}</span>
-            <Sparkles className="w-3.5 h-3.5 text-[#ff7900]" />
           </button>
         </aside>
 
@@ -160,7 +158,7 @@ export default function HomePage() {
 
             {/* Description */}
             <p className="font-sans text-sm sm:text-base leading-relaxed text-zinc-300 max-w-2xl mx-auto text-center">
-              The flagship student cybersecurity society — advancing offensive and defensive security,
+              The student driven cybersecurity club — advancing offensive and defensive security,
               CTF warfare, vulnerability research, and hands-on technical workshops.
             </p>
 

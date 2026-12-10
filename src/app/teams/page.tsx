@@ -70,7 +70,7 @@ const SectionHeader = ({ title }: { title: string }) => (
     whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
     viewport={{ once: false, amount: 0.3, margin: "0px 0px -80px 0px" }}
     transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-    className="relative mb-8 w-full flex flex-col items-center justify-center select-none"
+    className="relative mb-6 sm:mb-8 w-full flex flex-col items-center justify-center select-none"
   >
     <h2 className="font-cyber text-3xl sm:text-4xl md:text-5xl font-black uppercase text-center tracking-wider bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(255,140,50,0.4)] py-1">
       {title}
@@ -335,17 +335,17 @@ export default function TeamPage() {
   const execRest = execBoard.slice(2);
 
   return (
-    <div className="relative w-full pt-[120px] pb-20 text-[#eeeeee] overflow-x-hidden bg-transparent selection:bg-orange-500/30 selection:text-orange-200">
+    <div className="relative w-full pt-24 sm:pt-28 pb-16 text-[#eeeeee] overflow-x-hidden bg-transparent selection:bg-orange-500/30 selection:text-orange-200">
       
       {/* Background Ambient Glows */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-orange-500/20 via-amber-600/10 to-transparent rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute top-[35%] left-[-250px] w-[650px] h-[650px] bg-orange-600/15 rounded-full blur-[160px] pointer-events-none" />
       <div className="absolute top-[65%] right-[-250px] w-[650px] h-[650px] bg-orange-500/15 rounded-full blur-[160px] pointer-events-none" />
 
-      <div className="relative z-10 flex flex-col gap-24 justify-center items-center max-w-[1440px] mx-auto px-4 md:px-8">
+      <div className="relative z-10 flex flex-col gap-14 md:gap-16 justify-center items-center max-w-[1440px] mx-auto px-4 sm:px-6 md:px-8">
         
         {/* Main Header */}
-        <div className="flex flex-col justify-center items-center w-full my-8 relative">
+        <div className="flex flex-col justify-center items-center w-full mt-2 mb-2 relative">
           <div className="absolute inset-0 bg-orange-500/15 blur-3xl rounded-full scale-75 pointer-events-none" />
           <h1 className="text-5xl sm:text-7xl md:text-8xl font-black text-center tracking-tighter text-white drop-shadow-[0_0_35px_rgba(249,115,22,0.4)]">
             BEHIND THE <span className="bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">SCENES</span>
@@ -356,7 +356,7 @@ export default function TeamPage() {
         </div>
 
         {/* 1. Faculty Coordinators */}
-        <div className="relative flex flex-col items-center w-full p-8 md:p-12 rounded-3xl bg-neutral-950/40 border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.15)]">
+        <div className="relative flex flex-col items-center w-full p-6 sm:p-8 md:p-10 rounded-3xl bg-neutral-950/40 border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.15)]">
           <SectionHeader title="Faculty Coordinators" />
           <div className="flex flex-wrap justify-center items-center gap-6 sm:gap-8 w-full max-w-[1024px] mx-auto">
             {teamData["Faculty Coordinators"].map((member, i) => (
@@ -368,7 +368,7 @@ export default function TeamPage() {
         </div>
 
         {/* 2. DSW */}
-        <div className="relative flex flex-col items-center w-full p-8 md:p-12 rounded-3xl bg-neutral-950/40 border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.15)]">
+        <div className="relative flex flex-col items-center w-full p-6 sm:p-8 md:p-10 rounded-3xl bg-neutral-950/40 border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.15)]">
           <SectionHeader title="Directorate of Student's Welfare" />
           <div className="flex flex-wrap justify-center items-center gap-6 sm:gap-8 w-full max-w-[780px] mx-auto">
             {teamData["DSW"].map((member, i) => (
@@ -380,12 +380,12 @@ export default function TeamPage() {
         </div>
 
         {/* 3. Executive Board */}
-        <div className="relative flex flex-col items-center w-full my-4 p-8 md:p-12 rounded-3xl bg-gradient-to-b from-orange-500/15 via-neutral-950/60 to-black/80 border border-orange-500/30 backdrop-blur-2xl shadow-[0_8px_40px_rgba(249,115,22,0.15),inset_0_1px_1px_rgba(255,255,255,0.2)]">
+        <div className="relative flex flex-col items-center w-full p-6 sm:p-8 md:p-10 rounded-3xl bg-gradient-to-b from-orange-500/15 via-neutral-950/60 to-black/80 border border-orange-500/30 backdrop-blur-2xl shadow-[0_8px_40px_rgba(249,115,22,0.15),inset_0_1px_1px_rgba(255,255,255,0.2)]">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-[2px] bg-gradient-to-r from-transparent via-orange-500 to-transparent rounded-full" />
-          <SectionHeader title="Executive Board" />
+          <SectionHeader title="Executive Committee" />
 
           {/* Chair & Vice Chair */}
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-10 mb-10 w-full">
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-6 sm:gap-8 mb-8 w-full">
             {execTopTwo.map((member, i) => (
               <div className="w-[220px] h-[300px]" key={i}>
                 <FlipCard {...member} role={member.post} />
@@ -411,7 +411,7 @@ export default function TeamPage() {
           { title: "JOINT HEADS", data: teamData["Joint Heads"], maxW: "max-w-[1280px]" }, // 5 in a row
           { title: "SENIOR CO-ORDINATORS", data: teamData["Senior Co-ordinators"], maxW: "max-w-[1280px]" }, // 5 in a row
         ].map((section, idx) => (
-          <div key={idx} className="flex flex-col justify-center items-center w-full my-2">
+          <div key={idx} className="flex flex-col justify-center items-center w-full px-2 sm:px-4">
             <SectionHeader title={section.title} />
             <div className={`flex flex-wrap justify-center items-center gap-6 sm:gap-8 w-full ${section.maxW} mx-auto`}>
               {section.data.map((member, i) => (
