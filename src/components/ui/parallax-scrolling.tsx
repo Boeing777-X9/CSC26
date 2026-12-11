@@ -110,11 +110,7 @@ export function ParallaxScrolling({
 
       {/* Header Section */}
       <div className="relative z-10 mx-auto mb-16 max-w-4xl text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#ff7900]/30 bg-[#ff7900]/10 px-4 py-1.5 font-mono text-xs text-[#ff7900]">
-          <span className="h-2 w-2 rounded-full bg-[#ff7900] animate-pulse" />
-          PARALLAX SCROLLING EXHIBIT
-        </div>
-        <h2 className="mt-4 font-mono text-3xl font-extrabold uppercase tracking-tight sm:text-5xl text-white">
+        <h2 className="font-mono text-3xl font-extrabold uppercase tracking-tight sm:text-5xl text-white">
           {title}
         </h2>
         <p className="mt-4 font-mono text-sm text-zinc-400 sm:text-base">

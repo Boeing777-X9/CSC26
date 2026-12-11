@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
 import { lookupCertificate, VerifiedCertificate } from "@/lib/data/certificates";
-import { CanvasText } from "@/components/ui/canvas-text";
+import DrawLineText from "@/components/ui/draw-line-text";
 import CurvedTextLoop from "@/components/ui/curved-text-loop";
 import SpotlightCard from "@/components/ui/spotlight-card";
 import { 
   Calendar, Award, Download, Search, CheckCircle2, X, 
-  Sparkles, MapPin, Clock, AlertCircle, ExternalLink, ArrowRight,
+  MapPin, Clock, AlertCircle, ExternalLink, ArrowRight,
   Info, ChevronDown, ChevronUp, Trophy, Users, Gift, Mic, Tag, Shield
 } from "lucide-react";
 
@@ -22,17 +22,24 @@ export interface EventItem {
   date: string;
   time?: string;
   venue?: string;
+  teamSize?: string;
   description: string;
   status: "Upcoming" | "Ongoing" | "Completed";
   certificateAvailable?: boolean;
   poster: string;
   tags?: string[];
   prizePool?: string;
+  rules?: string;
+  rounds?: string;
+  schedule?: string;
   winners?: { position: number; name: string; prize?: string }[];
   judges?: string[];
   speaker?: string;
   extraDetails?: string;
 }
+
+const hasText = (v?: string | null): v is string =>
+  Boolean(v && v.trim() !== "" && v.trim() !== "-");
 
 const parseEventDate = (dateStr: string): number => {
   if (!dateStr) return 0;
@@ -66,23 +73,6 @@ export default function EventsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedEventForCertificate, setSelectedEventForCertificate] = useState<EventItem | null>(null);
 
-  const [headingFontSize, setHeadingFontSize] = useState(56);
-  
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 640) {
-        setHeadingFontSize(32);
-      } else if (window.innerWidth < 1024) {
-        setHeadingFontSize(48);
-      } else {
-        setHeadingFontSize(60);
-      }
-    };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -91,7 +81,17 @@ export default function EventsPage() {
   const [hasSearched, setHasSearched] = useState(false);
   const [certDownloaded, setCertDownloaded] = useState(false);
   const [showCertInput, setShowCertInput] = useState(false);
-  const [showMoreDetails, setShowMoreDetails] = useState(false);
+
+  useEffect(() => {
+    if (!selectedEventForCertificate) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedEventForCertificate(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedEventForCertificate]);
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -109,8 +109,15 @@ export default function EventsPage() {
             const isFuture = eventTime > Date.now();
             
             let status: "Upcoming" | "Ongoing" | "Completed" = "Completed";
-            if (item.registration_live) status = "Ongoing";
-            else if (isFuture) status = "Upcoming";
+            if (item.status === "Completed") {
+              status = "Completed";
+            } else if (item.status === "Ongoing" || item.registration_live) {
+              status = "Ongoing";
+            } else if (item.status === "Upcoming" || isFuture) {
+              status = "Upcoming";
+            } else {
+              status = "Completed";
+            }
 
             return {
               id: item.id,
@@ -120,18 +127,41 @@ export default function EventsPage() {
               date: item.date,
               time: item.time || "TBA",
               venue: item.venue || "MUJ Campus",
+              teamSize: item.team_size || item.teamSize || undefined,
+              prizePool: item.prize_pool || item.prizePool || undefined,
               description: item.description,
               status: status,
-              certificateAvailable: true,
+              certificateAvailable: item.certificate_available ?? true,
               poster: item.image || item.image_url || null,
               tags: item.type ? [item.type] : [],
+              rules: item.rules || undefined,
+              rounds: item.rounds || undefined,
+              schedule: item.schedule || undefined,
               winners: item.show_winners ? item.winners : [],
               extraDetails: item.whatsapp_group_link ? `Community Link: ${item.whatsapp_group_link}` : undefined
             };
           });
 
           mappedEvents.sort((a, b) => parseEventDate(b.date) - parseEventDate(a.date));
-          setEvents(mappedEvents);
+
+          // Deduplicate events with the same title (preferring non-"normal" / richer entries)
+          const dedupedMap = new Map<string, EventItem>();
+          for (const ev of mappedEvents) {
+            const key = (ev.title || "").trim().toLowerCase();
+            if (!key) continue;
+            const existing = dedupedMap.get(key);
+            if (!existing) {
+              dedupedMap.set(key, ev);
+            } else {
+              const existingIsNormal = existing.tags?.includes("normal");
+              const currentIsNormal = ev.tags?.includes("normal");
+              if (existingIsNormal && !currentIsNormal) {
+                dedupedMap.set(key, ev);
+              }
+            }
+          }
+
+          setEvents(Array.from(dedupedMap.values()));
         }
       } catch (err) {
         console.error("Error fetching Supabase events:", err);
@@ -159,10 +189,19 @@ export default function EventsPage() {
   }, [events, selectedYear, searchQuery]);
 
   const upcomingEvents = useMemo(() => {
-    return events.filter(
-      (e) => e.status === "Upcoming" || e.status === "Ongoing" || e.year === "2026"
-    );
-  }, [events]);
+    return events.filter((e) => {
+      const isUpcomingOrOngoing = e.status === "Upcoming" || e.status === "Ongoing";
+      if (!isUpcomingOrOngoing) return false;
+
+      const matchesSearch = !searchQuery ||
+        (e.title && e.title.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (e.description && e.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (e.category && e.category.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (e.tags && e.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase())));
+
+      return matchesSearch;
+    });
+  }, [events, searchQuery]);
 
   const availableYears = useMemo(() => {
     const ySet = new Set<string>();
@@ -173,7 +212,7 @@ export default function EventsPage() {
         if (match) ySet.add(match[0]);
       }
     });
-    const order = ["2026", "2025", "2024", "All"];
+    const order = ["2027", "2026", "2025", "2024", "All"];
     order.forEach((y) => {
       if (y !== "All") ySet.add(y);
     });
@@ -186,7 +225,6 @@ export default function EventsPage() {
     setHasSearched(false);
     setVerifiedCert(null);
     setShowCertInput(false);
-    setShowMoreDetails(false);
   };
 
   const handleSearchRegistration = (e: React.FormEvent) => {
@@ -226,18 +264,49 @@ export default function EventsPage() {
         
         <div className="text-center max-w-4xl mx-auto flex flex-col items-center justify-center">
           <div className="w-full flex items-center justify-center min-h-[90px] sm:min-h-[120px]">
-            <CanvasText 
+            <DrawLineText 
               text="Events & Certificates"
-              fontSize={headingFontSize}
-              fontWeight={900}
-              color="#ffffff"
-              density={2}
-              scatter={40}
-              loadDuration={0.8}
-              morphDuration={1.2}
-              magnetic={0.35}
-              className="h-[90px] sm:h-[120px] w-full"
+              color="#ff7900"
+              className="mx-auto"
             />
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-gradient-to-r from-white/[0.08] via-white/[0.04] to-white/[0.08] p-2 sm:p-2.5 px-4 sm:px-5 rounded-3xl sm:rounded-full border border-white/15 hover:border-white/25 backdrop-blur-2xl my-4 shadow-[0_8px_32px_0_rgba(0,0,0,0.6),inset_0_1px_1px_0_rgba(255,255,255,0.25)] transition-all duration-500">
+          <div className="flex items-center gap-2 overflow-x-auto sm:overflow-visible w-full sm:w-auto py-1 sm:py-0 no-scrollbar">
+            {availableYears.map((year) => (
+              <button
+                key={year}
+                onClick={() => setSelectedYear(year)}
+                className={`px-5 py-2 rounded-full text-xs font-bold font-mono transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                  selectedYear === year
+                    ? "bg-gradient-to-r from-[#ff7900] via-[#ff8c1a] to-[#ffa022] text-black shadow-[0_0_20px_rgba(255,121,0,0.6),inset_0_1px_2px_rgba(255,255,255,0.6)]"
+                    : "bg-white/[0.05] hover:bg-white/[0.14] text-slate-300 hover:text-white border border-white/10 hover:border-white/30 backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]"
+                }`}
+              >
+                {year === "All" ? "All Events" : year}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full sm:w-80">
+            <Search className="w-4 h-4 absolute left-3.5 top-2.5 text-[#ff7900] drop-shadow-[0_0_8px_rgba(255,121,0,0.7)] pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search events by title, tag, venue..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-9 py-2 bg-black/50 border border-white/15 focus:border-[#ff7900] rounded-full text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ff7900]/40 backdrop-blur-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.7)] transition-all font-sans"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 top-2 p-0.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                title="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -299,48 +368,10 @@ export default function EventsPage() {
           )}
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#161922]/80 p-3 rounded-2xl border border-slate-800 backdrop-blur-md">
-          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-            {availableYears.map((year) => (
-              <button
-                key={year}
-                onClick={() => setSelectedYear(year)}
-                className={`px-5 py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer whitespace-nowrap ${
-                  selectedYear === year
-                    ? "bg-[#ff7900] text-black shadow-[0_0_15px_rgba(255,121,0,0.4)]"
-                    : "bg-black/40 text-slate-400 border border-slate-800 hover:text-white hover:border-slate-700"
-                }`}
-              >
-                {year === "All" ? "All Events" : `${year} Events`}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#ff7900] pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Search events by title, tag, venue..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-9 py-2.5 bg-black/70 border border-slate-800 focus:border-[#ff7900] rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-[#ff7900]/40 transition-all font-sans"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-2.5 p-0.5 rounded-full text-slate-400 hover:text-white hover:bg-zinc-800 transition-colors"
-                title="Clear search"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
-
         {loading ? (
           <div className="flex items-center justify-center py-20 text-[#ff7900]">
             <span className="animate-pulse font-mono tracking-widest uppercase flex items-center gap-2 text-sm">
-              <Sparkles className="w-4 h-4" /> Fetching CYBER SPACE CLUB Events...
+              Fetching CYBER SPACE CLUB Events...
             </span>
           </div>
         ) : (
@@ -413,291 +444,264 @@ export default function EventsPage() {
         )}
       </div>
 
-      {selectedEventForCertificate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-5xl h-[90vh] max-h-[640px] bg-[#0d0e15] border border-[#ff7900]/40 rounded-3xl p-5 sm:p-6 shadow-2xl overflow-hidden flex flex-col justify-between">
-            
+      {selectedEventForCertificate && (() => {
+        const ev = selectedEventForCertificate;
+        const isUpcomingOrOngoing = ev.status === "Upcoming" || ev.status === "Ongoing";
+        const showCategory = hasText(ev.category) && ev.category.trim().toLowerCase() !== "general";
+        const metaFields = [
+          { label: "Date", value: ev.date },
+          { label: "Venue", value: ev.venue },
+          { label: "Team Size", value: ev.teamSize },
+          { label: "Prize Pool", value: ev.prizePool },
+        ].filter((item) => hasText(item.value));
+
+        const hasInlineDetails = Boolean(
+          hasText(ev.rules) ||
+          hasText(ev.rounds) ||
+          hasText(ev.schedule) ||
+          (ev.winners && ev.winners.length > 0) ||
+          (ev.judges && ev.judges.length > 0) ||
+          hasText(ev.speaker) ||
+          hasText(ev.extraDetails)
+        );
+
+        return (
+          <div
+            onClick={() => setSelectedEventForCertificate(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+          >
             <div
-              className="absolute inset-0 z-0 opacity-15 pointer-events-none bg-cover bg-center filter blur-3xl transform scale-110"
-              style={{
-                backgroundImage: `url(${selectedEventForCertificate.poster ? getOptimizedImage(selectedEventForCertificate.poster) : placeholderImage})`,
-              }}
-            />
-            <div className="absolute inset-0 z-0 bg-gradient-to-b from-[#0d0e15]/95 via-[#0d0e15]/90 to-[#0d0e15] pointer-events-none" />
-
-            <button
-              onClick={() => setSelectedEventForCertificate(null)}
-              className="absolute top-4 right-4 z-30 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-zinc-800 transition-colors shrink-0 cursor-pointer"
-              title="Close modal"
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-5xl max-h-[90vh] md:h-[600px] bg-[#0d0d0d] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row"
             >
-              <X className="w-5 h-5" />
-            </button>
+              <button
+                type="button"
+                onClick={() => setSelectedEventForCertificate(null)}
+                className="absolute top-4 right-4 z-30 p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
 
-            <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 h-full items-stretch overflow-hidden">
-              
-              <div className="bg-black/70 rounded-2xl border border-zinc-800/80 p-3 sm:p-4 flex flex-col items-center justify-center relative overflow-hidden h-full">
-                <div className="relative w-full h-full max-h-[520px] flex items-center justify-center">
-                  <img
-                    src={selectedEventForCertificate.poster ? getOptimizedImage(selectedEventForCertificate.poster) : placeholderImage}
-                    alt={selectedEventForCertificate.title}
-                    loading="lazy"
-                    className="max-h-full max-w-full object-contain rounded-xl border border-[#ff7900]/30 shadow-[0_0_30px_rgba(255,121,0,0.15)]"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = placeholderImage;
-                    }}
-                  />
-                </div>
+              {/* LEFT: Edge-to-edge poster sized to fit without cropping or bars */}
+              <div className="relative w-full max-h-[50vh] md:max-h-none md:h-full md:w-auto md:max-w-[50%] shrink-0 overflow-hidden bg-black flex items-center justify-center">
+                <img
+                  src={ev.poster ? getOptimizedImage(ev.poster) : placeholderImage}
+                  alt={ev.title}
+                  loading="lazy"
+                  className="w-full h-full md:w-auto md:h-full object-contain block"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = placeholderImage;
+                  }}
+                />
               </div>
 
-              <div className="flex flex-col justify-between h-full space-y-4 overflow-y-auto pr-1">
-                
-                <div className="space-y-3.5">
-                  <div className="flex items-center gap-2 pr-10">
-                    <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#ff7900]/20 text-[#ff7900] border border-[#ff7900]/40">
-                      {selectedEventForCertificate.category}
-                    </span>
-                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                      {selectedEventForCertificate.status}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                      {selectedEventForCertificate.title}
-                    </h2>
-                    <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
-                      {selectedEventForCertificate.description}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#161922]/90 p-3 rounded-xl border border-zinc-800/80 text-xs font-mono text-slate-300">
-                    <div className="flex items-center gap-2.5">
-                      <Calendar className="w-4 h-4 text-[#ff7900] shrink-0" />
-                      <div>
-                        <div className="text-[10px] text-zinc-500 uppercase">Date</div>
-                        <div className="font-semibold text-white">{selectedEventForCertificate.date}</div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <MapPin className="w-4 h-4 text-[#ff7900] shrink-0" />
-                      <div>
-                        <div className="text-[10px] text-zinc-500 uppercase">Venue</div>
-                        <div className="font-semibold text-white truncate">{selectedEventForCertificate.venue}</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {selectedEventForCertificate.tags && selectedEventForCertificate.tags.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      {selectedEventForCertificate.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-2.5 py-0.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] font-medium text-slate-400"
-                        >
-                          #{tag}
-                        </span>
-                      ))}
-                    </div>
+              {/* RIGHT: Editorial content */}
+              <div className="flex-1 min-w-0 p-6 sm:p-8 flex flex-col overflow-y-auto h-full font-sans">
+                {/* 1. Status line */}
+                <div className="flex items-center gap-2 pr-10 text-xs text-zinc-400">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      isUpcomingOrOngoing ? "bg-[#ff7900]" : "bg-zinc-500"
+                    }`}
+                  />
+                  <span>{ev.status}</span>
+                  {showCategory && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>{ev.category}</span>
+                    </>
                   )}
                 </div>
 
-                {selectedEventForCertificate.status === "Upcoming" || selectedEventForCertificate.status === "Ongoing" ? (
-                  <div className="pt-4 border-t border-zinc-800/80">
-                    <button
-                      onClick={() => router.push(`/events/forms?eventId=${selectedEventForCertificate.id}`)}
-                      className="w-full py-3.5 px-6 bg-gradient-to-r from-[#ff7900] via-[#ffa856] to-[#ff7900] text-black font-extrabold rounded-xl hover:shadow-[0_0_25px_rgba(255,121,0,0.5)] transition-all flex items-center justify-center gap-2.5 cursor-pointer text-sm uppercase tracking-wider group"
-                    >
-                      <span>Register Now</span>
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <div className="space-y-2 pt-2 border-t border-zinc-800/80">
-                      <button
-                        onClick={() => setShowMoreDetails(!showMoreDetails)}
-                        className="w-full py-2.5 px-4 bg-zinc-900/90 border border-zinc-800 hover:border-[#ff7900]/50 text-slate-200 hover:text-white rounded-xl font-mono text-xs font-bold transition-all flex items-center justify-between cursor-pointer group"
-                      >
-                        <span className="flex items-center gap-2">
-                          <Info className="w-4 h-4 text-[#ff7900] group-hover:scale-110 transition-transform" />
-                          <span>More Details</span>
-                        </span>
-                        {showMoreDetails ? (
-                          <ChevronUp className="w-4 h-4 text-slate-400" />
-                        ) : (
-                          <ChevronDown className="w-4 h-4 text-slate-400" />
-                        )}
-                      </button>
+                {/* 2. Title */}
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-2 pr-6">
+                  {ev.title}
+                </h2>
 
-                      {showMoreDetails && (
-                        <div className="bg-[#161922]/90 border border-zinc-800 rounded-xl p-4 space-y-3 animate-in fade-in duration-150 text-xs font-mono text-slate-300 max-h-48 overflow-y-auto">
-                          {Boolean(
-                            selectedEventForCertificate.prizePool ||
-                            (selectedEventForCertificate.winners && selectedEventForCertificate.winners.length > 0) ||
-                            (selectedEventForCertificate.judges && selectedEventForCertificate.judges.length > 0) ||
-                            selectedEventForCertificate.speaker ||
-                            selectedEventForCertificate.extraDetails
-                          ) ? (
-                            <>
-                              {selectedEventForCertificate.prizePool && (
-                                <div className="flex items-center gap-2 text-[#ff7900] bg-[#ff7900]/10 p-2.5 rounded-lg border border-[#ff7900]/20">
-                                  <Gift className="w-4 h-4 shrink-0 text-[#ff7900]" />
-                                  <span className="font-bold">Prize Pool:</span>
-                                  <span className="font-sans font-bold text-white">{selectedEventForCertificate.prizePool}</span>
-                                </div>
-                              )}
-
-                              {selectedEventForCertificate.winners && selectedEventForCertificate.winners.length > 0 && (
-                                <div className="space-y-1.5 pt-1">
-                                  <div className="flex items-center gap-2 font-bold text-amber-400">
-                                    <Trophy className="w-4 h-4 shrink-0" />
-                                    <span>Winners & Leaderboard</span>
-                                  </div>
-                                  <div className="space-y-1">
-                                    {selectedEventForCertificate.winners.map((w, idx) => (
-                                      <div key={idx} className="flex items-center justify-between bg-black/40 px-3 py-1.5 rounded-lg border border-zinc-800/60">
-                                        <span className="font-bold text-white">{w.position}: <span className="font-normal text-slate-300">{w.name}</span></span>
-                                        {w.prize && <span className="text-[#ff7900] text-[11px] font-bold">{w.prize}</span>}
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-
-                              {selectedEventForCertificate.judges && selectedEventForCertificate.judges.length > 0 && (
-                                <div className="space-y-1.5 pt-1">
-                                  <div className="flex items-center gap-2 font-bold text-sky-400">
-                                    <Users className="w-4 h-4 shrink-0" />
-                                    <span>Judges & Evaluation Panel</span>
-                                  </div>
-                                  <div className="flex flex-wrap gap-1.5">
-                                    {selectedEventForCertificate.judges.map((j, idx) => (
-                                      <span key={idx} className="px-2.5 py-1 rounded-md bg-sky-950/40 border border-sky-800/40 text-[11px] text-sky-200">
-                                        {j}
-                                      </span>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-
-                              {selectedEventForCertificate.speaker && (
-                                <div className="flex items-center gap-2 pt-1">
-                                  <Mic className="w-4 h-4 text-[#ff7900] shrink-0" />
-                                  <span className="text-zinc-400">Speaker / Host:</span>
-                                  <span className="text-white font-semibold">{selectedEventForCertificate.speaker}</span>
-                                </div>
-                              )}
-
-                              {selectedEventForCertificate.extraDetails && (
-                                <div className="pt-2 text-slate-400 text-[11px] leading-relaxed border-t border-zinc-800/60 flex items-start gap-1.5 font-sans">
-                                  <Sparkles className="w-3.5 h-3.5 text-[#ff7900] shrink-0 mt-0.5" />
-                                  <span>{selectedEventForCertificate.extraDetails}</span>
-                                </div>
-                              )}
-                            </>
-                          ) : (
-                            <div className="py-2 text-center text-zinc-500 font-mono text-xs flex items-center justify-center gap-2">
-                              <Info className="w-4 h-4 text-zinc-600" />
-                              <span>no more info</span>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-3 pt-1">
-                      {!showCertInput ? (
-                        <button
-                          onClick={() => setShowCertInput(true)}
-                          className="w-full py-3 px-5 bg-gradient-to-r from-zinc-900 via-[#161922] to-zinc-900 border border-[#ff7900]/50 hover:border-[#ff7900] text-white font-bold rounded-xl hover:shadow-[0_0_20px_rgba(255,121,0,0.3)] transition-all flex items-center justify-center gap-2 cursor-pointer text-xs font-mono uppercase tracking-wider group"
-                        >
-                          <Award className="w-4 h-4 text-[#ff7900] group-hover:scale-110 transition-transform" />
-                          <span>Download Certificate</span>
-                        </button>
-                      ) : (
-                        <div className="bg-[#161922]/90 p-4 rounded-xl border border-zinc-800/80 space-y-3 animate-in fade-in duration-150">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-xs font-bold text-white font-mono">
-                              <Award className="w-4 h-4 text-[#ff7900]" />
-                              <span>Enter Registration No</span>
-                            </div>
-                            <button
-                              onClick={() => setShowCertInput(false)}
-                              className="text-[11px] text-zinc-400 hover:text-white underline"
-                            >
-                              Cancel
-                            </button>
-                          </div>
-
-                          <form onSubmit={handleSearchRegistration} className="space-y-2">
-                            <div className="flex gap-2">
-                              <input
-                                type="text"
-                                placeholder="e.g. 249301045"
-                                value={searchRegNo}
-                                onChange={(e) => setSearchRegNo(e.target.value)}
-                                className="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-zinc-700 text-xs text-white font-mono focus:border-[#ff7900] focus:outline-none"
-                              />
-                              <button
-                                type="submit"
-                                className="px-4 py-2 rounded-xl text-xs font-mono font-bold bg-[#ff7900] text-black hover:bg-white transition-colors uppercase cursor-pointer flex items-center gap-1 shrink-0"
-                              >
-                                <Search className="w-3.5 h-3.5" />
-                                <span>Verify</span>
-                              </button>
-                            </div>
-                          </form>
-
-                          {hasSearched && (
-                            <div className="pt-1">
-                              {verifiedCert ? (
-                                <div className="bg-emerald-950/40 border border-emerald-500/40 p-3 rounded-xl space-y-2">
-                                  <div className="flex items-center justify-between text-xs text-emerald-400 font-bold font-mono">
-                                    <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> VERIFIED</span>
-                                    <span className="text-[10px] text-zinc-400">{verifiedCert.participantName}</span>
-                                  </div>
-                                  <button
-                                    onClick={handleDownloadCertificateAction}
-                                    className="w-full py-2 rounded-xl text-xs font-mono font-bold bg-emerald-500 text-black hover:bg-emerald-400 transition-colors uppercase tracking-wider cursor-pointer flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
-                                  >
-                                    <Download className="w-4 h-4" />
-                                    <span>Export Official Certificate</span>
-                                  </button>
-                                  {certDownloaded && (
-                                    <div className="text-[10px] text-emerald-400 flex items-center gap-1 font-mono">
-                                      <CheckCircle2 className="w-3 h-3" /> Certificate exported!
-                                    </div>
-                                  )}
-                                </div>
-                              ) : (
-                                <div className="bg-rose-950/40 border border-rose-500/40 p-2.5 rounded-xl space-y-1">
-                                  <div className="flex items-center gap-1.5 text-xs text-rose-400 font-bold font-mono">
-                                    <AlertCircle className="w-3.5 h-3.5" />
-                                    <span>NOT FOUND</span>
-                                  </div>
-                                  <p className="text-[10px] text-zinc-300">
-                                    No record for Reg No <span className="font-mono text-rose-300 font-bold">{searchRegNo}</span>. Try <code className="text-[#ff7900] bg-black px-1 rounded">249301045</code>.
-                                  </p>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </>
+                {/* 3. Description (hidden if empty or "-") */}
+                {hasText(ev.description) && (
+                  <p className="text-sm text-zinc-400 mt-3 leading-relaxed line-clamp-4">
+                    {ev.description}
+                  </p>
                 )}
 
-                <div className="flex justify-end pt-1">
-                  <button
-                    onClick={() => setSelectedEventForCertificate(null)}
-                    className="px-4 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-slate-400 hover:text-white hover:border-zinc-700 transition-colors cursor-pointer"
-                  >
-                    Close
-                  </button>
+                {/* 4. 2x2 Meta Grid with thin top/bottom dividers */}
+                {metaFields.length > 0 && (
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-white/[0.08] py-4 my-5">
+                    {metaFields.map((field) => (
+                      <div key={field.label}>
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                          {field.label}
+                        </div>
+                        <div className="font-sans text-sm font-medium text-white mt-0.5 truncate">
+                          {field.value}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* 6. Direct Details (plain text with small subheadings) */}
+                {hasInlineDetails && (
+                  <div className="space-y-3 text-sm text-zinc-300 mb-5">
+                    {hasText(ev.rules) && (
+                      <div>
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-0.5">
+                          Rules
+                        </div>
+                        <p className="text-zinc-300 text-sm leading-relaxed">{ev.rules}</p>
+                      </div>
+                    )}
+
+                    {hasText(ev.rounds) && (
+                      <div>
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-0.5">
+                          Rounds
+                        </div>
+                        <p className="text-zinc-300 text-sm leading-relaxed">{ev.rounds}</p>
+                      </div>
+                    )}
+
+                    {hasText(ev.schedule) && (
+                      <div>
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-0.5">
+                          Schedule
+                        </div>
+                        <p className="text-zinc-300 text-sm leading-relaxed">{ev.schedule}</p>
+                      </div>
+                    )}
+
+                    {ev.winners && ev.winners.length > 0 && (
+                      <div>
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-1">
+                          Winners
+                        </div>
+                        <div className="space-y-1 text-sm">
+                          {ev.winners.map((w, idx) => (
+                            <div key={idx} className="text-zinc-300">
+                              <span className="text-white font-medium">{w.position}. {w.name}</span>
+                              {w.prize && <span className="text-[#ff7900]"> · {w.prize}</span>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {ev.judges && ev.judges.length > 0 && (
+                      <div>
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-0.5">
+                          Judges
+                        </div>
+                        <p className="text-zinc-300 text-sm">{ev.judges.join(" · ")}</p>
+                      </div>
+                    )}
+
+                    {hasText(ev.speaker) && (
+                      <div>
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-0.5">
+                          Speaker
+                        </div>
+                        <p className="text-zinc-300 text-sm">{ev.speaker}</p>
+                      </div>
+                    )}
+
+                    {hasText(ev.extraDetails) && (
+                      <div>
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-0.5">
+                          Details
+                        </div>
+                        <p className="text-zinc-400 text-sm leading-relaxed">{ev.extraDetails}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 7. Bottom CTA */}
+                <div className="mt-auto pt-4">
+                  {isUpcomingOrOngoing ? (
+                    <button
+                      type="button"
+                      onClick={() => router.push(`/events/forms?eventId=${ev.id}`)}
+                      className="w-full py-3 px-5 rounded-xl bg-[#ff7900] hover:bg-[#ff8c24] text-black font-sans font-semibold text-sm transition-colors cursor-pointer"
+                    >
+                      Register
+                    </button>
+                  ) : ev.status === "Completed" && ev.certificateAvailable ? (
+                    !showCertInput ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowCertInput(true)}
+                        className="w-full py-3 px-5 rounded-xl bg-[#ff7900] hover:bg-[#ff8c24] text-black font-sans font-semibold text-sm transition-colors cursor-pointer"
+                      >
+                        Download Certificate
+                      </button>
+                    ) : (
+                      <div className="space-y-3 border-t border-white/[0.08] pt-4 animate-in fade-in duration-150">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                            Registration No
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setShowCertInput(false)}
+                            className="text-xs text-zinc-400 hover:text-white cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+
+                        <form onSubmit={handleSearchRegistration} className="flex gap-2">
+                          <input
+                            type="text"
+                            placeholder="e.g. 249301045"
+                            value={searchRegNo}
+                            onChange={(e) => setSearchRegNo(e.target.value)}
+                            className="flex-1 px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white font-sans focus:border-[#ff7900] focus:outline-none"
+                          />
+                          <button
+                            type="submit"
+                            className="px-4 py-2.5 rounded-xl text-sm font-sans font-semibold bg-[#ff7900] text-black hover:bg-[#ff8c24] transition-colors cursor-pointer shrink-0"
+                          >
+                            Verify
+                          </button>
+                        </form>
+
+                        {hasSearched && (
+                          <div className="pt-1">
+                            {verifiedCert ? (
+                              <div className="space-y-2.5">
+                                <div className="flex items-center justify-between text-xs text-zinc-300">
+                                  <span className="font-mono uppercase tracking-wider text-[#ff7900]">
+                                    Verified · {verifiedCert.participantName}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={handleDownloadCertificateAction}
+                                  className="w-full py-3 px-5 rounded-xl text-sm font-sans font-semibold bg-[#ff7900] text-black hover:bg-[#ff8c24] transition-colors cursor-pointer flex items-center justify-center gap-2"
+                                >
+                                  <Download className="w-4 h-4" />
+                                  <span>Download Certificate</span>
+                                </button>
+                                {certDownloaded && (
+                                  <p className="text-xs text-[#ff7900]">
+                                    Certificate downloaded.
+                                  </p>
+                                )}
+                              </div>
+                            ) : (
+                              <p className="text-xs text-zinc-400">
+                                No record found for <span className="text-white font-medium">{searchRegNo}</span>.
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  ) : null}
                 </div>
               </div>
-
             </div>
 
             {verifiedCert && (
@@ -769,8 +773,8 @@ export default function EventsPage() {
             )}
 
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

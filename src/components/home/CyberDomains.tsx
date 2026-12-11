@@ -13,7 +13,7 @@ const domainIcons: Record<string, React.ReactNode> = {
 
 export default function CyberDomains() {
   return (
-    <section className="relative z-10 w-full bg-black/40 border-t border-b border-white/10 py-20 px-6 sm:px-10 lg:px-20 backdrop-blur-md">
+    <section className="relative z-10 w-full bg-transparent py-20 px-6 sm:px-10 lg:px-20">
       {/* Stats Counter Row from Ojash */}
       <div className="mx-auto max-w-6xl grid grid-cols-2 md:grid-cols-4 gap-6 mb-20">
         {statsData.map((stat, i) => (
@@ -33,9 +33,6 @@ export default function CyberDomains() {
 
       {/* Domain Focus Cards Header */}
       <div className="mx-auto max-w-6xl text-center mb-14">
-        <span className="inline-block px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-[#FF8C32] bg-[#FF8C32]/10 border border-[#FF8C32]/30 mb-3">
-          Cyber Specializations
-        </span>
         <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
           Pillars of CYBER SPACE CLUB
         </h2>
