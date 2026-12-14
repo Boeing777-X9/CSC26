@@ -11,10 +11,10 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        cyber: ["Orbitron", "Space Grotesk", "sans-serif"],
-        space: ["Space Grotesk", "sans-serif"],
-        chakra: ["Chakra Petch", "sans-serif"],
-        mono: ["JetBrains Mono", "monospace"],
+        cyber: ["var(--font-orbitron)", "var(--font-space-grotesk)", "sans-serif"],
+        space: ["var(--font-space-grotesk)", "sans-serif"],
+        chakra: ["var(--font-chakra-petch)", "sans-serif"],
+        mono: ["var(--font-jetbrains-mono)", "monospace"],
       },
       colors: {
         background: "var(--background)",

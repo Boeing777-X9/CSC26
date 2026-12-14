@@ -18,8 +18,8 @@ interface TargetState {
 function getTargetState(p: number, isDesktop: boolean): TargetState {
   const sideX = isDesktop ? 1.85 : 0.85;
   // Positioned comfortably above the club text and well below the navbar to avoid clipping
-  const initialY = isDesktop ? 0.65 : 0.52;
-  const initialScale = isDesktop ? 0.72 : 0.55;
+  const initialY = isDesktop ? 0.84 : 0.7;
+  const initialScale = isDesktop ? 0.68 : 0.52;
   const activeScale = isDesktop ? 0.92 : 0.75;
 
   if (p <= 0.16) {

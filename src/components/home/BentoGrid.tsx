@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { useLenisScroll } from "@/components/providers/SmoothScrollProvider";
+import FadeUpOnScroll from "@/components/ui/FadeUpOnScroll";
 import {
   Trophy,
   Swords,
@@ -192,25 +193,25 @@ export const BentoGrid: React.FC = () => {
       ref={sectionRef}
       className="relative py-16 md:py-0 md:h-[250vh]"
     >
-      <div className="md:sticky md:top-16 md:min-h-[calc(100vh-4rem)] flex flex-col justify-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:py-10">
+      <FadeUpOnScroll className="md:sticky md:top-16 md:min-h-[calc(100vh-4rem)] flex flex-col justify-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:py-10 min-w-0">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 md:mb-12 space-y-2.5">
-          <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+        <div className="text-center max-w-3xl mx-auto mb-8 md:mb-12 space-y-2.5 min-w-0">
+          <h2 className="text-[clamp(1.75rem,4.5vw,3rem)] font-black text-white tracking-tight break-words">
             Real Opportunities.{" "}
             <span className="text-[#ff7900]">Real Impact.</span>
           </h2>
-          <p className="text-zinc-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          <p className="text-zinc-400 text-[clamp(0.875rem,1.5vw,1rem)] max-w-2xl mx-auto leading-relaxed break-words">
             From ₹1,00,000+ prize pools and high-stakes CTFs to hands-on
             workshops, keynotes with industry giants, and career-launching
             internships.
           </p>
         </div>
 
-        {/* Mobile Horizontal Scrollable Tab Row */}
+        {/* Mobile Horizontal Scrollable Tab Row (<768px with scroll snap) */}
         <div
           role="tablist"
           aria-label="What we offer"
-          className="flex md:hidden flex-row overflow-x-auto no-scrollbar gap-1 mb-6"
+          className="flex md:hidden flex-row overflow-x-auto snap-x snap-mandatory no-scrollbar gap-2 mb-6 pb-1 max-w-full"
         >
           {OFFER_ITEMS.map((item, idx) => {
             const Icon = item.icon;
@@ -223,7 +224,7 @@ export const BentoGrid: React.FC = () => {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleSelectItem(idx, false)}
-                className={`flex items-center gap-2.5 px-4 py-3 text-left transition-colors duration-150 shrink-0 whitespace-nowrap border-b-[3px] ${
+                className={`snap-start flex items-center gap-2.5 min-h-[44px] px-4 py-2.5 text-left transition-colors duration-200 shrink-0 whitespace-nowrap border-b-[3px] rounded-t-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900] cursor-pointer ${
                   isActive
                     ? "border-[#ff7900] bg-white/[0.04] text-[#ff7900]"
                     : "border-transparent text-zinc-400 hover:text-zinc-200"
@@ -321,6 +322,7 @@ export const BentoGrid: React.FC = () => {
 
                 {/* Animated active dial pointer ring */}
                 <motion.circle
+                  initial={{ cx: indicatorPos.x, cy: indicatorPos.y }}
                   animate={{ cx: indicatorPos.x, cy: indicatorPos.y }}
                   transition={{ type: "spring", stiffness: 300, damping: 28 }}
                   r={8}
@@ -352,7 +354,7 @@ export const BentoGrid: React.FC = () => {
                         left: `${pos.x + 14}px`,
                         width: `calc(100% - ${pos.x + 14}px)`,
                       }}
-                      className="group absolute -translate-y-1/2 flex items-center text-left focus:outline-none"
+                      className="group absolute -translate-y-1/2 flex items-center min-h-[44px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900] rounded-r-lg cursor-pointer"
                     >
                       {/* Connector hairline from dial node to item */}
                       <span
@@ -386,28 +388,28 @@ export const BentoGrid: React.FC = () => {
           {/* RIGHT (≈65%): Terminal Window Panel */}
           <div
             role="tabpanel"
-            className="w-full md:w-[65%] bg-[#0d0d0d] border border-[rgba(255,255,255,0.08)] rounded-xl overflow-hidden flex flex-col md:min-h-[340px]"
+            className="w-full min-w-0 md:w-[65%] bg-[#0d0d0d] border border-[rgba(255,255,255,0.08)] rounded-xl overflow-hidden flex flex-col md:min-h-[340px]"
           >
             {/* Terminal Top Bar */}
-            <div className="px-5 py-3.5 border-b border-[rgba(255,255,255,0.08)] flex items-center gap-3 shrink-0">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
+            <div className="px-4 sm:px-5 py-3.5 border-b border-[rgba(255,255,255,0.08)] flex items-center gap-3 shrink-0 min-w-0">
+              <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
                 <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
                 <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
                 <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
               </div>
-              <span className="font-mono text-xs text-zinc-400 tracking-wide">
+              <span className="font-mono text-xs text-zinc-400 tracking-wide truncate">
                 $ csc --show {activeItem.slug}
               </span>
             </div>
 
             {/* Terminal Body */}
-            <div className="p-6 sm:p-8 flex-1 flex flex-col justify-center">
+            <div className="p-5 sm:p-8 flex-1 flex flex-col justify-center min-w-0">
               <motion.div
                 key={activeItem.id}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, ease: "easeOut" }}
-                className="space-y-5"
+                className="space-y-5 min-w-0"
               >
                 <p className="font-mono text-[11px] uppercase tracking-widest text-[#ff7900]">
                   {activeItem.eyebrow}
@@ -416,7 +418,7 @@ export const BentoGrid: React.FC = () => {
                 {activeItem.prizeStats && (
                   <div className="space-y-4">
                     <div className="flex items-baseline gap-3 flex-wrap">
-                      <span className="text-4xl sm:text-5xl font-black tracking-tight text-[#ff7900]">
+                      <span className="text-[clamp(2rem,5vw,3rem)] font-black tracking-tight text-[#ff7900]">
                         {activeItem.prizeStats.headline}
                       </span>
                       <span className="font-mono text-xs uppercase tracking-wider text-zinc-400">
@@ -424,7 +426,7 @@ export const BentoGrid: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-y-3">
+                    <div className="grid grid-cols-1 gap-3 min-[480px]:flex min-[480px]:flex-wrap min-[480px]:items-center min-[480px]:gap-y-3">
                       {activeItem.prizeStats.breakdown.map((stat, idx) => (
                         <React.Fragment key={stat.label}>
                           {idx > 0 && (
@@ -433,7 +435,7 @@ export const BentoGrid: React.FC = () => {
                               className="h-8 w-px bg-white/10 mx-5 hidden sm:inline-block"
                             />
                           )}
-                          <div className="pr-5 sm:pr-0">
+                          <div className="min-[480px]:pr-5 sm:pr-0 min-w-0">
                             <div className="font-mono text-[11px] text-zinc-400">
                               {stat.label}
                             </div>
@@ -447,12 +449,12 @@ export const BentoGrid: React.FC = () => {
                   </div>
                 )}
 
-                <div className="space-y-2.5">
-                  <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                <div className="space-y-2.5 min-w-0">
+                  <h3 className="text-[clamp(1.25rem,3vw,1.875rem)] font-bold text-white tracking-tight break-words">
                     {activeItem.title}
                   </h3>
 
-                  <p className="text-zinc-400 text-sm sm:text-base leading-relaxed max-w-2xl">
+                  <p className="text-zinc-400 text-[clamp(0.875rem,1.4vw,1rem)] leading-relaxed max-w-2xl break-words">
                     {activeItem.description}
                   </p>
                 </div>
@@ -474,7 +476,7 @@ export const BentoGrid: React.FC = () => {
                   {activeItem.hasExploreLink && (
                     <Link
                       href="/events"
-                      className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#ff7900] hover:text-white transition-colors shrink-0"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-2 font-mono text-xs font-bold text-[#ff7900] hover:text-white transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900] shrink-0"
                     >
                       <span>Explore Events</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -485,7 +487,7 @@ export const BentoGrid: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
+      </FadeUpOnScroll>
     </section>
   );
 };

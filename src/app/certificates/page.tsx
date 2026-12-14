@@ -2,8 +2,9 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { useState, useEffect } from "react";
-import { Loader2, Download, Award } from "lucide-react";
+import { Download, Award } from "lucide-react";
 import DrawLineText from "@/components/ui/draw-line-text";
+import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 
 type UserCertificate = {
   event_id: string;
@@ -64,12 +65,12 @@ export default function UserCertificatesPage() {
         <div className="mb-10 text-center flex flex-col items-center">
           <Award className="w-12 h-12 text-[#ff7900] mx-auto mb-3" />
           <DrawLineText text="My Certificates" color="#ff7900" className="mx-auto max-w-xl" />
-          <p className="text-zinc-400 mt-2">View and download your earned Cyberspace Club certificates.</p>
+          <p className="text-zinc-400 mt-2">View and download your earned Cyber Space Club certificates.</p>
         </div>
 
         {loading ? (
           <div className="flex justify-center p-12">
-            <Loader2 className="w-8 h-8 animate-spin text-[#ff7900]" />
+            <ScrollingLoader />
           </div>
         ) : certificates.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -101,7 +102,7 @@ export default function UserCertificatesPage() {
           </div>
         ) : (
           <div className="bg-[#161922] p-12 rounded-2xl border border-zinc-800 text-center">
-            <p className="text-zinc-400 mb-2">You don't have any available certificates yet.</p>
+            <p className="text-zinc-400 mb-2">You don&apos;t have any available certificates yet.</p>
             <p className="text-sm text-zinc-500">If you recently attended an event, the admin may not have published them yet.</p>
           </div>
         )}

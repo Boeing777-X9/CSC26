@@ -343,7 +343,7 @@ export default function TeamPage()
             BEHIND THE <span className="bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">SCENES</span>
           </h1>
           <p className="mt-4 text-slate-300 text-sm sm:text-base md:text-lg font-medium tracking-[0.2em] uppercase text-center">
-            The minds powering CyberSpace Club
+            The minds powering Cyber Space Club
           </p>
         </div>
 
