@@ -182,7 +182,8 @@ export const executiveBoard: PublicMember[] =
     [
       { period: "Nov 2024 – May 2025", title: "Junior Working Team (JWT)", detail: "Research", phase: "JWT" },
       { period: "May 2025 – Mar 2026", title: "Core Committee (CC)", detail: "Head of Research", phase: "CC" },
-      { period: "Mar 2026 – Present", title: "Executive Committee (EC)", detail: "Executive Secretary", phase: "EC" }
+      { period: "Mar 2026 – Sep 2026", title: "Executive Committee (EC)", detail: "Technical Secretary", phase: "EC" },
+      { period: "Sep 2026 – Present", title: "Executive Committee (EC)", detail: "Executive Secretary", phase: "EC" }
     ]
   },
   {
