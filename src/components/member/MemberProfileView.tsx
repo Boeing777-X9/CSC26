@@ -106,11 +106,20 @@ function buildResignMailtoUrl(member: MemberRecord): string
 
 function buildResignOutlookWebUrl(member: MemberRecord): string
 {
-  const cc = RESIGN_CC.join(",");
+  const cc = encodeURIComponent(RESIGN_CC.join(";"));
   const subject = encodeURIComponent(buildResignSubject(member));
   const body = encodeURIComponent(buildResignBody(member));
   const hint = member.outlookId ? `&login_hint=${encodeURIComponent(member.outlookId)}` : "";
   return `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(RESIGN_TO)}&cc=${cc}&subject=${subject}&body=${body}${hint}`;
+}
+
+function buildResignOutlookAppUrl(member: MemberRecord): string
+{
+  const to = encodeURIComponent(RESIGN_TO);
+  const cc = encodeURIComponent(RESIGN_CC.join(";"));
+  const subject = encodeURIComponent(buildResignSubject(member));
+  const body = encodeURIComponent(buildResignBody(member));
+  return `ms-outlook://compose?to=${to}&cc=${cc}&subject=${subject}&body=${body}`;
 }
 
 export default function MemberProfileView({
@@ -154,6 +163,30 @@ export default function MemberProfileView({
     await supabase.auth.signOut();
     router.push("/login");
     router.refresh();
+  };
+
+  const handleResignClick = (e: React.MouseEvent<HTMLAnchorElement>) =>
+  {
+    if (!member)
+    {
+      return;
+    }
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (!isMobile)
+    {
+      return;
+    }
+    e.preventDefault();
+    const appUrl = buildResignOutlookAppUrl(member);
+    const webUrl = buildResignOutlookWebUrl(member);
+    window.location.href = appUrl;
+    window.setTimeout(() =>
+    {
+      if (!document.hidden)
+      {
+        window.location.href = webUrl;
+      }
+    }, 1200);
   };
 
   const details = member
@@ -293,6 +326,7 @@ export default function MemberProfileView({
             <div className="flex flex-col items-center sm:items-end gap-1.5 shrink-0">
               <a
                 href={buildResignMailtoUrl(member)}
+                onClick={handleResignClick}
                 className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs font-mono font-semibold text-rose-300 hover:bg-rose-500 hover:text-white transition-colors"
               >
                 Resign

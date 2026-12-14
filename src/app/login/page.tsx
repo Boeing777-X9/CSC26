@@ -130,7 +130,16 @@ function MemberLoginContent()
     setErrorMessage(null);
     setSigningIn(true);
 
-    const callbackUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+    if (nextPath !== "/member")
+    {
+      document.cookie = `csc_auth_next=${encodeURIComponent(nextPath)}; path=/; max-age=300; SameSite=Lax`;
+    }
+    else
+    {
+      document.cookie = "csc_auth_next=; path=/; max-age=0; SameSite=Lax";
+    }
+
+    const callbackUrl = `${window.location.origin}/auth/callback`;
     const { error } = await supabase.auth.signInWithOAuth(
     {
       provider: "google",
