@@ -201,35 +201,17 @@ export default function MemberProfileView({
     : [];
 
   return (
-    <div className="min-h-[calc(100vh-80px)] w-full px-4 py-10 sm:px-8 lg:px-12">
+    <div className="min-h-[calc(100vh-80px)] w-full px-4 py-5 sm:px-8 sm:py-10 lg:px-12">
       <div className="mx-auto max-w-4xl">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-white/10">
           <Link
             href="/"
-            className="text-xs font-mono text-zinc-400 hover:text-white transition-colors"
+            className="order-1 text-xs font-mono text-zinc-400 hover:text-white transition-colors"
           >
             &larr; Home
           </Link>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {previewOptions.length > 0 && (
-              <select
-                aria-label="Preview member profile"
-                value={isPreview && member ? member.name : ""}
-                onChange={(e) => handlePreviewChange(e.target.value)}
-                className="rounded-lg border border-white/15 bg-black/50 px-3 py-1.5 text-xs font-mono text-zinc-200 focus:border-[#ff7900] focus:outline-none cursor-pointer max-w-[230px]"
-              >
-                <option value="" className="bg-[#0d0f17] text-zinc-300">
-                  My Profile ({googleName})
-                </option>
-                {previewOptions.map((opt) => (
-                  <option key={opt.name} value={opt.name} className="bg-[#0d0f17] text-white">
-                    {opt.name} — {opt.status === "resigned" ? `Resigned ${opt.resignedAt}` : opt.post}
-                  </option>
-                ))}
-              </select>
-            )}
-
+          <div className="order-2 sm:order-3 flex items-center gap-3">
             {isAdmin && (
               <Link
                 href="/admin"
@@ -248,25 +230,43 @@ export default function MemberProfileView({
               {signingOut ? "Signing out..." : "Sign Out"}
             </button>
           </div>
+
+          {previewOptions.length > 0 && (
+            <select
+              aria-label="Preview member profile"
+              value={isPreview && member ? member.name : ""}
+              onChange={(e) => handlePreviewChange(e.target.value)}
+              className="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto rounded-lg border border-white/15 bg-black/50 px-3 py-2 sm:py-1.5 text-xs font-mono text-zinc-200 focus:border-[#ff7900] focus:outline-none cursor-pointer sm:max-w-[230px]"
+            >
+              <option value="" className="bg-[#0d0f17] text-zinc-300">
+                My Profile ({googleName})
+              </option>
+              {previewOptions.map((opt) => (
+                <option key={opt.name} value={opt.name} className="bg-[#0d0f17] text-white">
+                  {opt.name} — {opt.status === "resigned" ? `Resigned ${opt.resignedAt}` : opt.post}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
-        <div className="py-8 border-b border-white/10 flex flex-col sm:flex-row sm:items-start justify-between gap-6">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+        <div className="py-5 sm:py-8 border-b border-white/10 flex flex-col sm:flex-row sm:items-start justify-between gap-4 sm:gap-6">
+          <div className="flex items-start gap-4 sm:gap-5 text-left">
             {photoSrc && !imgError ? (
               <img
                 src={photoSrc}
                 alt={displayName}
                 onError={() => setImgError(true)}
-                className="h-24 w-24 rounded-2xl object-cover border border-white/15 shrink-0"
+                className="h-16 w-16 sm:h-24 sm:w-24 rounded-xl sm:rounded-2xl object-cover border border-white/15 shrink-0"
               />
             ) : (
-              <div className="h-24 w-24 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-2xl font-bold text-[#ff7900] shrink-0">
+              <div className="h-16 w-16 sm:h-24 sm:w-24 rounded-xl sm:rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-xl sm:text-2xl font-bold text-[#ff7900] shrink-0">
                 {displayName.charAt(0).toUpperCase()}
               </div>
             )}
 
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs font-mono">
+            <div className="min-w-0 space-y-1 sm:space-y-1.5">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono">
                 {member ? (
                   <>
                     <span className="text-[#ff7900] uppercase tracking-wider font-semibold">
@@ -280,16 +280,16 @@ export default function MemberProfileView({
                     <span className="text-zinc-400">Since {member.memberSince}</span>
                   </>
                 ) : (
-                  <span className="text-zinc-400">{userEmail}</span>
+                  <span className="text-zinc-400 break-all">{userEmail}</span>
                 )}
               </div>
 
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
                 {displayName}
               </h1>
 
               {member && (
-                <p className="text-sm sm:text-base text-zinc-300">
+                <p className="text-xs sm:text-base text-zinc-300">
                   {member.post}
                 </p>
               )}
@@ -301,7 +301,7 @@ export default function MemberProfileView({
               )}
 
               {(linkedinUrl || githubUrl || instagramUrl) && (
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 pt-2 text-xs font-mono text-zinc-400">
+                <div className="flex flex-wrap items-center gap-4 pt-1.5 sm:pt-2 text-xs font-mono text-zinc-400">
                   {linkedinUrl && (
                     <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#ff7900] transition-colors">
                       LinkedIn
@@ -323,11 +323,11 @@ export default function MemberProfileView({
           </div>
 
           {isActiveCommittee && member && (
-            <div className="flex flex-col items-center sm:items-end gap-1.5 shrink-0">
+            <div className="flex flex-row sm:flex-col items-center sm:items-end gap-4 sm:gap-1.5 shrink-0 pt-1 sm:pt-0">
               <a
                 href={buildResignMailtoUrl(member)}
                 onClick={handleResignClick}
-                className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs font-mono font-semibold text-rose-300 hover:bg-rose-500 hover:text-white transition-colors"
+                className="rounded-lg border border-rose-500/35 px-3.5 py-1.5 text-xs font-mono text-rose-300 hover:bg-rose-500/15 hover:border-rose-400 transition-colors"
               >
                 Resign
               </a>
@@ -344,13 +344,13 @@ export default function MemberProfileView({
         </div>
 
         {member ? (
-          <div className="py-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
-            <section className="lg:col-span-6 space-y-5">
+          <div className="py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10">
+            <section className="lg:col-span-6 space-y-4 sm:space-y-5">
               <h2 className="text-xs font-mono uppercase tracking-widest text-zinc-400">
                 Club Timeline
               </h2>
 
-              <div className="relative pl-5 space-y-6 border-l border-white/15">
+              <div className="relative pl-5 space-y-5 sm:space-y-6 border-l border-white/15">
                 {member.timeline.map((item, idx) => (
                   <div key={`${item.period}-${idx}`} className="relative">
                     <span
@@ -389,16 +389,20 @@ export default function MemberProfileView({
               )}
             </section>
 
-            <section className="lg:col-span-6 space-y-5">
+            <section className="lg:col-span-6 space-y-4 sm:space-y-5">
               <h2 className="text-xs font-mono uppercase tracking-widest text-zinc-400">
                 MUJ Details
               </h2>
 
               <dl className="divide-y divide-white/10 border-t border-b border-white/10">
                 {details.map((item) => (
-                  <div key={item.label} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                    <dt className="text-xs font-mono text-zinc-400">{item.label}</dt>
-                    <dd className={`text-sm text-white break-all sm:text-right ${item.mono ? "font-mono" : ""}`}>
+                  <div key={item.label} className="py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-1">
+                    <dt className="text-[11px] sm:text-xs font-mono text-zinc-400">{item.label}</dt>
+                    <dd
+                      className={`text-sm break-all sm:text-right ${
+                        item.value ? "text-white" : "text-zinc-500"
+                      } ${item.mono ? "font-mono" : ""}`}
+                    >
                       {item.value ?? "Not on file"}
                     </dd>
                   </div>
@@ -412,7 +416,7 @@ export default function MemberProfileView({
           </div>
         )}
 
-        <div className="pt-6 border-t border-white/10 flex flex-wrap items-center gap-6 text-xs font-mono text-zinc-400">
+        <div className="pt-5 sm:pt-6 border-t border-white/10 flex flex-wrap items-center gap-6 text-xs font-mono text-zinc-400">
           <Link href="/events" className="hover:text-[#ff7900] transition-colors">
             Events
           </Link>
