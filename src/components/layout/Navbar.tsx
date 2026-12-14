@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import type { User } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/client";
 import { CscLogo } from "@/components/ui/CscLogo";
 import LoginTransition from "@/components/auth/LoginTransition";
 import mujLogo from "@/components/home/manipal logo without bg2 only logo.png";
@@ -18,17 +20,56 @@ const navLinks = [
   { label: "Teams", href: "/teams" },
 ];
 
-export default function Navbar() {
+export default function Navbar()
+{
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [memberUser, setMemberUser] = useState<User | null>(null);
+  const supabase = useMemo(() => createClient(), []);
 
-  // Close mobile drawer on route change
-  useEffect(() => {
+  useEffect(() =>
+  {
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  // If inside /docs page, Fumadocs renders its own docs header & sidebar
-  if (pathname.startsWith("/docs")) {
+  useEffect(() =>
+  {
+    let active = true;
+
+    const syncUser = async () =>
+    {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (active)
+      {
+        setMemberUser(user ?? null);
+      }
+    };
+
+    syncUser();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) =>
+    {
+      if (active)
+      {
+        setMemberUser(session?.user ?? null);
+      }
+    });
+
+    return () =>
+    {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [supabase]);
+
+  const memberLabel =
+    ((memberUser?.user_metadata?.full_name as string | undefined) ||
+      (memberUser?.user_metadata?.name as string | undefined) ||
+      memberUser?.email?.split("@")[0] ||
+      "Member").split(" ")[0];
+
+  if (pathname.startsWith("/docs"))
+  {
     return null;
   }
 
@@ -40,9 +81,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-3 sm:top-4 z-50 w-full px-3 sm:px-6 pointer-events-none select-none">
       <div className="mx-auto max-w-6xl pointer-events-auto">
-        {/* Single Floating Rounded Glass Bar */}
         <div className="flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:items-center rounded-2xl md:rounded-full bg-black/50 backdrop-blur-xl border border-white/10 px-4 sm:px-5 py-2">
-          {/* Left: Brand Identity */}
           <div className="flex items-center md:justify-self-start">
             <Link
               href="/"
@@ -55,12 +94,12 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Center: Navigation Links */}
           <nav
             aria-label="Primary Navigation"
             className="hidden md:flex items-center justify-center md:justify-self-center gap-6 lg:gap-8"
           >
-            {navLinks.map((link) => {
+            {navLinks.map((link) =>
+            {
               const active = isLinkActive(link.href);
               return (
                 <Link
@@ -80,13 +119,22 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Right: Actions & MUJ Logo */}
           <div className="hidden md:flex items-center justify-end md:justify-self-end gap-3 lg:gap-4">
-            <LoginTransition href="/auth">
-              <span className="inline-flex items-center justify-center rounded-full bg-[#ff7900] hover:bg-[#ff8c32] px-4 py-1.5 text-xs font-semibold text-neutral-950 transition-colors duration-200 cursor-pointer whitespace-nowrap">
-                Member Login
-              </span>
-            </LoginTransition>
+            {memberUser ? (
+              <Link
+                href="/member"
+                className="inline-flex items-center gap-2 rounded-full border border-[#ff7900]/40 bg-[#ff7900]/15 hover:bg-[#ff7900]/25 px-4 py-1.5 text-xs font-semibold text-white transition-colors duration-200 whitespace-nowrap"
+              >
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <span>{memberLabel}</span>
+              </Link>
+            ) : (
+              <LoginTransition href="/login">
+                <span className="inline-flex items-center justify-center rounded-full bg-[#ff7900] hover:bg-[#ff8c32] px-4 py-1.5 text-xs font-semibold text-neutral-950 transition-colors duration-200 cursor-pointer whitespace-nowrap">
+                  Member Login
+                </span>
+              </LoginTransition>
+            )}
 
             <div className="border-l border-white/10 pl-3 lg:pl-4 flex items-center">
               <Image
@@ -98,7 +146,6 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Mobile Hamburger Button */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -123,7 +170,6 @@ export default function Navbar() {
           </button>
         </div>
 
-        {/* Mobile Menu Drawer */}
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
@@ -134,7 +180,8 @@ export default function Navbar() {
               className="md:hidden mt-2 rounded-2xl border border-white/10 bg-black/80 backdrop-blur-xl p-4"
             >
               <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1">
-                {navLinks.map((link) => {
+                {navLinks.map((link) =>
+                {
                   const active = isLinkActive(link.href);
                   return (
                     <Link
@@ -159,15 +206,26 @@ export default function Navbar() {
                 })}
 
                 <div className="pt-3 mt-2 border-t border-white/10 flex items-center justify-center">
-                  <LoginTransition
-                    href="/auth"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="w-full"
-                  >
-                    <span className="w-full inline-flex items-center justify-center rounded-full bg-[#ff7900] hover:bg-[#ff8c32] px-5 py-2.5 text-xs font-semibold text-neutral-950 transition-colors duration-200 cursor-pointer">
-                      Member Login
-                    </span>
-                  </LoginTransition>
+                  {memberUser ? (
+                    <Link
+                      href="/member"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#ff7900]/40 bg-[#ff7900]/15 hover:bg-[#ff7900]/25 px-5 py-2.5 text-xs font-semibold text-white transition-colors duration-200"
+                    >
+                      <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                      <span>{memberLabel}</span>
+                    </Link>
+                  ) : (
+                    <LoginTransition
+                      href="/login"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full"
+                    >
+                      <span className="w-full inline-flex items-center justify-center rounded-full bg-[#ff7900] hover:bg-[#ff8c32] px-5 py-2.5 text-xs font-semibold text-neutral-950 transition-colors duration-200 cursor-pointer">
+                        Member Login
+                      </span>
+                    </LoginTransition>
+                  )}
                 </div>
               </nav>
             </motion.div>
