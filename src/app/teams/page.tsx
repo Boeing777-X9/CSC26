@@ -312,9 +312,7 @@ const teamData: Record<string, TeamMember[]> =
     { name: "Amritansh Srivastava", post: "General Secretary", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703288/csc_team/amritansh_srivastava.jpg" },
     { name: "Stuti Agrawal", post: "Treasurer", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703290/csc_team/stuti_agrawal.jpg" },
     { name: "Harshit Raj Singh", post: "Executive Secretary", quote: "Vīra Bhogyā Vasundharā — dare, and the world is yours.", linkedin: "https://www.linkedin.com/in/harshit-raj-singh-613953335", instagram: "https://www.instagram.com/_.harshit._.17", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703298/csc_team/harshit_raj_singh.jpg" },
-    { name: "Suyash Pandey", post: "Managing Director", quote: "Creating more than I consume, learning more than I know.", linkedin: "https://www.linkedin.com/in/suyash-pandey-a4b8b4326/", instagram: "https://www.instagram.com/__suyash_08/", github: "https://github.com/Suyash-0108", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/f_auto,q_auto/v1792702267/csc_team/suyash_pandey.jpg" },
-    { name: "Arindam Sharma", post: "Operational Director", quote: "You either Win or Learn! You never Fail! Enjoy your college life before you enter the real life", linkedin: "https://www.linkedin.com/in/arindam-sharma-5906", instagram: "https://www.instagram.com/arindamsharma05/", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/f_auto,q_auto/v1792702235/csc_team/arindam_sharma.jpg" },
-    { name: "Soumyadeepa Pal", post: "Art Director", quote: "Magic happens when you don't give up. Even though you want to.. The universe always falls in love with a stubborn heart...!", linkedin: "https://www.linkedin.com/in/soumyadeepa-pal", instagram: "https://www.instagram.com/_soumyadeepa_pal_", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703303/csc_team/soumyadeepa_pal.jpg" }
+    { name: "Arindam Sharma", post: "Operational Director", quote: "You either Win or Learn! You never Fail! Enjoy your college life before you enter the real life", linkedin: "https://www.linkedin.com/in/arindam-sharma-5906", instagram: "https://www.instagram.com/arindamsharma05/", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/f_auto,q_auto/v1792702235/csc_team/arindam_sharma.jpg" }
   ],
   "Advisory Board": [
     { name: "Rishabh Pandey", post: "Advisory", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703165/csc_team/rishabh_pandey.jpg" },
@@ -330,27 +328,20 @@ const teamData: Record<string, TeamMember[]> =
     { name: "Suhani Rusia", post: "Community Manager", quote: "Connect. Collaborate. Create.", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791111027/IMG-20250618-WA0009_-_Suhani_Rusia.jpg" }
   ],
   "Heads": [
-    { name: "Manas Malhotra", post: "Head of Events", photo: "" },
-    { name: "Anukriti Katoch", post: "Head of Programs", quote: "Anukriti Katoch — coming from mountain peace, chasing city chaos, and embracing it all.", linkedin: "https://www.linkedin.com/in/anukriti-katoch-946472269", instagram: "https://www.instagram.com/palakshi_71", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702197/csc_team/anukriti_katoch.jpg" },
     { name: "Parisikha Jain", post: "Head of Marketing", quote: "Creating, connecting, and turning ideas into something people remember.", linkedin: "https://www.linkedin.com/in/parisikha-jain-b46504413", instagram: "https://www.instagram.com/parisikha_20", photo: "" },
-    { name: "Manshi Singh", post: "Technical Head", photo: "" },
     { name: "Sarthak Agrawal", post: "Head of Research & Development", quote: "Some days are heavy, and that's okay.", linkedin: "https://www.linkedin.com/in/sarthak-agrawal-83074437b", instagram: "https://www.instagram.com/sarthak_leo2", github: "https://github.com/sarthak6244", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702136/csc_team/sarthak_agrawal.jpg" },
     { name: "Suyash Sharma", post: "Head of Media", photo: "" },
     { name: "Ananye Verma", post: "Head of Operations & Logistics", quote: "Always ready for an event !!", linkedin: "https://www.linkedin.com/in/ananye-verma-0b634237b", instagram: "https://www.instagram.com/ananyeverma_142", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702278/csc_team/ananye_verma.jpg" }
   ],
   "Joint Heads": [
     { name: "Jyothi Anand", post: "Joint Head of Events", quote: "We are the masters of our fate and the captains of our souls", linkedin: "https://www.linkedin.com/in/jyothi-a-6884163b9", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791036411/Jyothi_Anand_-_Jyothi.jpg" },
-    { name: "Yash Yadav", post: "Joint Head of Events", quote: "Stay curious. Keep building", linkedin: "https://www.linkedin.com/in/yash-yadav-28566b3a9", instagram: "https://www.instagram.com/yashyadav_6", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791110710/Yash.jpg" },
-    { name: "Priyansh Agarwal", post: "Joint Head of Programs", quote: "Turning ideas into experiences, one program at a time. Building, leading, and creating with the CYBER SPACE CLUB.", linkedin: "https://www.linkedin.com/in/priyansh-agarwal-512999365", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791110709/IMG_2801_-_Priyansh_Agarwal.jpg" },
     { name: "Harshit Dubey", post: "Joint Head of Programs", quote: "Tech in my mind, creativity in my lens, and leadership in everything I do.", linkedin: "https://www.linkedin.com/in/harshit-dubey-03073339b", instagram: "https://www.instagram.com/hars4t", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791110707/dubey_harshit.jpg" },
-    { name: "Snehal Singh", post: "Joint Head of Programs", quote: "Don't stress do your best forget the rest", instagram: "https://www.instagram.com/tanusingh_0205", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791110706/IMG-20260121-WA0050_-_Snehal_Singh.jpg" },
     { name: "Samyukta Basu", post: "Joint Head of Marketing", quote: "Building, exploring, and leaving a little room for the unexpected.", linkedin: "https://www.linkedin.com/in/samyukta-basu-79656329a", instagram: "https://www.instagram.com/_samyukta__", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791012770/samyukta.jpg" },
     { name: "Rudra Pratap Singh", post: "Joint Head of Technical", quote: "Expect disappointment so that you can never be disappointed", linkedin: "https://www.linkedin.com/in/rudra-pratap-singh-8523502b6", instagram: "https://www.instagram.com/rudrapratapsingh.725", github: "https://github.com/Rudra-25-12", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791026178/IMG_0413_-_Rudra_Pratap_Singh.jpg" },
     { name: "Ojash Bhatnagar", post: "Joint Head of Technical", quote: "Here for the plot", linkedin: "https://www.linkedin.com/in/ojash-bhatnagar-35b37a380", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791111189/IMG_20260905_010414_-_Ojash_Bhatnagar.jpg" },
     { name: "Pradyumn Kabra", post: "Joint Head of Technical", quote: "Turning ideas into code, and challenges into opportunities.", linkedin: "https://www.linkedin.com/in/pradyumn-kabra-b17386233/", instagram: "https://www.instagram.com/pradyumn.ka6ra", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791111062/pradyumn.jpg" },
     { name: "Shubhangi Kesharwani", post: "Joint Head of Research & Development", quote: "A lifelong apprentice to the art of figuring things out.", linkedin: "https://www.linkedin.com/in/shubhangi-kesharwani-363189383/", instagram: "https://www.instagram.com/shubhangik_21/", github: "https://github.com/ShubhangiK06", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791014825/Me_-_Shubhangi_Kesharwani.jpg" },
     { name: "Riya Kumari", post: "Joint Head of Research & Development", quote: "Books taught me that softness and strength can coexist. I’ve been a fan of both ever since.", linkedin: "https://www.linkedin.com/in/riya-kumari-5b302239a", github: "https://github.com/riyakumarif5-stack", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791014825/Riyakumari3_-_Riya_Kumari.jpg" },
-    { name: "Sanaya Muchhal", post: "Joint Head of Corporate Affairs", quote: "A little curious about everything.", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702115/csc_team/sanaya_muchhal.jpg" },
     { name: "Nitigya Surana", post: "Joint Head of Graphic Design", quote: "Design is not just what it looks like and feels like. Design is how it works", linkedin: "https://www.linkedin.com/in/nitigya-surana-5b75a3379", instagram: "https://www.instagram.com/nitigya_0607", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702258/csc_team/nitigya_surana.jpg" },
     { name: "Aamya Sinha", post: "Graphic Design Team", quote: "Every human is the writer of their own story.", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702188/csc_team/aamya_sinha.jpg" },
     { name: "Aadarsh Kumar", post: "Graphic Design Team", quote: "Jack of all trait master of none but often times better than master of one", instagram: "https://www.instagram.com/aadarsh.kur", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702224/csc_team/aadarsh_kumar.jpg" },
@@ -364,7 +355,6 @@ const teamData: Record<string, TeamMember[]> =
     { name: "Aditya Tripathi", post: "Senior Coordinator Technical", quote: "Turning curiosity into code and ideas into reality.", linkedin: "http://www.linkedin.com/in/aditya-tripathi-922a2429a", instagram: "aditya._tripathi._", github: "Aditya6743", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791033820/Lodu_aditya.jpg" },
     { name: "Mohammad Faisal", post: "Senior Coordinator Technical", photo: "" },
     { name: "Satyam Jha", post: "Senior Coordinator Research & Development", photo: "" },
-    { name: "Saumya Singh", post: "Senior Coordinator Media", photo: "" },
     { name: "Shashank Agrawal", post: "Senior Coordinator Operations & Logistics", quote: "Learning today, building tomorrow.", linkedin: "https://www.linkedin.com/in/shashank-agrawal-026b34368", instagram: "https://www.instagram.com/shashankagarwal1103", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702119/csc_team/shashank_agrawal.jpg" },
     { name: "Lav Goyal", post: "Senior Coordinator Operations & Logistics", quote: "I believe every frame has a story worth telling.", linkedin: "https://www.linkedin.com/in/lav-goyal-5a7215416", instagram: "https://www.instagram.com/lavv.goyal", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702158/csc_team/lav_goyal.jpg" }
   ]
@@ -427,7 +417,7 @@ export default function TeamPage()
             ))}
           </div>
 
-          <div className="flex flex-wrap justify-center items-center gap-6 sm:gap-8 w-full max-w-[780px] mx-auto">
+          <div className="flex flex-wrap justify-center items-center gap-6 sm:gap-8 w-full max-w-[1024px] mx-auto">
             {execRest.map((member, i) => (
               <div className="w-[220px] h-[300px]" key={i}>
                 <FlipCard {...member} role={member.post} priority />
