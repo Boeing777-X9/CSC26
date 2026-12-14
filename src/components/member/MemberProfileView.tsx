@@ -122,6 +122,15 @@ function buildResignOutlookAppUrl(member: MemberRecord): string
   return `ms-outlook://compose?to=${to}&cc=${cc}&subject=${subject}&body=${body}`;
 }
 
+function buildResignOutlookAndroidUrl(member: MemberRecord): string
+{
+  const cc = RESIGN_CC.join(",");
+  const subject = encodeURIComponent(buildResignSubject(member));
+  const body = encodeURIComponent(buildResignBody(member));
+  const fallback = encodeURIComponent(buildResignOutlookWebUrl(member));
+  return `intent:${RESIGN_TO}?cc=${cc}&subject=${subject}&body=${body}#Intent;scheme=mailto;package=com.microsoft.office.outlook;S.browser_fallback_url=${fallback};end;`;
+}
+
 export default function MemberProfileView({
   userEmail,
   googleName,
@@ -171,22 +180,27 @@ export default function MemberProfileView({
     {
       return;
     }
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if (!isMobile)
+    const ua = navigator.userAgent;
+    if (/Android/i.test(ua))
     {
+      e.preventDefault();
+      window.location.href = buildResignOutlookAndroidUrl(member);
       return;
     }
-    e.preventDefault();
-    const appUrl = buildResignOutlookAppUrl(member);
-    const webUrl = buildResignOutlookWebUrl(member);
-    window.location.href = appUrl;
-    window.setTimeout(() =>
+    if (/iPhone|iPad|iPod/i.test(ua))
     {
-      if (!document.hidden)
+      e.preventDefault();
+      const appUrl = buildResignOutlookAppUrl(member);
+      const webUrl = buildResignOutlookWebUrl(member);
+      window.location.href = appUrl;
+      window.setTimeout(() =>
       {
-        window.location.href = webUrl;
-      }
-    }, 1200);
+        if (!document.hidden)
+        {
+          window.location.href = webUrl;
+        }
+      }, 1200);
+    }
   };
 
   const details = member
