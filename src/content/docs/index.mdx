@@ -1,36 +1,64 @@
 ---
-title: Welcome to CYBER SPACE CLUB
-description: Official web platform for CYBER SPACE CLUB, built by Mohammed Faisal, Ojash, and Rudra.
+title: Overview
+description: Engineering documentation for the Cyber Space Club (MUJ) web platform.
 ---
 
-# CYBER SPACE CLUB Website version 2026
+The **CSC26** repository powers the official web platform for Cyber Space Club at Manipal University Jaipur. It combines a public club showcase, event and certificate tooling, an authenticated member portal backed by Supabase Row Level Security, and an admin management desk.
 
-Welcome to the official documentation portal for the **CYBER SPACE CLUB** web application.
+## Platform Routes
 
----
+| Route | Access | Purpose | Source |
+| :--- | :--- | :--- | :--- |
+| `/` | Public | Club landing page with WebGL shader backdrop and domain sections | `src/app/page.tsx` |
+| `/teams` | Public | Advisory board, faculty, EC, and CC directory with card flip tenure timelines | `src/app/teams/page.tsx` |
+| `/events` | Public | Event schedule, registration status, and past session archives | `src/app/events/page.tsx` |
+| `/gallery` | Public | Club media archive hosted on Cloudinary | `src/app/gallery/page.tsx` |
+| `/membership` | Public | Membership tracks and onboarding details | `src/app/membership/page.tsx` |
+| `/certificates` | Public | Participant certificate lookup and verification | `src/app/certificates/page.tsx` |
+| `/login` | Public | Google OAuth sign-in page for registered club members | `src/app/login/page.tsx` |
+| `/member` | Member / Admin | Authenticated club profile, timeline, MUJ details, and resignation flow | `src/app/member/page.tsx` |
+| `/admin` | Admin | Protected admin dashboard for events, certificates, gallery, and newsletter | `src/app/admin/page.tsx` |
+| `/docs` | Public | Searchable technical documentation (`Ctrl+K` / `Cmd+K`) | `src/app/docs/[[...slug]]/page.tsx` |
 
-## Core Development Team
+## Engineering Contributors
 
-This platform is architected and developed by:
+| Contributor | Role | Primary Scope |
+| :--- | :--- | :--- |
+| **Mohammed Faisal** | Lead Systems Architect | Backend architecture, Supabase auth and RLS, API routes, deployment |
+| **Ojash** | Core Developer | Event systems, certificates, feature modules |
+| **Rudra Pratap Singh** | Core Developer | Interactive UI, home sections, frontend styling |
 
-* **Mohammed Faisal** (*aka Boeing 777-9*) — Lead Systems Architect & Backend Integrations
-* **Ojash** — Core Platform Developer & Feature Engineer
-* **Rudra** — Core Platform Developer & UI/UX Engineer
+## Documentation Sections
 
----
-
-## Platform Objectives
-
-The CYBER SPACE CLUB platform provides a centralized hub for:
-* **Event Management**: Community workshops, hackathons, and technical sessions.
-* **Member Portal**: Member registration, profile management, and role-based permissions.
-* **Certificate Issuance & Verification**: Tamper-proof achievement certificates for event attendees.
-* **Media Gallery**: High-resolution event photos and highlights.
-* **Newsletter Subscriptions**: Community updates and technical announcements.
-
----
-
-## Documentation Quick Links
-
-* [Tech Stack Overview](/docs/tech-stack) — Comprehensive breakdown of Next.js, Supabase, Cloudinary, and Cloudflare Turnstile.
-* [Local Setup & Environment](/docs/setup) — Step-by-step instructions for running the project locally.
+<Cards>
+  <Card
+    title="Local Setup"
+    description="Install dependencies with Bun, configure environment variables, and run the local server."
+    href="/docs/setup"
+  />
+  <Card
+    title="Architecture and Stack"
+    description="Framework layers, repository layout, and Next.js edge middleware behavior."
+    href="/docs/tech-stack"
+  />
+  <Card
+    title="Database and RLS"
+    description="PostgreSQL tables, Row Level Security policies, and automatic auth user linking."
+    href="/docs/database-and-rls"
+  />
+  <Card
+    title="Member Portal and Auth"
+    description="Google-only OAuth flow, admin profile switching, and cross-platform Outlook resignation links."
+    href="/docs/member-portal"
+  />
+  <Card
+    title="Teams and Media"
+    description="Public team registry, flip-card tenure timelines, and Cloudinary upload pipelines."
+    href="/docs/teams-and-media"
+  />
+  <Card
+    title="Deployment and Operations"
+    description="Vercel build settings, Supabase Redirect URL configuration, and repository hygiene."
+    href="/docs/deployment"
+  />
+</Cards>

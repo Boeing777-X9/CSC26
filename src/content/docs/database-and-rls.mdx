@@ -1,0 +1,68 @@
+---
+title: Database and RLS
+description: Supabase PostgreSQL schema, Row Level Security rules, and automatic auth user linking.
+---
+
+All private club data lives in Supabase PostgreSQL (`public` schema) rather than inside source files in the repository. Unauthenticated anonymous queries against member PII are blocked at the database layer.
+
+## Public Schema Tables
+
+### `public.members`
+
+Stores **49** EC and CC club records (34 active and 15 resigned across August, October, and November 2026), including private contact details and club tenure timelines.
+
+| Column | Type | Nullable | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | `uuid` | No | Primary key |
+| `user_id` | `uuid` | Yes | Foreign key referencing `auth.users(id)` (`on delete set null`) |
+| `name` | `text` | No | Unique full name |
+| `position` | `text` | No | Committee tier (`EC` or `CC`) |
+| `team` | `text` | No | Team assignment (for example `Tech`, `Research`, `Events`) |
+| `post` | `text` | No | Official title (for example `Chairperson`, `Head of Research`) |
+| `status` | `text` | No | Current membership state (`active` or `resigned`) |
+| `resigned_at` | `text` | Yes | Resignation month and year when applicable |
+| `dob` | `text` | Yes | Date of birth in Indian `DD/MM/YYYY` format |
+| `branch_course` | `text` | Yes | MUJ academic program |
+| `outlook_id` | `text` | Yes | Institutional `@muj.manipal.edu` address |
+| `registration_no` | `text` | Yes | MUJ registration number |
+| `gmail` | `text` | Yes | Personal Google email linked to the member |
+| `previous_jwt` | `text` | Yes | Prior Junior Working Team assignment |
+| `previous_cc` | `text` | Yes | Prior Core Committee assignment |
+| `member_since` | `text` | No | Month and year the member first joined CSC |
+| `linkedin`, `instagram`, `github` | `text` | Yes | Optional social profile URLs or handles |
+| `quote` | `text` | Yes | Optional member tagline |
+| `photo` | `text` | Yes | Cloudinary portrait URL |
+| `timeline` | `jsonb` | No | Ordered array of tenure phase objects (`JWT`, `CC`, `EC`, `RESIGNED`) |
+| `created_at`, `updated_at` | `timestamptz` | No | Record audit timestamps |
+
+### `public.admins`
+
+Stores authorized admin email addresses (`id`, `email`, `created_at`) checked by Server Components, `/api/upload`, and RLS policies.
+
+### `public.events`
+
+Stores club events (`id`, `title`, `description`, `date`, `time`, `venue`, `image_url`, `category`, `is_visible`, `registration_live`, `certificates_live`, `is_paid`, `ticket_price`, `type`, `image`, `created_at`).
+
+## Row Level Security Model
+
+1. **No Anonymous Table Access**: `anon` and `PUBLIC` have zero table grants on `public.members`. An unauthenticated REST call using the anon key returns HTTP `401` (`permission denied for table members`).
+2. **Row Isolation Policy (`members_select_own_or_admin`)**: Authenticated sessions can `SELECT` from `public.members` only when one of the following holds:
+   - `user_id = (select auth.uid())`
+   - `user_id` is still `null` and the verified email inside `(select auth.jwt()) ->> 'email'` matches `lower(gmail)` or `lower(outlook_id)`
+   - The verified email exists in `public.admins`
+3. **No Client Mutations**: `INSERT`, `UPDATE`, and `DELETE` policies are omitted for `authenticated`, keeping member records read-only from application sessions.
+
+## Automatic Auth User Linking
+
+Whenever a member completes Google OAuth for the first time, PostgreSQL trigger `on_auth_user_sync_member_user_id` runs `public.sync_member_user_id()` (`SECURITY DEFINER`, `set search_path = ''`) after `INSERT` or `UPDATE` of `email`, `email_confirmed_at`, or `last_sign_in_at` on `auth.users`. Once `email_confirmed_at` is set, the trigger writes `auth.users.id` into the matching `public.members.user_id` column, enforced by unique partial index `members_user_id_uidx`.
+
+## Separation of Public vs Private Data
+
+| Data Category | Storage Location | Examples |
+| :--- | :--- | :--- |
+| Public team cards | `src/data/publicTeam.ts` | Name, post, Cloudinary portrait, social links, `memberSince`, tenure timeline |
+| Private member PII | Supabase `public.members` | Indian `DD/MM/YYYY` DOB, personal Gmail, MUJ Outlook ID, registration number |
+
+<Callout type="info" title="Security Boundary">
+  Private member fields must never be committed into client-bundled TypeScript files. Always query `public.members` from Server Components (`src/app/member/page.tsx`) using the user session cookie client.
+</Callout>

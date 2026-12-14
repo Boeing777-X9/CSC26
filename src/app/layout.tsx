@@ -11,53 +11,65 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import GlobalShaderBackground from "@/components/layout/GlobalShaderBackground";
 
-const spaceGrotesk = Space_Grotesk({
+const spaceGrotesk = Space_Grotesk(
+{
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-space-grotesk",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrainsMono = JetBrains_Mono(
+{
   subsets: ["latin"],
   weight: ["400", "700", "800"],
   variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
-const orbitron = Orbitron({
+const orbitron = Orbitron(
+{
   subsets: ["latin"],
   weight: ["600", "700", "800", "900"],
   variable: "--font-orbitron",
   display: "swap",
 });
 
-const chakraPetch = Chakra_Petch({
+const chakraPetch = Chakra_Petch(
+{
   subsets: ["latin"],
   weight: ["600", "700"],
   variable: "--font-chakra-petch",
   display: "swap",
 });
 
-export const metadata: Metadata = {
+export const metadata: Metadata =
+{
   title: "CYBER SPACE CLUB | Manipal University Jaipur",
   description: "The flagship student cybersecurity society at MUJ",
 };
 
 export default function RootLayout({
   children,
-}: {
+}:
+{
   children: React.ReactNode;
-}) {
+})
+{
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${orbitron.variable} ${chakraPetch.variable}`}
+      className={`dark ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${orbitron.variable} ${chakraPetch.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-black text-white font-sans antialiased relative overflow-x-clip">
         <GlobalShaderBackground />
-        <RootProvider>
+        <RootProvider
+          theme={{
+            defaultTheme: "dark",
+            enableSystem: false,
+          }}
+        >
           <Navbar />
           <div className="flex-1 min-w-0">{children}</div>
           <Footer />
