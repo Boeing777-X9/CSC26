@@ -1,0 +1,112 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { PhotoWheel, type WheelPhoto } from "@/components/ui/photo-wheel";
+
+const GALLERY_PHOTOS: WheelPhoto[] = Array.from({ length: 9 }, (_, i) => ({
+  src: `/techideate/pic-${i + 1}.webp`,
+  alt: `Cyber Space Club moment ${i + 1}`,
+}));
+
+export function GalleryShowcase() {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (activeIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveIndex(null);
+      if (e.key === "ArrowRight") {
+        setActiveIndex((prev) => (prev === null ? null : (prev + 1) % GALLERY_PHOTOS.length));
+      }
+      if (e.key === "ArrowLeft") {
+        setActiveIndex((prev) =>
+          prev === null ? null : (prev - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length,
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeIndex]);
+
+  const activePhoto = activeIndex !== null ? GALLERY_PHOTOS[activeIndex] : null;
+
+  return (
+    <>
+      <PhotoWheel
+        items={GALLERY_PHOTOS}
+        speed={1.2}
+        drift={7}
+        onPhotoClick={(_, index) => setActiveIndex(index)}
+      >
+        <header className="pointer-events-none relative z-10 px-[4vw] pt-[14svh]">
+          <h1 className="text-[clamp(1.75rem,4.6vw,4.75rem)] leading-[1] font-medium tracking-[-0.035em]">
+            <span className="block">Screenshots from</span>
+            <span className="block text-[#ff7900]/90">the real world</span>
+          </h1>
+        </header>
+      </PhotoWheel>
+
+      {activePhoto && activeIndex !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
+          onClick={() => setActiveIndex(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={activePhoto.alt}
+        >
+          <button
+            type="button"
+            onClick={() => setActiveIndex(null)}
+            aria-label="Close photo"
+            className="absolute top-5 right-5 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white transition hover:border-[#ff7900] hover:text-[#ff7900] cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setActiveIndex((activeIndex - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length);
+            }}
+            aria-label="Previous photo"
+            className="absolute left-4 sm:left-6 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white transition hover:border-[#ff7900] hover:text-[#ff7900] cursor-pointer"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+
+          <div
+            className="relative flex max-h-[85vh] max-w-[90vw] flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={activePhoto.fullSrc ?? activePhoto.src}
+              alt={activePhoto.alt}
+              className="max-h-[80vh] max-w-full rounded-xl border border-white/10 object-contain shadow-2xl"
+            />
+            <div className="mt-3 flex items-center gap-3 text-xs font-mono text-zinc-400">
+              <span>{activePhoto.alt}</span>
+              <span className="text-[#ff7900]">
+                {activeIndex + 1} / {GALLERY_PHOTOS.length}
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setActiveIndex((activeIndex + 1) % GALLERY_PHOTOS.length);
+            }}
+            aria-label="Next photo"
+            className="absolute right-4 sm:right-6 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white transition hover:border-[#ff7900] hover:text-[#ff7900] cursor-pointer"
+          >
+            <ChevronRight className="h-6 w-6" />
+          </button>
+        </div>
+      )}
+    </>
+  );
+}

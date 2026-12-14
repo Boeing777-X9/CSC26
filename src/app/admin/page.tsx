@@ -4,7 +4,8 @@ import React, { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Calendar, ShieldAlert, LayoutDashboard, LogOut, Loader2, Award } from "lucide-react";
+import { Calendar, ShieldAlert, LayoutDashboard, LogOut, Award } from "lucide-react";
+import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -54,9 +55,8 @@ export default function AdminDashboard() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center text-[#ff7900] gap-2">
-        <Loader2 className="w-5 h-5 animate-spin" />
-        <span>Loading Dashboard...</span>
+      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
+        <ScrollingLoader />
       </div>
     );
   }

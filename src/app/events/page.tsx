@@ -8,6 +8,7 @@ import { lookupCertificate, VerifiedCertificate } from "@/lib/data/certificates"
 import DrawLineText from "@/components/ui/draw-line-text";
 import CurvedTextLoop from "@/components/ui/curved-text-loop";
 import SpotlightCard from "@/components/ui/spotlight-card";
+import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 import { 
   Calendar, Award, Download, Search, CheckCircle2, X, 
   MapPin, Clock, AlertCircle, ExternalLink, ArrowRight,
@@ -369,10 +370,8 @@ export default function EventsPage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-20 text-[#ff7900]">
-            <span className="animate-pulse font-mono tracking-widest uppercase flex items-center gap-2 text-sm">
-              Fetching CYBER SPACE CLUB Events...
-            </span>
+          <div className="flex items-center justify-center py-20">
+            <ScrollingLoader />
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

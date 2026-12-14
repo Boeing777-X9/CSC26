@@ -2,7 +2,8 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { useState, useEffect } from "react";
-import { Loader2, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
+import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 
 type Event = {
   id: string;
@@ -56,7 +57,7 @@ export default function AdminCertificatesPage() {
 
         {loading ? (
           <div className="flex justify-center p-12">
-            <Loader2 className="w-8 h-8 animate-spin text-[#ff7900]" />
+            <ScrollingLoader />
           </div>
         ) : (
           <div className="space-y-4">

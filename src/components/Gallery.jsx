@@ -122,16 +122,7 @@ function GalleryItem({ image, index, onClick }) {
       onClick={onClick}
       className={`group relative cursor-pointer overflow-hidden rounded-xl border border-white/10 hover:border-[#FF8C32] transition-all duration-500 ${isLarge ? 'md:col-span-2 md:row-span-2' : ''}`}
     >
-      <GlareHover
-        width="100%"
-        height="100%"
-        background="transparent"
-        borderColor="transparent"
-        borderRadius="0"
-        glareColor="#FF6A00"
-        glareOpacity={0.4}
-        className="w-full h-full"
-      >
+      <div className="w-full h-full">
         <div
           className={`w-full h-full ${isLarge ? 'aspect-[16/10]' : 'aspect-square'} transition-transform duration-700 group-hover:scale-105`}
           style={getPlaceholderStyle(index)}
@@ -155,7 +146,7 @@ function GalleryItem({ image, index, onClick }) {
             </div>
           </div>
         </div>
-      </GlareHover>
+      </div>
 
       {/* Category badge */}
       <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur-sm text-xs text-[var(--color-primary)] uppercase tracking-wider font-medium z-30 pointer-events-none">
