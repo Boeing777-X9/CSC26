@@ -145,3 +145,8 @@ vite.config.ts.timestamp-*
 # Python Virtual Environment
 venv/
 
+# Installed Agent Skills
+.agents/
+skills-lock.json
+
+

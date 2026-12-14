@@ -4,10 +4,9 @@ import React, { useState, useRef } from "react";
 import PixelTransition from "@/components/ui/PixelTransition";
 import "@/app/globals.css";
 import { motion } from "framer-motion";
-/* ──────────────────────────────────────────────────
-   TYPES & INTERFACES
-────────────────────────────────────────────────── */
-export interface TeamMember {
+
+export interface TeamMember
+{
   name: string;
   post: string;
   photo?: string;
@@ -17,7 +16,8 @@ export interface TeamMember {
   github?: string;
 }
 
-interface FlipCardProps {
+interface FlipCardProps
+{
   name: string;
   role: string;
   photo?: string;
@@ -26,11 +26,9 @@ interface FlipCardProps {
   instagram?: string;
   quote?: string;
   disableFlip?: boolean;
+  priority?: boolean;
 }
 
-/* ──────────────────────────────────────────────────
-   ICONS
-────────────────────────────────────────────────── */
 const LinkedInIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
@@ -49,21 +47,51 @@ const InstagramIcon = () => (
   </svg>
 );
 
-/* ──────────────────────────────────────────────────
-   HELPER FUNCTIONS
-────────────────────────────────────────────────── */
-const sanitizeUrl = (type: "linkedin" | "instagram" | "github", value?: string): string => {
-  if (!value) return "";
-  if (value.startsWith("http")) return value;
-  if (type === "instagram") return `https://instagram.com/${value.replace("@", "")}`;
-  if (type === "linkedin" && value.includes("linkedin.com")) return `https://${value}`;
+const sanitizeUrl = (type: "linkedin" | "instagram" | "github", value?: string): string =>
+{
+  if (!value)
+  {
+    return "";
+  }
+  if (value.startsWith("http"))
+  {
+    return value;
+  }
+  if (type === "instagram")
+  {
+    return `https://instagram.com/${value.replace("@", "")}`;
+  }
+  if (type === "linkedin" && value.includes("linkedin.com"))
+  {
+    return `https://${value}`;
+  }
   return `https://${value}`;
 };
 
-/* ──────────────────────────────────────────────────
+const optimizePhotoUrl = (url?: string): string =>
+{
+  if (!url || !url.includes("res.cloudinary.com/"))
+  {
+    return url ?? "";
+  }
 
-   REUSABLE SECTION HEADER WITH SLOW & SMOOTH IN-VIEW ANIMATION
-────────────────────────────────────────────────── */
+  const parts = url.split("/image/upload/");
+  if (parts.length !== 2)
+  {
+    return url;
+  }
+
+  const [base, path] = parts;
+  const cleanPath = path.replace(/^f_auto,q_auto\//, "");
+
+  if (/^[^/]*\bw_\d+/.test(cleanPath))
+  {
+    return url;
+  }
+
+  return `${base}/image/upload/f_auto,q_auto:good,w_500,c_limit/${cleanPath}`;
+};
+
 const SectionHeader = ({ title }: { title: string }) => (
   <motion.div
     initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
@@ -84,11 +112,18 @@ const SectionHeader = ({ title }: { title: string }) => (
     />
   </motion.div>
 );
-
-/* ──────────────────────────────────────────────────
-   3D SWIVEL + GSAP PIXEL TRANSITION CARD COMPONENT
-────────────────────────────────────────────────── */
-function FlipCard({ name, role, photo, linkedin, github, instagram, quote, disableFlip = false }: FlipCardProps) {
+function FlipCard({
+  name,
+  role,
+  photo,
+  linkedin,
+  github,
+  instagram,
+  quote,
+  disableFlip = false,
+  priority = false
+}: FlipCardProps)
+{
   const [rotateX, setRotateX] = useState<number>(0);
   const [rotateY, setRotateY] = useState<number>(0);
   const [imgFailed, setImgFailed] = useState<boolean>(false);
@@ -97,18 +132,23 @@ function FlipCard({ name, role, photo, linkedin, github, instagram, quote, disab
   const safeLinkedin = sanitizeUrl("linkedin", linkedin);
   const safeInstagram = sanitizeUrl("instagram", instagram);
   const safeGithub = sanitizeUrl("github", github);
-  
+
   const hasLinks = safeLinkedin || safeGithub || safeInstagram;
-  const showPhoto = photo && !imgFailed;
+  const optimizedPhoto = optimizePhotoUrl(photo);
+  const showPhoto = optimizedPhoto && !imgFailed;
 
   const cleanQuote = quote && quote.trim() !== "" && quote !== "-" ? quote.trim() : "";
   const canFlip = !disableFlip && Boolean(cleanQuote);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) =>
+  {
+    if (!cardRef.current)
+    {
+      return;
+    }
 
-    // Suppress 3D tilt when hovering near or over social link buttons
-    if (e.target && (e.target as HTMLElement).closest('[data-no-flip="true"]')) {
+    if (e.target && (e.target as HTMLElement).closest('[data-no-flip="true"]'))
+    {
       setRotateX(0);
       setRotateY(0);
       return;
@@ -119,26 +159,31 @@ function FlipCard({ name, role, photo, linkedin, github, instagram, quote, disab
     const centerY = rect.height / 2;
     const mouseX = e.clientX - rect.left;
     const mouseY = e.clientY - rect.top;
-    
-    // 3D Swivel Calculation
+
     setRotateX((mouseY - centerY) / -20);
     setRotateY((mouseX - centerX) / 20);
   };
 
-  const handleMouseLeave = () => {
+  const handleMouseLeave = () =>
+  {
     setRotateX(0);
     setRotateY(0);
   };
 
   const frontContent = (
     <div className="relative w-full h-full bg-neutral-950/70 flex flex-col justify-end overflow-hidden rounded-2xl border border-white/15 group-hover:border-orange-500/60 shadow-[0_8px_32px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.2)] transition-all duration-300">
-      {/* Specular Glass Sheen Highlight */}
       <div className="absolute top-0 inset-x-0 h-1/2 bg-gradient-to-b from-white/15 via-white/5 to-transparent pointer-events-none z-10" />
 
-      {/* Background Member Photo */}
       <div className="absolute inset-0 w-full h-full">
         {showPhoto ? (
-          <img src={photo} alt={name} onError={() => setImgFailed(true)} className="w-full h-full object-cover" />
+          <img
+            src={optimizedPhoto}
+            alt={name}
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+            onError={() => setImgFailed(true)}
+            className="w-full h-full object-cover"
+          />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-white/10 via-neutral-900/80 to-[#0a0a0f]">
             <span className="text-4xl text-orange-500/60">👤</span>
@@ -147,12 +192,11 @@ function FlipCard({ name, role, photo, linkedin, github, instagram, quote, disab
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
       </div>
 
-      {/* Member Details Overlay */}
       <div className="relative z-20 p-5 space-y-1 text-left">
         <div className="text-base font-bold text-white group-hover:text-orange-400 transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">{name}</div>
         <div className="w-8 h-[2px] bg-gradient-to-r from-[#ff7900] to-amber-300 rounded-full" />
         <div className="text-[10px] uppercase tracking-widest text-slate-300 font-mono">{role}</div>
-        
+
         {hasLinks && (
           <div data-no-flip="true" className="flex gap-1.5 pt-2 relative z-30 pointer-events-auto">
             {safeLinkedin && (
@@ -176,14 +220,16 @@ function FlipCard({ name, role, photo, linkedin, github, instagram, quote, disab
     </div>
   );
 
-  if (!canFlip) {
+  if (!canFlip)
+  {
     return (
       <div
         ref={cardRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         className="w-full h-full"
-        style={{
+        style={
+        {
           perspective: "1200px",
           transform: `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
           transformStyle: "preserve-3d",
@@ -199,7 +245,6 @@ function FlipCard({ name, role, photo, linkedin, github, instagram, quote, disab
 
   const backContent = (
     <div className="w-full h-full bg-gradient-to-br from-white/15 via-[#0d0e15]/90 to-black/95 backdrop-blur-2xl p-5 flex flex-col items-center justify-between text-center border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.3)] rounded-2xl select-none relative overflow-hidden">
-      {/* Specular Glass Sheen Highlight */}
       <div className="absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-white/20 via-white/5 to-transparent pointer-events-none" />
 
       <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold text-[#ff7900] uppercase tracking-widest pt-1 relative z-10">
@@ -227,7 +272,8 @@ function FlipCard({ name, role, photo, linkedin, github, instagram, quote, disab
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className="w-full h-full"
-      style={{
+      style={
+      {
         perspective: "1200px",
         transform: `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
         transformStyle: "preserve-3d",
@@ -247,10 +293,8 @@ function FlipCard({ name, role, photo, linkedin, github, instagram, quote, disab
   );
 }
 
-/* ──────────────────────────────────────────────────
-   JSON DATA
-────────────────────────────────────────────────── */
-const teamData: Record<string, TeamMember[]> = {
+const teamData: Record<string, TeamMember[]> =
+{
   "Faculty Coordinators": [
     { name: "Dr. Umashankar Rawat", post: "Professor in Department of CSE", linkedin: "https://www.linkedin.com/in/umashankar-rawat-41730a48/", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703160/csc_team/dr__umashankar_rawat.jpg" },
     { name: "Dr. Aditya Sinha", post: "Assistant Professor in Department of CSE", linkedin: "https://www.linkedin.com/in/aditya-sinha-ph-d-13261416/", photo: "" },
@@ -326,25 +370,19 @@ const teamData: Record<string, TeamMember[]> = {
   ]
 };
 
-/* ──────────────────────────────────────────────────
-   MAIN PAGE LAYOUT
-────────────────────────────────────────────────── */
-export default function TeamPage() {
+export default function TeamPage()
+{
   const execBoard = teamData["Executive Board"];
   const execTopTwo = execBoard.slice(0, 2);
   const execRest = execBoard.slice(2);
 
   return (
     <div className="relative w-full pt-24 sm:pt-28 pb-16 text-[#eeeeee] overflow-x-hidden bg-transparent selection:bg-orange-500/30 selection:text-orange-200">
-      
-      {/* Background Ambient Glows */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-orange-500/20 via-amber-600/10 to-transparent rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute top-[35%] left-[-250px] w-[650px] h-[650px] bg-orange-600/15 rounded-full blur-[160px] pointer-events-none" />
       <div className="absolute top-[65%] right-[-250px] w-[650px] h-[650px] bg-orange-500/15 rounded-full blur-[160px] pointer-events-none" />
 
       <div className="relative z-10 flex flex-col gap-14 md:gap-16 justify-center items-center max-w-[1440px] mx-auto px-4 sm:px-6 md:px-8">
-        
-        {/* Main Header */}
         <div className="flex flex-col justify-center items-center w-full mt-2 mb-2 relative">
           <div className="absolute inset-0 bg-orange-500/15 blur-3xl rounded-full scale-75 pointer-events-none" />
           <h1 className="text-5xl sm:text-7xl md:text-8xl font-black text-center tracking-tighter text-white drop-shadow-[0_0_35px_rgba(249,115,22,0.4)]">
@@ -355,74 +393,67 @@ export default function TeamPage() {
           </p>
         </div>
 
-        {/* 1. Faculty Coordinators */}
         <div className="relative flex flex-col items-center w-full p-6 sm:p-8 md:p-10 rounded-3xl bg-neutral-950/40 border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.15)]">
           <SectionHeader title="Faculty Coordinators" />
           <div className="flex flex-wrap justify-center items-center gap-6 sm:gap-8 w-full max-w-[1024px] mx-auto">
             {teamData["Faculty Coordinators"].map((member, i) => (
               <div className="w-[220px] h-[300px]" key={i}>
-                <FlipCard {...member} role={member.post} disableFlip />
+                <FlipCard {...member} role={member.post} disableFlip priority />
               </div>
             ))}
           </div>
         </div>
 
-        {/* 2. DSW */}
         <div className="relative flex flex-col items-center w-full p-6 sm:p-8 md:p-10 rounded-3xl bg-neutral-950/40 border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.15)]">
           <SectionHeader title="Directorate of Student's Welfare" />
           <div className="flex flex-wrap justify-center items-center gap-6 sm:gap-8 w-full max-w-[780px] mx-auto">
             {teamData["DSW"].map((member, i) => (
               <div className="w-[220px] h-[300px]" key={i}>
-                <FlipCard {...member} role={member.post} disableFlip />
+                <FlipCard {...member} role={member.post} disableFlip priority />
               </div>
             ))}
           </div>
         </div>
 
-        {/* 3. Executive Board */}
         <div className="relative flex flex-col items-center w-full p-6 sm:p-8 md:p-10 rounded-3xl bg-gradient-to-b from-orange-500/15 via-neutral-950/60 to-black/80 border border-orange-500/30 backdrop-blur-2xl shadow-[0_8px_40px_rgba(249,115,22,0.15),inset_0_1px_1px_rgba(255,255,255,0.2)]">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-[2px] bg-gradient-to-r from-transparent via-orange-500 to-transparent rounded-full" />
           <SectionHeader title="Executive Committee" />
 
-          {/* Chair & Vice Chair */}
           <div className="flex flex-col sm:flex-row justify-center items-center gap-6 sm:gap-8 mb-8 w-full">
             {execTopTwo.map((member, i) => (
               <div className="w-[220px] h-[300px]" key={i}>
-                <FlipCard {...member} role={member.post} />
+                <FlipCard {...member} role={member.post} priority />
               </div>
             ))}
           </div>
 
-          {/* Core Execs (3 per row) */}
           <div className="flex flex-wrap justify-center items-center gap-6 sm:gap-8 w-full max-w-[780px] mx-auto">
             {execRest.map((member, i) => (
               <div className="w-[220px] h-[300px]" key={i}>
-                <FlipCard {...member} role={member.post} />
+                <FlipCard {...member} role={member.post} priority />
               </div>
             ))}
           </div>
         </div>
 
-        {/* Helper mapping for standard sections */}
         {[
-          { title: "ADVISORY BOARD", data: teamData["Advisory Board"], disableFlip: true, maxW: "max-w-[1024px]" },
+          { title: "ADVISORY BOARD", data: teamData["Advisory Board"], disableFlip: true, priority: true, maxW: "max-w-[1024px]" },
           { title: "COMMUNITY MANAGERS", data: teamData["Community Managers"], maxW: "max-w-[1024px]" },
-          { title: "HEADS", data: teamData["Heads"], maxW: "max-w-[1024px]" }, // 4 in a row
-          { title: "JOINT HEADS", data: teamData["Joint Heads"], maxW: "max-w-[1280px]" }, // 5 in a row
-          { title: "SENIOR CO-ORDINATORS", data: teamData["Senior Co-ordinators"], maxW: "max-w-[1280px]" }, // 5 in a row
+          { title: "HEADS", data: teamData["Heads"], maxW: "max-w-[1024px]" },
+          { title: "JOINT HEADS", data: teamData["Joint Heads"], maxW: "max-w-[1280px]" },
+          { title: "SENIOR CO-ORDINATORS", data: teamData["Senior Co-ordinators"], maxW: "max-w-[1280px]" },
         ].map((section, idx) => (
           <div key={idx} className="flex flex-col justify-center items-center w-full px-2 sm:px-4">
             <SectionHeader title={section.title} />
             <div className={`flex flex-wrap justify-center items-center gap-6 sm:gap-8 w-full ${section.maxW} mx-auto`}>
               {section.data.map((member, i) => (
                 <div className="w-[220px] h-[300px]" key={i}>
-                  <FlipCard {...member} role={member.post} disableFlip={section.disableFlip} />
+                  <FlipCard {...member} role={member.post} disableFlip={section.disableFlip} priority={section.priority} />
                 </div>
               ))}
             </div>
           </div>
         ))}
-        
       </div>
     </div>
   );
