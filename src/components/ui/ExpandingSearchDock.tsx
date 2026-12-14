@@ -67,14 +67,6 @@ const STATIC_SITE_PAGES: SearchResultItem[] = [
     url: "/docs",
     icon: <BookOpen className="w-4 h-4 text-[#FF7900]" />,
   },
-  {
-    id: "page-admin",
-    title: "Admin Dashboard",
-    category: "Admin",
-    description: "Manage events, member registrations, newsletters & certificates",
-    url: "/admin",
-    icon: <Shield className="w-4 h-4 text-[#FF7900]" />,
-  },
 ];
 
 export default function ExpandingSearchDock() {
@@ -266,7 +258,7 @@ export default function ExpandingSearchDock() {
                     <Search className="w-8 h-8 text-zinc-600 mx-auto" />
                     <p className="text-sm text-zinc-300 font-bold">No results found</p>
                     <p className="text-xs text-zinc-500">
-                      No matching events, pages, or docs found for "{query}".
+                      No matching events, pages, or docs found for &ldquo;{query}&rdquo;.
                     </p>
                   </div>
                 )}

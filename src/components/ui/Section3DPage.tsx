@@ -38,21 +38,29 @@ export default function Section3DPage(
     mass: 0.4,
   });
 
-  const rotateXRaw = isHero
-    ? useTransform(smoothProgress, [0, 1], [0, 18 * intensity])
-    : useTransform(smoothProgress, [0, 0.45, 0.55, 1], [16 * intensity, 0, 0, -14 * intensity]);
+  const rotateXRaw = useTransform(
+    smoothProgress,
+    isHero ? [0, 1] : [0, 0.45, 0.55, 1],
+    isHero ? [0, 18 * intensity] : [16 * intensity, 0, 0, -14 * intensity]
+  );
 
-  const scaleRaw = isHero
-    ? useTransform(smoothProgress, [0, 1], [1, 0.92])
-    : useTransform(smoothProgress, [0, 0.35, 0.65, 1], [0.93, 1, 1, 0.94]);
+  const scaleRaw = useTransform(
+    smoothProgress,
+    isHero ? [0, 1] : [0, 0.35, 0.65, 1],
+    isHero ? [1, 0.92] : [0.93, 1, 1, 0.94]
+  );
 
-  const opacityRaw = isHero
-    ? useTransform(smoothProgress, [0, 0.8], [1, 0.2])
-    : useTransform(smoothProgress, [0, 0.25, 0.75, 1], [0.5, 1, 1, 0.4]);
+  const opacityRaw = useTransform(
+    smoothProgress,
+    isHero ? [0, 0.8] : [0, 0.25, 0.75, 1],
+    isHero ? [1, 0.2] : [0.5, 1, 1, 0.4]
+  );
 
-  const translateYRaw = isHero
-    ? useTransform(smoothProgress, [0, 1], [0, 80])
-    : useTransform(smoothProgress, [0, 0.5, 1], [40, 0, -40]);
+  const translateYRaw = useTransform(
+    smoothProgress,
+    isHero ? [0, 1] : [0, 0.5, 1],
+    isHero ? [0, 80] : [40, 0, -40]
+  );
 
   const rotateX = useSpring(rotateXRaw, { stiffness: 150, damping: 25 });
   const scale = useSpring(scaleRaw, { stiffness: 150, damping: 25 });

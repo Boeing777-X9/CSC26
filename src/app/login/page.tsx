@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AlertCircle, Loader2 } from "lucide-react";
+import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 
 function getSafeNextPath(rawNext: string | null): string
 {
-  if (!rawNext || !rawNext.startsWith("/") || rawNext.startsWith("//"))
+  if (!rawNext || !rawNext.startsWith("/") || rawNext.startsWith("//") || rawNext.startsWith("/\\"))
   {
     return "/member";
   }
@@ -227,7 +228,7 @@ export default function MemberLoginPage()
     <Suspense
       fallback={
         <div className="min-h-[calc(100vh-80px)] w-full flex items-center justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-[#ff7900]" />
+          <ScrollingLoader />
         </div>
       }
     >

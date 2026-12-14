@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 function getSafeNextPath(rawNext: string | null | undefined): string
 {
-  if (!rawNext || !rawNext.startsWith("/") || rawNext.startsWith("//"))
+  if (!rawNext || !rawNext.startsWith("/") || rawNext.startsWith("//") || rawNext.startsWith("/\\"))
   {
     return "/member";
   }

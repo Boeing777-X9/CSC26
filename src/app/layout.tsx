@@ -1,15 +1,48 @@
 import type { Metadata } from "next";
+import {
+  Space_Grotesk,
+  JetBrains_Mono,
+  Orbitron,
+  Chakra_Petch,
+} from "next/font/google";
 import "./globals.css";
 import { RootProvider } from "fumadocs-ui/provider";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import GlobalShaderBackground from "@/components/layout/GlobalShaderBackground";
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "700", "800"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["600", "700", "800", "900"],
+  variable: "--font-orbitron",
+  display: "swap",
+});
+
+const chakraPetch = Chakra_Petch({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-chakra-petch",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "CYBER SPACE CLUB | Manipal University Jaipur",
   description: "The flagship student cybersecurity society at MUJ",
 };
-
-import GlobalShaderBackground from "@/components/layout/GlobalShaderBackground";
 
 export default function RootLayout({
   children,
@@ -17,12 +50,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen flex flex-col bg-black text-white font-sans antialiased relative">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${orbitron.variable} ${chakraPetch.variable}`}
+    >
+      <body className="min-h-screen flex flex-col bg-black text-white font-sans antialiased relative overflow-x-clip">
         <GlobalShaderBackground />
         <RootProvider>
           <Navbar />
-          <main className="flex-1">{children}</main>
+          <div className="flex-1 min-w-0">{children}</div>
           <Footer />
         </RootProvider>
       </body>

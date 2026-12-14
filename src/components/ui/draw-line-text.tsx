@@ -100,7 +100,7 @@ export const DrawLineText: React.FC<DrawLineTextProps> = ({
           style={{
             fill: color,
             fontSize: defaultFontSize,
-            fontFamily: "'Orbitron', 'Chakra Petch', 'Space Grotesk', sans-serif",
+            fontFamily: "var(--font-orbitron), var(--font-chakra-petch), var(--font-space-grotesk), sans-serif",
             fontWeight: 900,
           }}
         >
