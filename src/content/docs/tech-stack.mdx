@@ -1,47 +1,64 @@
 ---
-title: Tech Stack & Architecture
-description: Technical breakdown of the technologies powering the CYBER SPACE CLUB platform.
+title: Architecture and Stack
+description: Application stack, repository layout, and request routing architecture.
 ---
 
-# Tech Stack & Architecture
+## Core Stack
 
-The CYBER SPACE CLUB web platform uses a modern, scalable **Next.js App Router** architecture.
+| Layer | Technology | Role in CSC26 |
+| :--- | :--- | :--- |
+| Framework | **Next.js 14** (`App Router`) | Server Components, static generation, and dynamic authenticated routes |
+| Language | **TypeScript 5** | Strict typing across UI components, route handlers, and database mappers |
+| Auth & Database | **Supabase** (`@supabase/ssr`, `Postgres 17`) | Google OAuth PKCE authentication, cookie sessions, and RLS enforcement |
+| Styling | **Tailwind CSS 3** | Utility styling with custom `csc.*` theme tokens in `tailwind.config.ts` |
+| Graphics | **Three.js**, **Framer Motion**, **GSAP**, **Lenis** | Scroll choreography, shader backdrop, and smooth scrolling |
+| Media | **Cloudinary** (`next-cloudinary`, `cloudinary`) | Responsive image optimization (`f_auto,q_auto`) and admin uploads |
+| Bot Protection | **Cloudflare Turnstile** | Challenge validation on public submission forms |
+| Documentation | **Fumadocs** (`fumadocs-core`, `fumadocs-mdx`, `fumadocs-ui`) | MDX compilation, sidebar tree, and `/api/search` indexing |
 
----
+## Repository Structure
 
-## 🛠️ Core Technologies
+```text
+CSC26/
+├── source.config.ts              # Fumadocs MDX collection config (points to src/content/docs)
+├── tailwind.config.ts            # Theme tokens and Fumadocs preset
+└── src/
+    ├── middleware.ts             # Next.js Edge Middleware entrypoint
+    ├── app/
+    │   ├── layout.tsx            # Root dark theme provider, Navbar, Footer, shader backdrop
+    │   ├── api/
+    │   │   ├── search/route.ts   # Fumadocs advanced search index endpoint
+    │   │   └── upload/route.ts   # Admin-gated Cloudinary image upload endpoint
+    │   ├── auth/
+    │   │   ├── page.tsx          # Redirects legacy /auth requests to /login
+    │   │   └── callback/route.ts # PKCE code exchange and membership check
+    │   ├── docs/                 # DocsLayout and dynamic MDX page renderer
+    │   ├── login/page.tsx        # Google-only member login UI
+    │   ├── member/page.tsx       # Server-side authenticated member profile route
+    │   ├── teams/page.tsx        # Public team directory and flip cards
+    │   └── admin/                # Admin dashboard and subpages
+    ├── components/
+    │   ├── auth/                 # LoginTransition animation wrapper
+    │   ├── layout/               # Navbar and Footer
+    │   └── member/               # MemberProfileView UI and Outlook resignation logic
+    ├── content/docs/             # MDX documentation pages and meta.json ordering
+    ├── data/
+    │   └── publicTeam.ts         # Publicly safe team roster and tenure timelines
+    ├── lib/
+    │   ├── source.ts             # Fumadocs source loader bound to /docs
+    │   └── supabase/             # Browser client, server client, and middleware helper
+    └── types/
+        └── member.ts             # MemberRecord and MemberPreviewOption interfaces
+```
 
-### 1. **Framework: Next.js 14 App Router & React 18**
-* **App Router (`app/`)**: Server Components for fast initial page loads and SEO optimization.
-* **Server Actions**: Direct server-side data mutations without raw boilerplate API code.
-* **TypeScript**: Strict static typing across components, API routes, and database models.
+## Edge Middleware Flow
 
----
+Next.js executes `src/middleware.ts` before page rendering on all non-static routes. It delegates to `updateSession` in `src/lib/supabase/middleware.ts`:
 
-### 2. **Database & Auth: Supabase (PostgreSQL & SSR)**
-* **PostgreSQL Database**: Scalable relational database for users, events, and certificates.
-* **Supabase SSR (`@supabase/ssr`)**: Server-Side session cookie handling.
-* **Google OAuth**: One-click Google Sign-In for Admin portal and club members.
-* **Row Level Security (RLS)**: Fine-grained security policies on database tables.
+1. **OAuth Fallback Forwarding**: If a request reaches `/` with a `?code=` query parameter (for example when Supabase falls back to Site URL), middleware redirects immediately to `/auth/callback` while preserving the `code` parameter.
+2. **Cookie Session Refresh**: Calls `supabase.auth.getUser()` so expired SSR auth cookies stay refreshed across Server Components.
+3. **Admin Route Guard**: Redirects unauthenticated visitors on `/admin/*` (excluding `/admin/login`) to `/admin/login?redirectedFrom=<path>`, and forwards already signed-in users on `/admin/login` to `/admin`.
 
----
-
-### 3. **Media Storage: Cloudinary**
-* **Cloud Storage**: High-speed photo and video asset hosting.
-* **Image Optimization (`next-cloudinary`)**: Automatic WebP compression, image resizing, and responsive thumbnails.
-
----
-
-### 4. **Security: Cloudflare Turnstile**
-* **Bot Protection (`@marsidev/react-turnstile`)**: Smart CAPTCHA challenge protection for forms and registration endpoints.
-
----
-
-### 5. **Styling: Tailwind CSS**
-* **Utility-First CSS**: Rapid responsive UI styling.
-* **PostCSS**: Automated CSS processing and optimization.
-
----
-
-### 6. **Documentation Engine: Fumadocs MDX**
-* **Fumadocs (`fumadocs-ui` & `fumadocs-core`)**: Instant client-side search (`Ctrl + K`), dynamic MDX parsing, and responsive documentation layout.
+<Callout type="warn" title="Important Next.js Rule for src/ Projects">
+  Because this project uses the `src/` directory, Next.js ignores any `middleware.ts` placed at the repository root. Middleware must always remain at `src/middleware.ts`.
+</Callout>

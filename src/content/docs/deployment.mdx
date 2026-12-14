@@ -1,0 +1,38 @@
+---
+title: Deployment and Operations
+description: Vercel deployment settings, Supabase URL allowlists, and repository conventions.
+---
+
+## Vercel Build Settings
+
+When deploying `CSC26` on Vercel, verify the project configuration uses Bun and matches `.env.local`:
+
+| Setting | Value |
+| :--- | :--- |
+| Install Command | `bun install` |
+| Build Command | `bun run build` |
+| Framework Preset | `Next.js` |
+
+Set all seven environment variables documented in [Local Setup](/docs/setup) inside **Vercel Project Settings -> Environment Variables** for both Production and Preview environments.
+
+## Supabase OAuth URL Configuration
+
+In **Supabase Dashboard -> Authentication -> URL Configuration**, configure both **Site URL** and **Redirect URLs**:
+
+- **Site URL**: Your primary production origin (for example `https://csc-26.vercel.app`)
+- **Redirect URLs**:
+  - `http://localhost:3000/auth/callback`
+  - `https://csc-26.vercel.app/auth/callback`
+  - `https://*-boeing777-x9s-projects.vercel.app/auth/callback` (optional wildcard for preview deployments)
+
+As a safety net, `src/middleware.ts` also catches any PKCE callback that lands on `/?code=...` and forwards it directly to `/auth/callback`.
+
+## Engineering Conventions
+
+- **Code Formatting**: TypeScript and TSX files written or updated in auth, member, teams, middleware, and docs modules follow **Allman brace indentation** (opening `{` placed on its own line) with zero inline code comments.
+- **No PII in Git**: Personal Gmail addresses, Indian `DD/MM/YYYY` birthdates, and non-EC MUJ Outlook IDs live only in Supabase `public.members` and must never be added to `src/data/` or committed client modules.
+- **Tooling Exclusions**: Local skill directories (`.agents/`) and lock manifests (`skills-lock.json`) are excluded in `.gitignore` and must stay untracked.
+- **Pre-Push Verification Checklist**:
+  1. Run `npx tsc --noEmit` and confirm zero errors.
+  2. Run `bun run build` and verify `ƒ Middleware` and `/member` (`ƒ`) compile without errors.
+  3. Confirm no personal Gmail addresses or DOBs were introduced into `.next/static` or `src/data/`.
