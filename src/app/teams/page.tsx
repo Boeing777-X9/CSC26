@@ -4,17 +4,17 @@ import React, { useState, useRef } from "react";
 import PixelTransition from "@/components/ui/PixelTransition";
 import "@/app/globals.css";
 import { motion } from "framer-motion";
-
-export interface TeamMember
-{
-  name: string;
-  post: string;
-  photo?: string;
-  quote?: string;
-  linkedin?: string;
-  instagram?: string;
-  github?: string;
-}
+import {
+  facultyCoordinators,
+  dswMembers,
+  advisoryBoard,
+  executiveBoard,
+  communityManagers,
+  heads,
+  jointHeads,
+  seniorCoordinators,
+  type TimelineEntry
+} from "@/data/publicTeam";
 
 interface FlipCardProps
 {
@@ -25,6 +25,8 @@ interface FlipCardProps
   github?: string;
   instagram?: string;
   quote?: string;
+  memberSince?: string;
+  timeline?: TimelineEntry[];
   disableFlip?: boolean;
   priority?: boolean;
 }
@@ -64,6 +66,10 @@ const sanitizeUrl = (type: "linkedin" | "instagram" | "github", value?: string):
   if (type === "linkedin" && value.includes("linkedin.com"))
   {
     return `https://${value}`;
+  }
+  if (type === "github" && !value.includes("github.com"))
+  {
+    return `https://github.com/${value}`;
   }
   return `https://${value}`;
 };
@@ -112,6 +118,7 @@ const SectionHeader = ({ title }: { title: string }) => (
     />
   </motion.div>
 );
+
 function FlipCard({
   name,
   role,
@@ -120,6 +127,8 @@ function FlipCard({
   github,
   instagram,
   quote,
+  memberSince,
+  timeline,
   disableFlip = false,
   priority = false
 }: FlipCardProps)
@@ -137,8 +146,9 @@ function FlipCard({
   const optimizedPhoto = optimizePhotoUrl(photo);
   const showPhoto = optimizedPhoto && !imgFailed;
 
-  const cleanQuote = quote && quote.trim() !== "" && quote !== "-" ? quote.trim() : "";
-  const canFlip = !disableFlip && Boolean(cleanQuote);
+  const cleanQuote = quote && quote.trim() !== "" && quote !== "-" && quote.trim() !== "." ? quote.trim() : "";
+  const hasTimeline = Boolean(timeline && timeline.length > 0);
+  const canFlip = !disableFlip && (Boolean(cleanQuote) || hasTimeline);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) =>
   {
@@ -173,6 +183,12 @@ function FlipCard({
   const frontContent = (
     <div className="relative w-full h-full bg-neutral-950/70 flex flex-col justify-end overflow-hidden rounded-2xl border border-white/15 group-hover:border-orange-500/60 shadow-[0_8px_32px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.2)] transition-all duration-300">
       <div className="absolute top-0 inset-x-0 h-1/2 bg-gradient-to-b from-white/15 via-white/5 to-transparent pointer-events-none z-10" />
+
+      {memberSince && (
+        <div className="absolute top-3 right-3 z-20 rounded-full border border-white/15 bg-black/60 backdrop-blur-md px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider text-orange-300">
+          Since {memberSince}
+        </div>
+      )}
 
       <div className="absolute inset-0 w-full h-full">
         {showPhoto ? (
@@ -244,24 +260,40 @@ function FlipCard({
   }
 
   const backContent = (
-    <div className="w-full h-full bg-gradient-to-br from-white/15 via-[#0d0e15]/90 to-black/95 backdrop-blur-2xl p-5 flex flex-col items-center justify-between text-center border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.3)] rounded-2xl select-none relative overflow-hidden">
-      <div className="absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-white/20 via-white/5 to-transparent pointer-events-none" />
+    <div className="w-full h-full bg-gradient-to-br from-white/15 via-[#0d0e15]/95 to-black/95 backdrop-blur-2xl p-4 flex flex-col justify-between border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.3)] rounded-2xl select-none relative overflow-hidden">
+      <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-white/15 via-white/5 to-transparent pointer-events-none" />
 
-      <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold text-[#ff7900] uppercase tracking-widest pt-1 relative z-10">
-        <span>MEMBER WORDS</span>
+      <div className="flex items-center justify-between text-[9px] font-mono font-bold uppercase tracking-widest relative z-10">
+        <span className="text-[#ff7900]">CLUB TIMELINE</span>
+        {memberSince && <span className="text-zinc-400">Since {memberSince}</span>}
       </div>
 
-      <div className="space-y-1.5 px-1 my-auto flex flex-col items-center justify-center relative z-10">
-        <span className="text-2xl text-[#ff7900] font-serif leading-none drop-shadow-[0_0_8px_rgba(255,121,0,0.4)]">“</span>
-        <p className="text-xs italic text-slate-100 leading-relaxed font-serif px-1 max-h-[140px] overflow-y-auto">
-          {cleanQuote}
-        </p>
-        <span className="text-2xl text-[#ff7900] font-serif leading-none drop-shadow-[0_0_8px_rgba(255,121,0,0.4)]">”</span>
+      <div className="my-auto space-y-2 overflow-y-auto pr-0.5 max-h-[195px] relative z-10">
+        {hasTimeline && (
+          <div className="relative pl-3 space-y-2 border-l border-[#ff7900]/40 text-left">
+            {timeline?.map((step, index) => (
+              <div key={`${step.period}-${index}`} className="relative">
+                <span className="absolute -left-[16.5px] top-1 h-2 w-2 rounded-full bg-[#ff7900]" />
+                <div className="text-[9px] font-mono text-orange-300 leading-tight">{step.period}</div>
+                <div className="text-[11px] font-semibold text-white leading-tight">{step.phase}</div>
+                {step.detail && (
+                  <div className="text-[9px] text-zinc-400 leading-tight">{step.detail}</div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {cleanQuote && (
+          <p className="text-[11px] italic text-slate-200 leading-snug font-serif border-t border-white/10 pt-2 text-center">
+            “{cleanQuote}”
+          </p>
+        )}
       </div>
 
-      <div className="pb-1 flex flex-col items-center gap-0.5 relative z-10">
-        <div className="text-xs font-bold text-white font-mono tracking-wider">{name}</div>
-        <div className="text-[9px] uppercase tracking-widest text-slate-300 font-mono">{role}</div>
+      <div className="flex flex-col items-center gap-0.5 relative z-10 pt-1 border-t border-white/10">
+        <div className="text-xs font-bold text-white font-mono tracking-wider truncate max-w-full">{name}</div>
+        <div className="text-[9px] uppercase tracking-widest text-slate-300 font-mono truncate max-w-full">{role}</div>
       </div>
     </div>
   );
@@ -293,78 +325,10 @@ function FlipCard({
   );
 }
 
-const teamData: Record<string, TeamMember[]> =
-{
-  "Faculty Coordinators": [
-    { name: "Dr. Umashankar Rawat", post: "Professor in Department of CSE", linkedin: "https://www.linkedin.com/in/umashankar-rawat-41730a48/", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703160/csc_team/dr__umashankar_rawat.jpg" },
-    { name: "Dr. Aditya Sinha", post: "Assistant Professor in Department of CSE", linkedin: "https://www.linkedin.com/in/aditya-sinha-ph-d-13261416/", photo: "" },
-    { name: "Dr. Kavita Jhajharia", post: "Assistant Professor in Department of IT", linkedin: "https://www.linkedin.com/in/dr-kavita-jhajharia-85b703124/", photo: "" },
-    { name: "Dr. Bagesh Kumar", post: "Assistant Professor in Department of IT", linkedin: "https://www.linkedin.com/in/dr-kavita-jhajharia-85b703124/", photo: "" }
-  ],
-  "DSW": [
-    { name: "Dr. Madhura Yadav", post: "Dean, Directorate of Student's Welfare", linkedin: "https://www.linkedin.com/in/dr-madhura-yadav-0b261118/", photo: "" },
-    { name: "Dr. Pankaj Vyas", post: "Director, Directorate of Student's Welfare", linkedin: "https://www.linkedin.com/in/dr-pankaj-vyas-8092281a/", photo: "" },
-    { name: "Dr. Sanchit Anand", post: "Assistant Director, Directorate of Student's Welfare", linkedin: "https://www.linkedin.com/in/dr-sanchit-anand-4a9112105/", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703162/csc_team/dr__sanchit_anand.jpg" }
-  ],
-  "Executive Board": [
-    { name: "Abhinav Trikha", post: "Chairperson", linkedin: "https://www.linkedin.com/in/abhinav-trikha-738a4a195/", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792731754/WhatsApp_Image_2026-09-27_at_10.44.36_PM_-_Abhinav_Trikha.jpg" },
-    { name: "Ambika Seth", post: "Vice-Chairperson", quote: "Leading with vision, building with purpose, and securing what matters.", linkedin: "https://www.linkedin.com/in/ambika-seth-084149333", instagram: "https://www.instagram.com/_.ambikaseth._", github: "https://github.com/ambikaseth01", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702134/csc_team/ambika_seth.jpg" },
-    { name: "Amritansh Srivastava", post: "General Secretary", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703288/csc_team/amritansh_srivastava.jpg" },
-    { name: "Stuti Agrawal", post: "Treasurer", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703290/csc_team/stuti_agrawal.jpg" },
-    { name: "Harshit Raj Singh", post: "Executive Secretary", quote: "Vīra Bhogyā Vasundharā — dare, and the world is yours.", linkedin: "https://www.linkedin.com/in/harshit-raj-singh-613953335", instagram: "https://www.instagram.com/_.harshit._.17", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703298/csc_team/harshit_raj_singh.jpg" },
-    { name: "Arindam Sharma", post: "Operational Director", quote: "You either Win or Learn! You never Fail! Enjoy your college life before you enter the real life", linkedin: "https://www.linkedin.com/in/arindam-sharma-5906", instagram: "https://www.instagram.com/arindamsharma05/", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/f_auto,q_auto/v1792702235/csc_team/arindam_sharma.jpg" }
-  ],
-  "Advisory Board": [
-    { name: "Rishabh Pandey", post: "Advisory", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703165/csc_team/rishabh_pandey.jpg" },
-    { name: "Arnab Roy", post: "Advisory", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703179/csc_team/arnab_roy.png" },
-    { name: "Kuber Chhabra", post: "Advisory", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703224/csc_team/kuber_chhabra.jpg" },
-    { name: "Ganesh Kotwade", post: "Advisory", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703226/csc_team/ganesh_kotwade.jpg" },
-    { name: "Pranav Upadhyay", post: "Advisory", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703228/csc_team/pranav_upadhyay.jpg" },
-    { name: "Aditya Agrawal", post: "Advisory", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703233/csc_team/aditya_agrawal.png" },
-    { name: "Anhadbani Anand", post: "Advisory", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703236/csc_team/anhadbani_anand.jpg" }
-  ],
-  "Community Managers": [
-    { name: "Manish Kumar Pandey", post: "Community Manager", quote: "I don’t wait for a role to give me responsibility; I take responsibility and make the role matter.", linkedin: "https://www.linkedin.com/in/manish-kumar-pandey-a0ba98378", instagram: "https://www.instagram.com/itz.me_manish.7", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791111026/IMG_20250521_071051_-_Manish_Kumar.jpg" },
-    { name: "Suhani Rusia", post: "Community Manager", quote: "Connect. Collaborate. Create.", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791111027/IMG-20250618-WA0009_-_Suhani_Rusia.jpg" }
-  ],
-  "Heads": [
-    { name: "Parisikha Jain", post: "Head of Marketing", quote: "Creating, connecting, and turning ideas into something people remember.", linkedin: "https://www.linkedin.com/in/parisikha-jain-b46504413", instagram: "https://www.instagram.com/parisikha_20", photo: "" },
-    { name: "Sarthak Agrawal", post: "Head of Research & Development", quote: "Some days are heavy, and that's okay.", linkedin: "https://www.linkedin.com/in/sarthak-agrawal-83074437b", instagram: "https://www.instagram.com/sarthak_leo2", github: "https://github.com/sarthak6244", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702136/csc_team/sarthak_agrawal.jpg" },
-    { name: "Suyash Sharma", post: "Head of Media", photo: "" },
-    { name: "Ananye Verma", post: "Head of Operations & Logistics", quote: "Always ready for an event !!", linkedin: "https://www.linkedin.com/in/ananye-verma-0b634237b", instagram: "https://www.instagram.com/ananyeverma_142", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702278/csc_team/ananye_verma.jpg" }
-  ],
-  "Joint Heads": [
-    { name: "Jyothi Anand", post: "Joint Head of Events", quote: "We are the masters of our fate and the captains of our souls", linkedin: "https://www.linkedin.com/in/jyothi-a-6884163b9", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791036411/Jyothi_Anand_-_Jyothi.jpg" },
-    { name: "Harshit Dubey", post: "Joint Head of Programs", quote: "Tech in my mind, creativity in my lens, and leadership in everything I do.", linkedin: "https://www.linkedin.com/in/harshit-dubey-03073339b", instagram: "https://www.instagram.com/hars4t", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791110707/dubey_harshit.jpg" },
-    { name: "Samyukta Basu", post: "Joint Head of Marketing", quote: "Building, exploring, and leaving a little room for the unexpected.", linkedin: "https://www.linkedin.com/in/samyukta-basu-79656329a", instagram: "https://www.instagram.com/_samyukta__", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791012770/samyukta.jpg" },
-    { name: "Rudra Pratap Singh", post: "Joint Head of Technical", quote: "Expect disappointment so that you can never be disappointed", linkedin: "https://www.linkedin.com/in/rudra-pratap-singh-8523502b6", instagram: "https://www.instagram.com/rudrapratapsingh.725", github: "https://github.com/Rudra-25-12", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791026178/IMG_0413_-_Rudra_Pratap_Singh.jpg" },
-    { name: "Ojash Bhatnagar", post: "Joint Head of Technical", quote: "Here for the plot", linkedin: "https://www.linkedin.com/in/ojash-bhatnagar-35b37a380", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791111189/IMG_20260905_010414_-_Ojash_Bhatnagar.jpg" },
-    { name: "Pradyumn Kabra", post: "Joint Head of Technical", quote: "Turning ideas into code, and challenges into opportunities.", linkedin: "https://www.linkedin.com/in/pradyumn-kabra-b17386233/", instagram: "https://www.instagram.com/pradyumn.ka6ra", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791111062/pradyumn.jpg" },
-    { name: "Shubhangi Kesharwani", post: "Joint Head of Research & Development", quote: "A lifelong apprentice to the art of figuring things out.", linkedin: "https://www.linkedin.com/in/shubhangi-kesharwani-363189383/", instagram: "https://www.instagram.com/shubhangik_21/", github: "https://github.com/ShubhangiK06", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791014825/Me_-_Shubhangi_Kesharwani.jpg" },
-    { name: "Riya Kumari", post: "Joint Head of Research & Development", quote: "Books taught me that softness and strength can coexist. I’ve been a fan of both ever since.", linkedin: "https://www.linkedin.com/in/riya-kumari-5b302239a", github: "https://github.com/riyakumarif5-stack", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791014825/Riyakumari3_-_Riya_Kumari.jpg" },
-    { name: "Nitigya Surana", post: "Joint Head of Graphic Design", quote: "Design is not just what it looks like and feels like. Design is how it works", linkedin: "https://www.linkedin.com/in/nitigya-surana-5b75a3379", instagram: "https://www.instagram.com/nitigya_0607", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702258/csc_team/nitigya_surana.jpg" },
-    { name: "Aamya Sinha", post: "Graphic Design Team", quote: "Every human is the writer of their own story.", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702188/csc_team/aamya_sinha.jpg" },
-    { name: "Aadarsh Kumar", post: "Graphic Design Team", quote: "Jack of all trait master of none but often times better than master of one", instagram: "https://www.instagram.com/aadarsh.kur", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702224/csc_team/aadarsh_kumar.jpg" },
-    { name: "Nileshwari Patil", post: "Joint Head of Media", photo: "" },
-    { name: "Pranjal Patel", post: "Joint Head of Media", quote: "The reward for good work is more work.", linkedin: "https://www.linkedin.com/in/pranjal-patel-53b272375", instagram: "https://www.instagram.com/pranjalpatel._", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702253/csc_team/pranjal_patel.jpg" },
-    { name: "Adarsh Raj", post: "Media Team", quote: "A little curious, a little chaotic, and always evolving.", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702216/csc_team/adarsh_raj.jpg" }
-  ],
-  "Senior Co-ordinators": [
-    { name: "Mayank Pramanick", post: "Senior Coordinator of Programs", photo: "" },
-    { name: "Jiya Chhabra", post: "Senior Coordinator Marketing", quote: "Somewhere between figuring it all out and making it happen.", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702241/csc_team/jiya_chhabra.jpg" },
-    { name: "Aditya Tripathi", post: "Senior Coordinator Technical", quote: "Turning curiosity into code and ideas into reality.", linkedin: "http://www.linkedin.com/in/aditya-tripathi-922a2429a", instagram: "aditya._tripathi._", github: "Aditya6743", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791033820/Lodu_aditya.jpg" },
-    { name: "Mohammad Faisal", post: "Senior Coordinator Technical", photo: "" },
-    { name: "Satyam Jha", post: "Senior Coordinator Research & Development", photo: "" },
-    { name: "Shashank Agrawal", post: "Senior Coordinator Operations & Logistics", quote: "Learning today, building tomorrow.", linkedin: "https://www.linkedin.com/in/shashank-agrawal-026b34368", instagram: "https://www.instagram.com/shashankagarwal1103", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702119/csc_team/shashank_agrawal.jpg" },
-    { name: "Lav Goyal", post: "Senior Coordinator Operations & Logistics", quote: "I believe every frame has a story worth telling.", linkedin: "https://www.linkedin.com/in/lav-goyal-5a7215416", instagram: "https://www.instagram.com/lavv.goyal", photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702158/csc_team/lav_goyal.jpg" }
-  ]
-};
-
 export default function TeamPage()
 {
-  const execBoard = teamData["Executive Board"];
-  const execTopTwo = execBoard.slice(0, 2);
-  const execRest = execBoard.slice(2);
+  const execTopTwo = executiveBoard.slice(0, 2);
+  const execRest = executiveBoard.slice(2);
 
   return (
     <div className="relative w-full pt-24 sm:pt-28 pb-16 text-[#eeeeee] overflow-x-hidden bg-transparent selection:bg-orange-500/30 selection:text-orange-200">
@@ -386,7 +350,7 @@ export default function TeamPage()
         <div className="relative flex flex-col items-center w-full p-6 sm:p-8 md:p-10 rounded-3xl bg-neutral-950/40 border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.15)]">
           <SectionHeader title="Faculty Coordinators" />
           <div className="flex flex-wrap justify-center items-center gap-6 sm:gap-8 w-full max-w-[1024px] mx-auto">
-            {teamData["Faculty Coordinators"].map((member, i) => (
+            {facultyCoordinators.map((member, i) => (
               <div className="w-[220px] h-[300px]" key={i}>
                 <FlipCard {...member} role={member.post} disableFlip priority />
               </div>
@@ -397,7 +361,7 @@ export default function TeamPage()
         <div className="relative flex flex-col items-center w-full p-6 sm:p-8 md:p-10 rounded-3xl bg-neutral-950/40 border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.15)]">
           <SectionHeader title="Directorate of Student's Welfare" />
           <div className="flex flex-wrap justify-center items-center gap-6 sm:gap-8 w-full max-w-[780px] mx-auto">
-            {teamData["DSW"].map((member, i) => (
+            {dswMembers.map((member, i) => (
               <div className="w-[220px] h-[300px]" key={i}>
                 <FlipCard {...member} role={member.post} disableFlip priority />
               </div>
@@ -427,11 +391,11 @@ export default function TeamPage()
         </div>
 
         {[
-          { title: "ADVISORY BOARD", data: teamData["Advisory Board"], disableFlip: true, priority: true, maxW: "max-w-[1024px]" },
-          { title: "COMMUNITY MANAGERS", data: teamData["Community Managers"], maxW: "max-w-[1024px]" },
-          { title: "HEADS", data: teamData["Heads"], maxW: "max-w-[1024px]" },
-          { title: "JOINT HEADS", data: teamData["Joint Heads"], maxW: "max-w-[1280px]" },
-          { title: "SENIOR CO-ORDINATORS", data: teamData["Senior Co-ordinators"], maxW: "max-w-[1280px]" },
+          { title: "ADVISORY BOARD", data: advisoryBoard, disableFlip: true, priority: true, maxW: "max-w-[1024px]" },
+          { title: "COMMUNITY MANAGERS", data: communityManagers, maxW: "max-w-[1024px]" },
+          { title: "HEADS", data: heads, maxW: "max-w-[1024px]" },
+          { title: "JOINT HEADS", data: jointHeads, maxW: "max-w-[1280px]" },
+          { title: "SENIOR CO-ORDINATORS", data: seniorCoordinators, maxW: "max-w-[1280px]" },
         ].map((section, idx) => (
           <div key={idx} className="flex flex-col justify-center items-center w-full px-2 sm:px-4">
             <SectionHeader title={section.title} />
