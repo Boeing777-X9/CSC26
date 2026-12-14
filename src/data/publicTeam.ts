@@ -466,17 +466,6 @@ export const jointHeads: PublicMember[] =
     [
       { period: "May 2026 – Present", title: "Core Committee (CC)", detail: "Joint Head of Media", phase: "CC" }
     ]
-  },
-  {
-    name: "Adarsh Raj",
-    post: "Media Team",
-    quote: "A little curious, a little chaotic, and always evolving.",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702216/csc_team/adarsh_raj.jpg",
-    memberSince: "May 2026",
-    timeline:
-    [
-      { period: "May 2026 – Present", title: "Core Committee (CC)", detail: "Media Team", phase: "CC" }
-    ]
   }
 ];
 
@@ -564,6 +553,17 @@ export const seniorCoordinators: PublicMember[] =
     timeline:
     [
       { period: "May 2026 – Present", title: "Core Committee (CC)", detail: "Senior Coordinator Operations & Logistics", phase: "CC" }
+    ]
+  },
+  {
+    name: "Adarsh Raj",
+    post: "Senior Coordinator Media",
+    quote: "A little curious, a little chaotic, and always evolving.",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702216/csc_team/adarsh_raj.jpg",
+    memberSince: "May 2026",
+    timeline:
+    [
+      { period: "May 2026 – Present", title: "Core Committee (CC)", detail: "Senior Coordinator Media", phase: "CC" }
     ]
   }
 ];
