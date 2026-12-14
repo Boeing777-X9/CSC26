@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
-function getSafeNextPath(rawNext: string | null): string
+function getSafeNextPath(rawNext: string | null | undefined): string
 {
   if (!rawNext || !rawNext.startsWith("/") || rawNext.startsWith("//"))
   {
@@ -14,7 +15,10 @@ export async function GET(request: Request)
 {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = getSafeNextPath(searchParams.get("next"));
+  const cookieStore = cookies();
+  const rawCookieNext = cookieStore.get("csc_auth_next")?.value;
+  const decodedCookieNext = rawCookieNext ? decodeURIComponent(rawCookieNext) : null;
+  const next = getSafeNextPath(searchParams.get("next") ?? decodedCookieNext);
   const fallbackLogin = next.startsWith("/admin") ? "/admin/login" : "/login";
 
   if (code)
@@ -25,7 +29,9 @@ export async function GET(request: Request)
     {
       if (next.startsWith("/admin"))
       {
-        return NextResponse.redirect(`${origin}${next}`);
+        const adminRes = NextResponse.redirect(`${origin}${next}`);
+        adminRes.cookies.delete("csc_auth_next");
+        return adminRes;
       }
 
       const userEmail = data.user.email?.trim() ?? "";
@@ -47,11 +53,15 @@ export async function GET(request: Request)
 
       if ((memberRows && memberRows.length > 0) || isAdmin)
       {
-        return NextResponse.redirect(`${origin}${next}`);
+        const okRes = NextResponse.redirect(`${origin}${next}`);
+        okRes.cookies.delete("csc_auth_next");
+        return okRes;
       }
 
       await supabase.auth.signOut();
-      return NextResponse.redirect(`${origin}/login?error=unauthorized-member`);
+      const blockedRes = NextResponse.redirect(`${origin}/login?error=unauthorized-member`);
+      blockedRes.cookies.delete("csc_auth_next");
+      return blockedRes;
     }
   }
 

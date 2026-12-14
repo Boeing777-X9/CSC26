@@ -1,9 +1,19 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({
-    request: {
+export async function updateSession(request: NextRequest)
+{
+  if (request.nextUrl.pathname === "/" && request.nextUrl.searchParams.has("code"))
+  {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = "/auth/callback";
+    return NextResponse.redirect(callbackUrl);
+  }
+
+  let response = NextResponse.next(
+  {
+    request:
+    {
       headers: request.headers,
     },
   });
@@ -12,39 +22,51 @@ export async function updateSession(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
-      cookies: {
-        get(name: string) {
+      cookies:
+      {
+        get(name: string)
+        {
           return request.cookies.get(name)?.value;
         },
-        set(name: string, value: string, options: CookieOptions) {
-          request.cookies.set({
+        set(name: string, value: string, options: CookieOptions)
+        {
+          request.cookies.set(
+          {
             name,
             value,
             ...options,
           });
-          response = NextResponse.next({
-            request: {
+          response = NextResponse.next(
+          {
+            request:
+            {
               headers: request.headers,
             },
           });
-          response.cookies.set({
+          response.cookies.set(
+          {
             name,
             value,
             ...options,
           });
         },
-        remove(name: string, options: CookieOptions) {
-          request.cookies.set({
+        remove(name: string, options: CookieOptions)
+        {
+          request.cookies.set(
+          {
             name,
             value: "",
             ...options,
           });
-          response = NextResponse.next({
-            request: {
+          response = NextResponse.next(
+          {
+            request:
+            {
               headers: request.headers,
             },
           });
-          response.cookies.set({
+          response.cookies.set(
+          {
             name,
             value: "",
             ...options,
@@ -58,19 +80,19 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Protect /admin routes (except /admin/login)
   const isTargetingAdmin = request.nextUrl.pathname.startsWith("/admin");
   const isLoginPage = request.nextUrl.pathname === "/admin/login";
 
-  if (isTargetingAdmin && !isLoginPage && !user) {
+  if (isTargetingAdmin && !isLoginPage && !user)
+  {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/admin/login";
     redirectUrl.searchParams.set("redirectedFrom", request.nextUrl.pathname);
     return NextResponse.redirect(redirectUrl);
   }
 
-  // If user is already logged in and hits /admin/login, redirect to /admin dashboard
-  if (isLoginPage && user) {
+  if (isLoginPage && user)
+  {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/admin";
     return NextResponse.redirect(redirectUrl);
