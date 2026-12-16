@@ -1,38 +1,25 @@
 ---
 title: Local Setup
-description: Prerequisites, environment configuration, and local development commands using Bun.
+description: Run CSC26 locally using Bun, Node.js, and Supabase.
 ---
 
-## Prerequisites
+## Requirements
 
-Install the following tools before cloning the repository:
+- **Bun** (primary package manager, tracked via `bun.lock`)
+- **Node.js** 18+
+- **Git**
 
-| Tool | Minimum Version | Notes |
-| :--- | :--- | :--- |
-| **Bun** | Latest stable | Primary package manager (`bun.lock` is tracked in git) |
-| **Node.js** | 18.0.0 or higher | Used by Next.js runtime and TypeScript tooling |
-| **Git** | Any modern version | Source control |
+## Setup Steps
 
-<Callout type="info" title="Package Manager">
-  This repository uses Bun instead of npm or pnpm. Always install dependencies with `bun install` so `bun.lock` stays consistent.
-</Callout>
-
-## Installation
-
-1. Clone the repository and enter the workspace directory:
+1. Clone the repository and install dependencies with Bun:
 
 ```bash
 git clone https://github.com/Boeing777-X9/CSC26.git
 cd CSC26
-```
-
-2. Install all dependencies:
-
-```bash
 bun install
 ```
 
-3. Create `.env.local` in the project root with your Supabase, Cloudinary, and Turnstile credentials:
+2. Create `.env.local` in the project root:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL="https://riqlqnqyenolgpqdijml.supabase.co"
@@ -46,27 +33,18 @@ NEXT_PUBLIC_TURNSTILE_SITE_KEY="your-turnstile-site-key"
 TURNSTILE_SECRET_KEY="your-turnstile-secret-key"
 ```
 
-## Environment Variable Reference
+3. Start the local dev server:
 
-| Variable | Exposure | Purpose |
-| :--- | :--- | :--- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Public | Base URL of the Supabase project |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | Public anonymous key used with RLS enforcement |
-| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Public | Cloudinary cloud identifier for team and event assets |
-| `CLOUDINARY_API_KEY` | Server only | Authenticated Cloudinary upload key used by `/api/upload` |
-| `CLOUDINARY_API_SECRET` | Server only | Authenticated Cloudinary signing secret |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public | Cloudflare Turnstile widget site key |
-| `TURNSTILE_SECRET_KEY` | Server only | Cloudflare Turnstile verification secret |
+```bash
+bun run dev
+```
 
-## Local Commands
+Open `http://localhost:3000` for the site and `http://localhost:3000/docs` for docs.
 
-| Command | Purpose |
-| :--- | :--- |
-| `bun run dev` | Start the Next.js development server at `http://localhost:3000` |
-| `npx tsc --noEmit` | Run strict TypeScript type checking without emitting files |
-| `bun run build` | Generate `.source` MDX artifacts and compile the production build |
-| `bun run start` | Serve the compiled `.next` production output locally |
+## Useful Commands
 
-<Callout type="warn" title="Local Google OAuth Requirement">
-  Google OAuth fails or falls back to the home page unless `http://localhost:3000/auth/callback` is present in **Supabase Dashboard -> Authentication -> URL Configuration -> Redirect URLs**.
-</Callout>
+- `npx tsc --noEmit`: Run TypeScript type checks.
+- `bun run build`: Compile MDX sources and run the Next.js production build.
+- `bun run start`: Start the compiled production build locally.
+
+For Google OAuth to work locally, add `http://localhost:3000/auth/callback` under **Supabase Dashboard -> Authentication -> URL Configuration -> Redirect URLs**.

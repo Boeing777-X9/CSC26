@@ -1,64 +1,30 @@
 ---
 title: Overview
-description: Engineering documentation for the Cyber Space Club (MUJ) web platform.
+description: Technical notes and setup documentation for the Cyber Space Club (MUJ) website.
 ---
 
-The **CSC26** repository powers the official web platform for Cyber Space Club at Manipal University Jaipur. It combines a public club showcase, event and certificate tooling, an authenticated member portal backed by Supabase Row Level Security, and an admin management desk.
+This repository contains the web platform for **Cyber Space Club** at Manipal University Jaipur (`CSC26`).
 
-## Platform Routes
+## Pages and Routes
 
-| Route | Access | Purpose | Source |
-| :--- | :--- | :--- | :--- |
-| `/` | Public | Club landing page with WebGL shader backdrop and domain sections | `src/app/page.tsx` |
-| `/teams` | Public | Advisory board, faculty, EC, and CC directory with card flip tenure timelines | `src/app/teams/page.tsx` |
-| `/events` | Public | Event schedule, registration status, and past session archives | `src/app/events/page.tsx` |
-| `/gallery` | Public | Club media archive hosted on Cloudinary | `src/app/gallery/page.tsx` |
-| `/membership` | Public | Membership tracks and onboarding details | `src/app/membership/page.tsx` |
-| `/certificates` | Public | Participant certificate lookup and verification | `src/app/certificates/page.tsx` |
-| `/login` | Public | Google OAuth sign-in page for registered club members | `src/app/login/page.tsx` |
-| `/member` | Member / Admin | Authenticated club profile, timeline, MUJ details, and resignation flow | `src/app/member/page.tsx` |
-| `/admin` | Admin | Protected admin dashboard for events, certificates, gallery, and newsletter | `src/app/admin/page.tsx` |
-| `/docs` | Public | Searchable technical documentation (`Ctrl+K` / `Cmd+K`) | `src/app/docs/[[...slug]]/page.tsx` |
+- `/` (`src/app/page.tsx`): Public landing page.
+- `/teams` (`src/app/teams/page.tsx`): Advisory board, faculty, EC, and CC roster with tenure flip cards sourced from `src/data/publicTeam.ts`.
+- `/events` (`src/app/events/page.tsx`): Public events list and certificate lookup.
+- `/gallery` (`src/app/gallery/page.tsx`): Club photo gallery.
+- `/certificates` (`src/app/certificates/page.tsx`): Participant certificate lookup.
+- `/login` (`src/app/login/page.tsx`): Google OAuth login restricted to registered club members and admins.
+- `/member` (`src/app/member/page.tsx`): Authenticated member profile, club timeline, MUJ details, and Outlook resignation links.
+- `/admin` (`src/app/admin/page.tsx`): Admin management portal gated by `public.admins`.
+- `/docs` (`src/app/docs/[[...slug]]/page.tsx`): This documentation portal (`Ctrl+K` / `Cmd+K` search via `/api/search`).
 
-## Engineering Contributors
+## Maintainers
 
-| Contributor | Role | Primary Scope |
-| :--- | :--- | :--- |
-| **Mohammed Faisal** | Lead Systems Architect | Backend architecture, Supabase auth and RLS, API routes, deployment |
-| **Ojash** | Core Developer | Event systems, certificates, feature modules |
-| **Rudra Pratap Singh** | Core Developer | Interactive UI, home sections, frontend styling |
+- **Mohammed Faisal**: Architecture, Supabase auth and RLS, backend APIs, deployment
+- **Ojash**: Event and certificate modules
+- **Rudra Pratap Singh**: UI components, home sections, gallery styling
 
-## Documentation Sections
+## Next
 
-<Cards>
-  <Card
-    title="Local Setup"
-    description="Install dependencies with Bun, configure environment variables, and run the local server."
-    href="/docs/setup"
-  />
-  <Card
-    title="Architecture and Stack"
-    description="Framework layers, repository layout, and Next.js edge middleware behavior."
-    href="/docs/tech-stack"
-  />
-  <Card
-    title="Database and RLS"
-    description="PostgreSQL tables, Row Level Security policies, and automatic auth user linking."
-    href="/docs/database-and-rls"
-  />
-  <Card
-    title="Member Portal and Auth"
-    description="Google-only OAuth flow, admin profile switching, and cross-platform Outlook resignation links."
-    href="/docs/member-portal"
-  />
-  <Card
-    title="Teams and Media"
-    description="Public team registry, flip-card tenure timelines, and Cloudinary upload pipelines."
-    href="/docs/teams-and-media"
-  />
-  <Card
-    title="Deployment and Operations"
-    description="Vercel build settings, Supabase Redirect URL configuration, and repository hygiene."
-    href="/docs/deployment"
-  />
-</Cards>
+- [Local Setup](/docs/setup)
+- [Architecture and Stack](/docs/tech-stack)
+- [Deployment](/docs/deployment)

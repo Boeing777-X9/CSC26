@@ -1,64 +1,26 @@
 ---
 title: Architecture and Stack
-description: Application stack, repository layout, and request routing architecture.
+description: Stack details, Supabase auth and RLS boundaries, and media handling.
 ---
 
-## Core Stack
+## Tech Stack
 
-| Layer | Technology | Role in CSC26 |
-| :--- | :--- | :--- |
-| Framework | **Next.js 14** (`App Router`) | Server Components, static generation, and dynamic authenticated routes |
-| Language | **TypeScript 5** | Strict typing across UI components, route handlers, and database mappers |
-| Auth & Database | **Supabase** (`@supabase/ssr`, `Postgres 17`) | Google OAuth PKCE authentication, cookie sessions, and RLS enforcement |
-| Styling | **Tailwind CSS 3** | Utility styling with custom `csc.*` theme tokens in `tailwind.config.ts` |
-| Graphics | **Three.js**, **Framer Motion**, **GSAP**, **Lenis** | Scroll choreography, shader backdrop, and smooth scrolling |
-| Media | **Cloudinary** (`next-cloudinary`, `cloudinary`) | Responsive image optimization (`f_auto,q_auto`) and admin uploads |
-| Bot Protection | **Cloudflare Turnstile** | Challenge validation on public submission forms |
-| Documentation | **Fumadocs** (`fumadocs-core`, `fumadocs-mdx`, `fumadocs-ui`) | MDX compilation, sidebar tree, and `/api/search` indexing |
+- **Next.js 14 (App Router)** and **React 18** with **TypeScript**
+- **Supabase** (`@supabase/ssr` and PostgreSQL 17) for Google OAuth PKCE authentication and database RLS
+- **Tailwind CSS** (`tailwind.config.ts`) plus Three.js, Framer Motion, GSAP, and Lenis for UI motion
+- **Cloudinary** (`cloudinary` and `next-cloudinary`) for portrait transforms and admin uploads
+- **Cloudflare Turnstile** (`@marsidev/react-turnstile`) for form verification
+- **Fumadocs** (`fumadocs-core`, `fumadocs-mdx`, `fumadocs-ui`) for `/docs` and `/api/search`
 
-## Repository Structure
+## Auth, Middleware, and RLS
 
-```text
-CSC26/
-├── source.config.ts              # Fumadocs MDX collection config (points to src/content/docs)
-├── tailwind.config.ts            # Theme tokens and Fumadocs preset
-└── src/
-    ├── middleware.ts             # Next.js Edge Middleware entrypoint
-    ├── app/
-    │   ├── layout.tsx            # Root dark theme provider, Navbar, Footer, shader backdrop
-    │   ├── api/
-    │   │   ├── search/route.ts   # Fumadocs advanced search index endpoint
-    │   │   └── upload/route.ts   # Admin-gated Cloudinary image upload endpoint
-    │   ├── auth/
-    │   │   ├── page.tsx          # Redirects legacy /auth requests to /login
-    │   │   └── callback/route.ts # PKCE code exchange and membership check
-    │   ├── docs/                 # DocsLayout and dynamic MDX page renderer
-    │   ├── login/page.tsx        # Google-only member login UI
-    │   ├── member/page.tsx       # Server-side authenticated member profile route
-    │   ├── teams/page.tsx        # Public team directory and flip cards
-    │   └── admin/                # Admin dashboard and subpages
-    ├── components/
-    │   ├── auth/                 # LoginTransition animation wrapper
-    │   ├── layout/               # Navbar and Footer
-    │   └── member/               # MemberProfileView UI and Outlook resignation logic
-    ├── content/docs/             # MDX documentation pages and meta.json ordering
-    ├── data/
-    │   └── publicTeam.ts         # Publicly safe team roster and tenure timelines
-    ├── lib/
-    │   ├── source.ts             # Fumadocs source loader bound to /docs
-    │   └── supabase/             # Browser client, server client, and middleware helper
-    └── types/
-        └── member.ts             # MemberRecord and MemberPreviewOption interfaces
-```
+- **Middleware (`src/middleware.ts` -> `src/lib/supabase/middleware.ts`)**: Must live inside `src/` because Next.js ignores a root `middleware.ts` when `src/app/` is used. Refreshes SSR auth cookies, redirects `/admin/*` when signed out, and forwards any OAuth callback that hits `/?code=...` to `/auth/callback`.
+- **Member Login (`/login` -> `/auth/callback` -> `/member`)**: Uses Google OAuth only. `/auth/callback` checks whether the user exists in `public.members` (via RLS) or `public.admins`; unrecognized Google accounts are signed out and returned to `/login?error=unauthorized-member`.
+- **Private Member Records (`public.members`)**: Stores personal Gmail IDs, institutional MUJ Outlook IDs, registration numbers, Indian `DD/MM/YYYY` birthdates, and tenure timelines. Anonymous REST access (`anon` / `PUBLIC`) is revoked (`401`). Authenticated reads enforce `members_select_own_or_admin` (`user_id = auth.uid()`, JWT email fallback while `user_id` is null, or `public.admins`). A PostgreSQL trigger (`on_auth_user_sync_member_user_id`) links `auth.users.id` to `public.members.user_id` after Google sign-in.
+- **Resignation Mail Links (`/member`)**: Active CC and EC members get a pre-filled resignation link addressed to `cyber.space@muj.manipal.edu` with all 5 EC members in `Cc`. On desktop it uses `mailto:`; on Android it uses a Chrome `intent:` targeting `com.microsoft.office.outlook` (`scheme=mailto`) with an Outlook Web fallback; on iOS it uses `ms-outlook://compose` with an Outlook Web fallback.
 
-## Edge Middleware Flow
+## Public Teams and Media
 
-Next.js executes `src/middleware.ts` before page rendering on all non-static routes. It delegates to `updateSession` in `src/lib/supabase/middleware.ts`:
-
-1. **OAuth Fallback Forwarding**: If a request reaches `/` with a `?code=` query parameter (for example when Supabase falls back to Site URL), middleware redirects immediately to `/auth/callback` while preserving the `code` parameter.
-2. **Cookie Session Refresh**: Calls `supabase.auth.getUser()` so expired SSR auth cookies stay refreshed across Server Components.
-3. **Admin Route Guard**: Redirects unauthenticated visitors on `/admin/*` (excluding `/admin/login`) to `/admin/login?redirectedFrom=<path>`, and forwards already signed-in users on `/admin/login` to `/admin`.
-
-<Callout type="warn" title="Important Next.js Rule for src/ Projects">
-  Because this project uses the `src/` directory, Next.js ignores any `middleware.ts` placed at the repository root. Middleware must always remain at `src/middleware.ts`.
-</Callout>
+- Public roster data lives in `src/data/publicTeam.ts` without private emails, registration numbers, or birthdates.
+- Team cards on `/teams` display `Since <Month Year>` badges and flip to show `JWT`, `CC`, `EC`, and `RESIGNED` history.
+- Admin image uploads go through `/api/upload`, which verifies both a Supabase user session and `public.admins` membership before uploading to Cloudinary (`csc_events`).
