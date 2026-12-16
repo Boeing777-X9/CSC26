@@ -1,18 +1,17 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import {
+  listEventsForCertificates,
+  toggleEventCertificates,
+  type AdminCertificateEventRow
+} from "@/lib/crud";
 import { useState, useEffect } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 
-type Event = {
-  id: string;
-  title: string;
-  certificates_live: boolean;
-};
-
 export default function AdminCertificatesPage() {
-  const [events, setEvents] = useState<Event[]>([]);
+  const [events, setEvents] = useState<AdminCertificateEventRow[]>([]);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
 
@@ -22,13 +21,10 @@ export default function AdminCertificatesPage() {
 
   const fetchEvents = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("events")
-      .select("id, title, certificates_live")
-      .order("created_at", { ascending: false });
+    const { data, error } = await listEventsForCertificates(supabase);
 
     if (error) console.error("Error fetching events:", error);
-    else setEvents(data || []);
+    else setEvents(data);
     setLoading(false);
   };
 
@@ -37,10 +33,7 @@ export default function AdminCertificatesPage() {
     
     setEvents(events.map(e => e.id === eventId ? { ...e, certificates_live: newStatus } : e));
 
-    const { error } = await supabase
-      .from("events")
-      .update({ certificates_live: newStatus })
-      .eq("id", eventId);
+    const { error } = await toggleEventCertificates(supabase, eventId, newStatus);
 
     if (error) {
       console.error("Error updating status:", error);

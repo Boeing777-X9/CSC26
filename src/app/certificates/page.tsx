@@ -1,21 +1,18 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import {
+  getCurrentUser,
+  listUserCertificatesByEmail,
+  type UserCertificateRow
+} from "@/lib/crud";
 import { useState, useEffect } from "react";
 import { Download, Award } from "lucide-react";
 import DrawLineText from "@/components/ui/draw-line-text";
 import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 
-type UserCertificate = {
-  event_id: string;
-  events: {
-    name: string;
-    certificates_live: boolean;
-  };
-};
-
 export default function UserCertificatesPage() {
-  const [certificates, setCertificates] = useState<UserCertificate[]>([]);
+  const [certificates, setCertificates] = useState<UserCertificateRow[]>([]);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
 
@@ -26,35 +23,19 @@ export default function UserCertificatesPage() {
   const fetchUserCertificates = async () => {
     setLoading(true);
     
-    // 1. Get logged in user
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getCurrentUser(supabase);
     
     if (!user?.email) {
       setLoading(false);
       return;
     }
 
-    // 2. Fetch registrations for this user where the event's certificate is live
-    // Note: Adjust table and column names to match your exact schema
-    const { data, error } = await supabase
-      .from("event_registrations")
-      .select(`
-        event_id,
-        events (
-          name,
-          certificates_live
-        )
-      `)
-      .eq("email", user.email);
+    const { data, error } = await listUserCertificatesByEmail(supabase, user.email);
 
     if (error) {
       console.error("Error fetching certificates:", error);
     } else {
-      // Filter out registrations where the linked event's certificates are hidden
-      const liveCertificates = (data as any[]).filter(
-        (reg) => reg.events?.certificates_live === true
-      );
-      setCertificates(liveCertificates);
+      setCertificates(data);
     }
     setLoading(false);
   };

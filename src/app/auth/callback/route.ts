@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { hasAccessibleMemberRow, isAdminEmail } from "@/lib/crud";
 
 function getSafeNextPath(rawNext: string | null | undefined): string
 {
@@ -34,24 +35,13 @@ export async function GET(request: Request)
         return adminRes;
       }
 
-      const userEmail = data.user.email?.trim() ?? "";
-      const { data: memberRows } = await supabase
-        .from("members")
-        .select("id")
-        .limit(1);
+      const [hasMember, isAdmin] = await Promise.all(
+      [
+        hasAccessibleMemberRow(supabase),
+        isAdminEmail(supabase, data.user.email)
+      ]);
 
-      let isAdmin = false;
-      if (userEmail)
-      {
-        const { data: adminRow } = await supabase
-          .from("admins")
-          .select("email")
-          .ilike("email", userEmail)
-          .maybeSingle();
-        isAdmin = Boolean(adminRow);
-      }
-
-      if ((memberRows && memberRows.length > 0) || isAdmin)
+      if (hasMember || isAdmin)
       {
         const okRes = NextResponse.redirect(`${origin}${next}`);
         okRes.cookies.delete("csc_auth_next");
