@@ -1,0 +1,30 @@
+---
+title: CRUD Layers
+description: Domain data-access modules in src/lib/crud for Supabase queries and RPC calls.
+---
+
+Database queries and RPC calls are grouped under `src/lib/crud/` instead of running inline `supabase.from(...)` or `supabase.rpc(...)` calls inside pages and API routes. Each helper accepts a `SupabaseClient` as its first argument so it works with both browser and SSR clients while enforcing Supabase Row Level Security.
+
+## Domain Modules
+
+- **`auth.ts`** (`auth.getUser`, `public.admins`): Exports `getCurrentUser`, `isAdminEmail`, and `verifyAdminSession`.
+- **`events.ts`** (`public.events`): Exports `listVisibleEvents`, `listAllEvents`, `listOpenRegistrationEvents`, `getEventById`, `getPaidEventForUpload`, `createEvent`, `updateEvent`, `deleteEvent`, `listEventsForCertificates`, `toggleEventCertificates`, and `listEventOptionsForAdmin`.
+- **`registrations.ts`** (`public.event_registrations`, `public.event_teams`, `get_event_team_summary`, `submit_event_registration`): Exports `getEventTeamSummary`, `submitEventRegistration`, `listAllRegistrations`, `listAllEventTeams`, `setTeamPaymentVerified`, and `listUserCertificatesByEmail`.
+- **`members.ts`** (`public.members`): Exports `hasAccessibleMemberRow` and `listAccessibleMembers`, mapping rows to `MemberRecord`.
+- **`analytics.ts`** (`public.social_clicks`, `public.visitor_identities`, `log_social_click`, `link_visitor_from_site`): Exports `logSocialClickRecord`, `linkVisitorIdentityRecord`, `listSocialClicks`, and `deleteSocialClick`.
+- **`audit.ts`** (`public.audit_logs`, `log_admin_audit_event`): Exports `listAuditLogs` and `logAdminAuditEvent`.
+- **`index.ts`**: Barrel re-export imported via `@/lib/crud`.
+
+## Access Boundaries
+
+- **`events`**: Public reads when `is_visible` is not false; admin-only create, update, and delete via RLS.
+- **`event_teams` and `event_registrations`**: Public registration inserts and team summaries run through `SECURITY DEFINER` RPCs (`submit_event_registration`, `get_event_team_summary`); full reads, updates, and deletes require admin access.
+- **`members`**: Own-row reads (`user_id = auth.uid()` or JWT email fallback) or admin reads; `user_id` is synced by auth triggers.
+- **`social_clicks` and `visitor_identities`**: Writes go through server RPCs (`log_social_click`, `link_visitor_from_site`); reads and deletes require admin access.
+- **`audit_logs`**: Populated by PostgreSQL triggers (`record_audit_log`) and `log_admin_audit_event`; admin-only reads, with updates and deletes revoked.
+
+## Adding Operations
+
+1. Define TypeScript interfaces and helper functions inside the matching module under `src/lib/crud/`, accepting `supabase: SupabaseClient` first.
+2. Re-export the new functions and types from `src/lib/crud/index.ts`.
+3. Import from `@/lib/crud` in pages and route handlers.
