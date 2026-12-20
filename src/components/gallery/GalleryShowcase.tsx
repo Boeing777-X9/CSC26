@@ -4,37 +4,51 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { PhotoWheel, type WheelPhoto } from "@/components/ui/photo-wheel";
 
-const GALLERY_PHOTOS: WheelPhoto[] = Array.from({ length: 9 }, (_, i) => ({
-  src: `/techideate/pic-${i + 1}.webp`,
+const GALLERY_PHOTOS: WheelPhoto[] = Array.from({ length: 21 }, (_, i) => ({
+  src: `/gallery/img-${i + 1}.webp`,
   alt: `Cyber Space Club moment ${i + 1}`,
 }));
 
+function shufflePhotos(list: WheelPhoto[]): WheelPhoto[] {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 export function GalleryShowcase() {
+  const [photos, setPhotos] = useState<WheelPhoto[]>(GALLERY_PHOTOS);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    setPhotos(shufflePhotos(GALLERY_PHOTOS));
+  }, []);
 
   useEffect(() => {
     if (activeIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActiveIndex(null);
       if (e.key === "ArrowRight") {
-        setActiveIndex((prev) => (prev === null ? null : (prev + 1) % GALLERY_PHOTOS.length));
+        setActiveIndex((prev) => (prev === null ? null : (prev + 1) % photos.length));
       }
       if (e.key === "ArrowLeft") {
         setActiveIndex((prev) =>
-          prev === null ? null : (prev - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length,
+          prev === null ? null : (prev - 1 + photos.length) % photos.length,
         );
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeIndex]);
+  }, [activeIndex, photos.length]);
 
-  const activePhoto = activeIndex !== null ? GALLERY_PHOTOS[activeIndex] : null;
+  const activePhoto = activeIndex !== null ? photos[activeIndex] : null;
 
   return (
     <>
       <PhotoWheel
-        items={GALLERY_PHOTOS}
+        items={photos}
         speed={1.2}
         drift={7}
         onPhotoClick={(_, index) => setActiveIndex(index)}
@@ -68,7 +82,7 @@ export function GalleryShowcase() {
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setActiveIndex((activeIndex - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length);
+              setActiveIndex((activeIndex - 1 + photos.length) % photos.length);
             }}
             aria-label="Previous photo"
             className="absolute left-4 sm:left-6 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white transition hover:border-[#ff7900] hover:text-[#ff7900] cursor-pointer"
@@ -89,7 +103,7 @@ export function GalleryShowcase() {
             <div className="mt-3 flex items-center gap-3 text-xs font-mono text-zinc-400">
               <span>{activePhoto.alt}</span>
               <span className="text-[#ff7900]">
-                {activeIndex + 1} / {GALLERY_PHOTOS.length}
+                {activeIndex + 1} / {photos.length}
               </span>
             </div>
           </div>
@@ -98,7 +112,7 @@ export function GalleryShowcase() {
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setActiveIndex((activeIndex + 1) % GALLERY_PHOTOS.length);
+              setActiveIndex((activeIndex + 1) % photos.length);
             }}
             aria-label="Next photo"
             className="absolute right-4 sm:right-6 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white transition hover:border-[#ff7900] hover:text-[#ff7900] cursor-pointer"
