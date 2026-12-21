@@ -4,7 +4,10 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
+import { getMyRegisteredEvents, listVisibleEvents } from "@/lib/crud";
+import { getStoredParticipantToken, saveStoredParticipantIdentity } from "@/lib/participantProfile";
 import { lookupCertificate, VerifiedCertificate } from "@/lib/data/certificates";
+import { syncVisitorProfile } from "@/lib/trackSocialClick";
 import DrawLineText from "@/components/ui/draw-line-text";
 import CurvedTextLoop from "@/components/ui/curved-text-loop";
 import SpotlightCard from "@/components/ui/spotlight-card";
@@ -75,6 +78,7 @@ export default function EventsPage() {
   const [selectedEventForCertificate, setSelectedEventForCertificate] = useState<EventItem | null>(null);
 
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [registeredEventIds, setRegisteredEventIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
 
   const [searchRegNo, setSearchRegNo] = useState("");
@@ -99,12 +103,18 @@ export default function EventsPage() {
       setLoading(true);
       try {
         const supabase = createClient();
-        const { data, error } = await supabase
-          .from("events")
-          .select("*")
-          .neq("is_visible", false); 
+        const [data, myEventsRes] = await Promise.all([
+          listVisibleEvents(supabase),
+          getMyRegisteredEvents(supabase, getStoredParticipantToken())
+        ]);
 
-        if (!error && data) {
+        if (!myEventsRes.error && myEventsRes.data.length > 0) {
+          setRegisteredEventIds(new Set(myEventsRes.data.map((r) => r.event_id)));
+          const firstRow = myEventsRes.data[0];
+          saveStoredParticipantIdentity(firstRow.profile_token, firstRow.cyberspace_id);
+        }
+
+        if (data.length > 0) {
           const mappedEvents: EventItem[] = data.map((item: any) => {
             const eventTime = parseEventDate(item.date);
             const isFuture = eventTime > Date.now();
@@ -128,7 +138,7 @@ export default function EventsPage() {
               date: item.date,
               time: item.time || "TBA",
               venue: item.venue || "MUJ Campus",
-              teamSize: item.team_size || item.teamSize || undefined,
+              teamSize: item.team_size || item.teamSize || (item.is_team_event ? `Team (up to ${item.max_team_size ?? 4})` : undefined),
               prizePool: item.prize_pool || item.prizePool || undefined,
               description: item.description,
               status: status,
@@ -139,7 +149,7 @@ export default function EventsPage() {
               rounds: item.rounds || undefined,
               schedule: item.schedule || undefined,
               winners: item.show_winners ? item.winners : [],
-              extraDetails: item.whatsapp_group_link ? `Community Link: ${item.whatsapp_group_link}` : undefined
+              extraDetails: undefined
             };
           });
 
@@ -221,6 +231,11 @@ export default function EventsPage() {
   }, [events]);
 
   const handleOpenEventModal = (event: EventItem) => {
+    const isUpcomingOrOngoing = event.status === "Upcoming" || event.status === "Ongoing";
+    if (isUpcomingOrOngoing && registeredEventIds.has(event.id)) {
+      router.push(`/member/events?alreadyRegistered=${event.id}`);
+      return;
+    }
     setSelectedEventForCertificate(event);
     setCertDownloaded(false);
     setHasSearched(false);
@@ -234,6 +249,15 @@ export default function EventsPage() {
     setHasSearched(true);
     setCertDownloaded(false);
     const result = lookupCertificate(selectedEventForCertificate.id, searchRegNo);
+    if (result)
+    {
+      syncVisitorProfile(
+      {
+        name: result.participantName,
+        registrationNo: result.registrationNo,
+        sourceHint: "certificate"
+      });
+    }
     setVerifiedCert(result);
   };
 
@@ -291,13 +315,13 @@ export default function EventsPage() {
           </div>
 
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3.5 top-2.5 text-[#ff7900] drop-shadow-[0_0_8px_rgba(255,121,0,0.7)] pointer-events-none" />
+            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#ff7900] drop-shadow-[0_0_8px_rgba(255,121,0,0.7)] pointer-events-none" />
             <input
               type="text"
               placeholder="Search events by title, tag, venue..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-9 py-2 bg-black/50 border border-white/15 focus:border-[#ff7900] rounded-full text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ff7900]/40 backdrop-blur-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.7)] transition-all font-sans"
+              className="min-h-[40px] w-full pl-10 pr-9 py-2 bg-black/50 border border-white/15 focus:border-[#ff7900] rounded-full text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ff7900]/40 backdrop-blur-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.7)] transition-all font-sans"
             />
             {searchQuery && (
               <button
@@ -399,8 +423,8 @@ export default function EventsPage() {
                         {event.category}
                       </span>
                       <span className={`px-3 py-1 rounded-full text-[11px] font-semibold bg-black/75 backdrop-blur-md border ${
-                        event.status === "Ongoing" 
-                          ? "text-emerald-400 border-emerald-500/40" 
+                        event.status === "Ongoing"
+                          ? "text-emerald-400 border-emerald-500/40"
                           : "text-slate-300 border-zinc-700"
                       }`}>
                         {event.status}
@@ -621,8 +645,14 @@ export default function EventsPage() {
                   {isUpcomingOrOngoing ? (
                     <button
                       type="button"
-                      onClick={() => router.push(`/events/forms?eventId=${ev.id}`)}
-                      className="w-full py-3 px-5 rounded-xl bg-[#ff7900] hover:bg-[#ff8c24] text-black font-sans font-semibold text-sm transition-colors cursor-pointer"
+                      onClick={() =>
+                        router.push(
+                          registeredEventIds.has(ev.id)
+                            ? `/member/events?alreadyRegistered=${ev.id}`
+                            : `/events/forms?eventId=${ev.id}`
+                        )
+                      }
+                      className="min-h-[44px] w-full py-3 px-5 rounded-xl bg-[#ff7900] hover:bg-[#ff8c24] text-black font-sans font-semibold text-sm transition-colors cursor-pointer"
                     >
                       Register
                     </button>
