@@ -92,17 +92,17 @@ export default function Navbar() {
       : pathname === href || pathname.startsWith(href + "/");
 
   return (
-    <header className="sticky top-3 sm:top-4 z-50 w-full px-3 sm:px-6 pointer-events-none select-none">
-      <div className="mx-auto max-w-5xl pointer-events-auto">
-        <div className="flex items-center justify-between gap-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center rounded-2xl lg:rounded-full bg-black/60 backdrop-blur-xl border border-white/10 px-4 sm:px-6 py-2.5 min-w-0">
+    <header className="sticky top-2.5 sm:top-3.5 z-50 w-full px-3 sm:px-6 pointer-events-none select-none">
+      <div className="mx-auto max-w-[920px] pointer-events-auto">
+        <div className="flex items-center justify-between gap-2.5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center rounded-2xl lg:rounded-full bg-black/60 backdrop-blur-xl border border-white/10 px-3.5 sm:px-5 py-2 min-w-0">
           {/* Logo */}
           <div className="flex items-center lg:justify-self-start min-w-0">
             <Link
               href="/"
-              className="flex items-center gap-2.5 sm:gap-3 group rounded-full pr-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900] shrink-0"
+              className="flex items-center gap-2 sm:gap-2.5 group rounded-full pr-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900] shrink-0"
             >
-              <CscLogo size={36} showText={false} />
-              <span className="font-mono font-semibold text-xs sm:text-sm lg:text-[15px] tracking-wide uppercase text-white whitespace-nowrap truncate">
+              <CscLogo size={32} showText={false} />
+              <span className="font-mono font-semibold text-[11px] sm:text-xs lg:text-[13.5px] tracking-wide uppercase text-white whitespace-nowrap truncate">
                 CYBER SPACE CLUB
               </span>
             </Link>
@@ -111,7 +111,7 @@ export default function Navbar() {
           {/* Desktop Links (>= 1024px) */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center justify-center lg:justify-self-center gap-6 xl:gap-8"
+            className="hidden lg:flex items-center justify-center lg:justify-self-center gap-5 xl:gap-7"
           >
             {navLinks.map((link) => {
               const active = isLinkActive(link.href);
@@ -120,13 +120,13 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "relative inline-flex items-center justify-center py-1.5 px-2.5 text-sm lg:text-[15px] font-medium rounded-md transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900]",
+                    "relative inline-flex items-center justify-center py-1 px-2 text-xs sm:text-[13px] lg:text-[13.5px] font-medium rounded-md transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900]",
                     active ? "text-white" : "text-white/70 hover:text-white"
                   )}
                 >
                   {link.label}
                   {active && (
-                    <span className="absolute left-1/2 -translate-x-1/2 -bottom-0.5 h-[2px] w-5 rounded-full bg-[#ff7900]" />
+                    <span className="absolute left-1/2 -translate-x-1/2 -bottom-0.5 h-[2px] w-4 rounded-full bg-[#ff7900]" />
                   )}
                 </Link>
               );
@@ -134,31 +134,31 @@ export default function Navbar() {
           </nav>
 
           {/* Right Actions: Always keep Member Login visible + MUJ logo on desktop + Hamburger below 1024px */}
-          <div className="flex items-center justify-end lg:justify-self-end gap-3 sm:gap-4 shrink-0">
+          <div className="flex items-center justify-end lg:justify-self-end gap-2.5 sm:gap-3.5 shrink-0">
             {memberUser ? (
               <Link
                 href="/member"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#ff7900]/40 bg-[#ff7900]/15 hover:bg-[#ff7900]/25 px-4 sm:px-5 py-2 text-xs sm:text-sm font-semibold text-white transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#ff7900]/40 bg-[#ff7900]/15 hover:bg-[#ff7900]/25 px-3.5 sm:px-[18px] py-1.5 text-[11px] sm:text-[13px] font-semibold text-white transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900]"
               >
                 <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
                 <span className="max-w-[80px] sm:max-w-none truncate">{memberLabel}</span>
               </Link>
             ) : (
               <LoginTransition href="/login">
-                <span className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#ff7900] to-[#ff9533] px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold text-neutral-950 shadow-[0_0_18px_rgba(255,121,0,0.45)] hover:shadow-[0_0_24px_rgba(255,121,0,0.75)] hover:brightness-110 transition-all duration-200 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                <span className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#ff7900] to-[#ff9533] px-3.5 sm:px-[18px] py-1.5 text-[11px] sm:text-[13px] font-bold text-neutral-950 shadow-[0_0_18px_rgba(255,121,0,0.45)] hover:shadow-[0_0_24px_rgba(255,121,0,0.75)] hover:brightness-110 transition-all duration-200 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                   Member Login
                 </span>
               </LoginTransition>
             )}
 
-            <div className="hidden lg:flex border-l border-white/10 pl-3.5 xl:pl-4 items-center">
+            <div className="hidden lg:flex border-l border-white/10 pl-3 xl:pl-3.5 items-center">
               <Image
                 src={mujLogo}
                 alt="Manipal University Jaipur"
-                width={40}
-                height={40}
-                sizes="40px"
-                className="h-10 w-10 object-contain shrink-0 opacity-90"
+                width={36}
+                height={36}
+                sizes="36px"
+                className="h-9 w-9 object-contain shrink-0 opacity-90"
               />
             </div>
 

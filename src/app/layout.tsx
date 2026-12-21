@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Space_Grotesk,
   JetBrains_Mono,
@@ -47,6 +47,13 @@ export const metadata: Metadata =
 {
   title: "CYBER SPACE CLUB | Manipal University Jaipur",
   description: "The flagship student cybersecurity society at MUJ",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#090a0f",
 };
 
 export default function RootLayout({

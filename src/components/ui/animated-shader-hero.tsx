@@ -339,11 +339,16 @@ void main(){gl_Position=position;}`;
     }
   }
 
+  const getDpr = () => {
+    const raw = window.devicePixelRatio || 1;
+    return window.innerWidth < 768 ? 1 : Math.max(1, 0.5 * raw);
+  };
+
   const resize = () => {
     if (!canvasRef.current) return;
     
     const canvas = canvasRef.current;
-    const dpr = Math.max(1, 0.5 * window.devicePixelRatio);
+    const dpr = getDpr();
     
     canvas.width = window.innerWidth * dpr;
     canvas.height = window.innerHeight * dpr;
@@ -354,7 +359,7 @@ void main(){gl_Position=position;}`;
   };
 
   const loop = (now: number) => {
-    if (!rendererRef.current || !pointersRef.current) return;
+    if (!rendererRef.current || !pointersRef.current || document.hidden) return;
     
     rendererRef.current.updateMouse(pointersRef.current.first);
     rendererRef.current.updatePointerCount(pointersRef.current.count);
@@ -368,7 +373,7 @@ void main(){gl_Position=position;}`;
     if (!canvasRef.current) return;
 
     const canvas = canvasRef.current;
-    const dpr = Math.max(1, 0.5 * window.devicePixelRatio);
+    const dpr = getDpr();
     
     rendererRef.current = new WebGLRenderer(canvas, dpr);
     pointersRef.current = new PointerHandler(canvas, dpr);
@@ -384,10 +389,19 @@ void main(){gl_Position=position;}`;
     
     loop(0);
     
+    const onVisibilityChange = () => {
+      if (!document.hidden) {
+        if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+        loop(performance.now());
+      }
+    };
+
     window.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     
     return () => {
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }

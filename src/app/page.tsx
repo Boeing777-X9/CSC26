@@ -81,9 +81,9 @@ export default function HomePage() {
         {/* ------------------------------------------------------------------------ */}
         {/* HERO SECTION: Centered Layout with 3D Shield positioned ABOVE the club name */}
         {/* ------------------------------------------------------------------------ */}
-        <section className="relative z-30 min-h-screen w-full max-w-full flex flex-col items-center justify-center text-center px-4 sm:px-10 lg:px-20 pt-28 sm:pt-32 pb-16 pointer-events-none">
+        <section className="relative z-30 min-h-[100svh] w-full max-w-full flex flex-col items-center justify-center text-center px-4 sm:px-10 lg:px-20 pt-20 sm:pt-32 pb-12 sm:pb-16 pointer-events-none">
           {/* 3D Shield Perch Spacer: The 3D logo sits right here at scroll = 0, below navbar */}
-          <div className="w-full h-40 sm:h-48 md:h-52 flex items-center justify-center pointer-events-none select-none" />
+          <div className="w-full h-36 sm:h-48 md:h-52 flex items-center justify-center pointer-events-none select-none" />
 
           {/* Centered Hero Typography & Information */}
           <FadeUpOnScroll className="w-full max-w-4xl min-w-0 mx-auto space-y-5 sm:space-y-6 pointer-events-auto">

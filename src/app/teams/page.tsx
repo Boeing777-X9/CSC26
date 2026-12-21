@@ -214,13 +214,14 @@ function FlipCard({
         {(hasLinks || memberSince) && (
           <div className="flex items-center justify-between gap-2 pt-2 relative z-30 pointer-events-auto">
             {hasLinks && (
-              <div data-no-flip="true" className="flex gap-1.5">
+              <div data-no-flip="true" className="flex gap-2">
                 {safeLinkedin && (
                   <a
                     data-no-flip="true"
                     href={safeLinkedin}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${name} LinkedIn`}
                     onClick={(e) =>
                     {
                       e.stopPropagation();
@@ -233,7 +234,7 @@ function FlipCard({
                         sourcePage: "/teams"
                       });
                     }}
-                    className="p-1.5 rounded-md bg-white/15 hover:bg-[#ff7900] hover:text-black transition-colors text-white border border-white/10"
+                    className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 rounded-md bg-white/15 hover:bg-[#ff7900] hover:text-black transition-colors text-white border border-white/10"
                   >
                     <LinkedInIcon />
                   </a>
@@ -244,6 +245,7 @@ function FlipCard({
                     href={safeGithub}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${name} GitHub`}
                     onClick={(e) =>
                     {
                       e.stopPropagation();
@@ -256,7 +258,7 @@ function FlipCard({
                         sourcePage: "/teams"
                       });
                     }}
-                    className="p-1.5 rounded-md bg-white/15 hover:bg-[#ff7900] hover:text-black transition-colors text-white border border-white/10"
+                    className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 rounded-md bg-white/15 hover:bg-[#ff7900] hover:text-black transition-colors text-white border border-white/10"
                   >
                     <GitHubIcon />
                   </a>
@@ -267,6 +269,7 @@ function FlipCard({
                     href={safeInstagram}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${name} Instagram`}
                     onClick={(e) =>
                     {
                       e.stopPropagation();
@@ -279,7 +282,7 @@ function FlipCard({
                         sourcePage: "/teams"
                       });
                     }}
-                    className="p-1.5 rounded-md bg-white/15 hover:bg-[#ff7900] hover:text-black transition-colors text-white border border-white/10"
+                    className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 rounded-md bg-white/15 hover:bg-[#ff7900] hover:text-black transition-colors text-white border border-white/10"
                   >
                     <InstagramIcon />
                   </a>
@@ -563,7 +566,7 @@ export default function TeamPage()
   const execRest = activeExecBoard.slice(2);
 
   return (
-    <div className="relative w-full pt-24 sm:pt-28 pb-16 text-[#eeeeee] overflow-x-hidden bg-transparent selection:bg-orange-500/30 selection:text-orange-200">
+    <div className="relative w-full pt-24 sm:pt-28 pb-16 text-[#eeeeee] overflow-x-clip bg-transparent selection:bg-orange-500/30 selection:text-orange-200">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-orange-500/20 via-amber-600/10 to-transparent rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute top-[35%] left-[-250px] w-[650px] h-[650px] bg-orange-600/15 rounded-full blur-[160px] pointer-events-none" />
       <div className="absolute top-[65%] right-[-250px] w-[650px] h-[650px] bg-orange-500/15 rounded-full blur-[160px] pointer-events-none" />
