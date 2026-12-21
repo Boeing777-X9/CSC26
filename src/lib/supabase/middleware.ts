@@ -10,6 +10,22 @@ export async function updateSession(request: NextRequest)
     return NextResponse.redirect(callbackUrl);
   }
 
+  const pathname = request.nextUrl.pathname;
+  const isTargetingAdmin = pathname.startsWith("/admin");
+  const isLoginPage = pathname === "/admin/login";
+  const isProtectedMemberRoute = pathname === "/member";
+
+  if (!isTargetingAdmin && !isProtectedMemberRoute)
+  {
+    return NextResponse.next(
+    {
+      request:
+      {
+        headers: request.headers,
+      },
+    });
+  }
+
   let response = NextResponse.next(
   {
     request:
@@ -79,9 +95,6 @@ export async function updateSession(request: NextRequest)
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const isTargetingAdmin = request.nextUrl.pathname.startsWith("/admin");
-  const isLoginPage = request.nextUrl.pathname === "/admin/login";
 
   if (isTargetingAdmin && !isLoginPage && !user)
   {

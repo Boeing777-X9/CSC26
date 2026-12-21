@@ -11,6 +11,7 @@ import { CscLogo } from "@/components/ui/CscLogo";
 import LoginTransition from "@/components/auth/LoginTransition";
 import mujLogo from "@/components/home/manipal logo without bg2 only logo.png";
 import { cn } from "@/lib/utils";
+import { hasAccessibleMemberRow, isAdminEmail } from "@/lib/crud";
 import { syncVisitorIdentity } from "@/lib/trackSocialClick";
 
 const navLinks = [
@@ -24,6 +25,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [memberUser, setMemberUser] = useState<User | null>(null);
+  const [isClubMember, setIsClubMember] = useState(false);
   const supabase = useMemo(() => createClient(), []);
   const prefersReducedMotion = useReducedMotion();
 
@@ -35,6 +37,41 @@ export default function Navbar() {
   {
     syncVisitorIdentity(memberUser?.id);
   }, [memberUser?.id]);
+
+  useEffect(() =>
+  {
+    let active = true;
+
+    const resolveRole = async () =>
+    {
+      if (!memberUser)
+      {
+        if (active)
+        {
+          setIsClubMember(false);
+        }
+        return;
+      }
+
+      const [hasMember, isAdmin] = await Promise.all(
+      [
+        hasAccessibleMemberRow(supabase),
+        isAdminEmail(supabase, memberUser.email)
+      ]);
+
+      if (active)
+      {
+        setIsClubMember(hasMember || isAdmin);
+      }
+    };
+
+    resolveRole();
+
+    return () =>
+    {
+      active = false;
+    };
+  }, [memberUser, supabase]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -137,7 +174,7 @@ export default function Navbar() {
           <div className="flex items-center justify-end lg:justify-self-end gap-3 sm:gap-4 shrink-0">
             {memberUser ? (
               <Link
-                href="/member"
+                href={isClubMember ? "/member" : "/member/events"}
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-[#ff7900]/40 bg-[#ff7900]/15 hover:bg-[#ff7900]/25 px-4 sm:px-5 py-2 text-xs sm:text-sm font-semibold text-white transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900]"
               >
                 <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />

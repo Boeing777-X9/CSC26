@@ -2,27 +2,38 @@
 
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import {
   getEventById,
   getEventTeamSummary,
+  getMyParticipantProfile,
   getMyRegisteredEvents,
   listOpenRegistrationEvents,
   lookupCyberspaceId,
+  saveParticipantDirectoryProfile,
   submitEventRegistration,
-  type CyberspaceIdLookupResult,
   type EventRecord,
+  type ParticipantDirectoryProfile,
   type SubmitRegistrationResponse,
   type TeamSummary
 } from "@/lib/crud";
 import { getStoredParticipantToken, saveStoredParticipantIdentity } from "@/lib/participantProfile";
-import EventPassCard from "@/components/events/EventPassCard";
+const EventPassCard = dynamic(() => import("@/components/events/EventPassCard"), { ssr: false });
 import {
   MUJ_COURSE_GROUPS,
   calculateYearFromRegNo,
   extractUtrFromOcrText
 } from "@/data/mujCourses";
+import {
+  PHONE_COUNTRY_OPTIONS,
+  buildExpectedMujOutlookId,
+  splitStoredPhone,
+  validateMujOutlookId,
+  validatePhoneByCountry
+} from "@/data/phoneCountries";
 import { syncVisitorProfile } from "@/lib/trackSocialClick";
 import {
   Calendar,
@@ -41,6 +52,82 @@ import {
   MessageCircle
 } from "lucide-react";
 
+function GoogleVerificationPanel({
+  teamCodeParam,
+  googleAuthError,
+  signingInGoogle,
+  onGoogleSignIn
+}: {
+  teamCodeParam: string;
+  googleAuthError: string | null;
+  signingInGoogle: boolean;
+  onGoogleSignIn: () => void;
+})
+{
+  return (
+    <div className="py-4 space-y-5">
+      <div className="space-y-2">
+        <div className="text-xs font-mono uppercase tracking-wider text-[#ff7900]">
+          Step 1 &middot; Google Verification
+        </div>
+        <h2 className="text-xl font-bold text-white">Sign in with Google</h2>
+        <p className="text-sm text-zinc-400 leading-relaxed">
+          Sign in with Google first to save your details in the Cyber Space Club participant directory and get your CSC ID.
+        </p>
+      </div>
+
+      {teamCodeParam && (
+        <div className="rounded-lg border border-[#ff7900]/30 bg-[#ff7900]/10 px-3.5 py-2.5 text-xs font-mono text-zinc-200">
+          Joining team invite code <span className="text-[#ff7900] font-bold">{teamCodeParam}</span> after Google sign-in.
+        </div>
+      )}
+
+      {googleAuthError && (
+        <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <span>{googleAuthError}</span>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={onGoogleSignIn}
+        disabled={signingInGoogle}
+        className="min-h-[48px] w-full flex items-center justify-center gap-3 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-neutral-950 hover:bg-zinc-200 transition-colors disabled:opacity-60 cursor-pointer"
+      >
+        {signingInGoogle ? (
+          <>
+            <Loader2 className="w-4 h-4 animate-spin" />
+            <span>Redirecting to Google...</span>
+          </>
+        ) : (
+          <>
+            <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+              />
+            </svg>
+            <span>Continue with Google</span>
+          </>
+        )}
+      </button>
+    </div>
+  );
+}
+
 function EventFormsContent()
 {
   const router = useRouter();
@@ -51,6 +138,12 @@ function EventFormsContent()
   const teamCodeParam = (searchParams.get("team") ?? "").trim().toUpperCase();
 
   const [loadingEvent, setLoadingEvent] = useState(true);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [checkingDirectory, setCheckingDirectory] = useState(false);
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [directoryProfile, setDirectoryProfile] = useState<ParticipantDirectoryProfile | null>(null);
+  const [signingInGoogle, setSigningInGoogle] = useState(false);
+  const [googleAuthError, setGoogleAuthError] = useState<string | null>(null);
   const [openEvents, setOpenEvents] = useState<EventRecord[]>([]);
   const [event, setEvent] = useState<EventRecord | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -64,9 +157,15 @@ function EventFormsContent()
 
   const [name, setName] = useState("");
   const [registrationNo, setRegistrationNo] = useState("");
+  const [outlookId, setOutlookId] = useState("");
   const [course, setCourse] = useState("");
   const [email, setEmail] = useState("");
+  const [phoneCountryCode, setPhoneCountryCode] = useState("+91");
   const [phone, setPhone] = useState("");
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [profileJustSavedCscId, setProfileJustSavedCscId] = useState<string | null>(null);
 
   const [paymentPreview, setPaymentPreview] = useState<string>("");
   const [paymentProofUrl, setPaymentProofUrl] = useState<string>("");
@@ -85,23 +184,205 @@ function EventFormsContent()
   const [copiedCyberspaceId, setCopiedCyberspaceId] = useState(false);
   const [copiedWaLink, setCopiedWaLink] = useState(false);
 
-  const [showIdLookup, setShowIdLookup] = useState(false);
-  const [lookupRegNo, setLookupRegNo] = useState("");
-  const [lookupPhone, setLookupPhone] = useState("");
-  const [lookingUpId, setLookingUpId] = useState(false);
-  const [lookupError, setLookupError] = useState<string | null>(null);
-  const [lookupResult, setLookupResult] = useState<CyberspaceIdLookupResult | null>(null);
-
   const computedYear = useMemo(() => calculateYearFromRegNo(registrationNo), [registrationNo]);
+  const expectedOutlookId = useMemo(
+    () => buildExpectedMujOutlookId(name, registrationNo),
+    [name, registrationNo]
+  );
+  const outlookCheck = useMemo(
+    () => validateMujOutlookId(name, registrationNo, outlookId),
+    [name, registrationNo, outlookId]
+  );
+  const phoneCheck = useMemo(
+    () => validatePhoneByCountry(phoneCountryCode, phone),
+    [phoneCountryCode, phone]
+  );
 
   useEffect(() =>
   {
+    let active = true;
+
+    const loadAuthUser = async () =>
+    {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!active)
+      {
+        return;
+      }
+
+      if (!session?.user)
+      {
+        setAuthUser(null);
+        setCheckingAuth(false);
+        return;
+      }
+
+      setAuthUser(session.user);
+      setCheckingAuth(false);
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (active)
+      {
+        setAuthUser(user ?? null);
+      }
+    };
+
+    loadAuthUser();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) =>
+    {
+      if (!active)
+      {
+        return;
+      }
+      setAuthUser(session?.user ?? null);
+      setCheckingAuth(false);
+    });
+
+    return () =>
+    {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [supabase]);
+
+  useEffect(() =>
+  {
+    if (!authUser)
+    {
+      setDirectoryProfile(null);
+      setCheckingDirectory(false);
+      return;
+    }
+
+    let active = true;
+
+    const hydrateParticipantDirectory = async () =>
+    {
+      setCheckingDirectory(true);
+      const verifiedEmail = authUser.email?.trim().toLowerCase() ?? "";
+      if (verifiedEmail)
+      {
+        setEmail(verifiedEmail);
+      }
+
+      const { data: profile } = await getMyParticipantProfile(supabase);
+      if (!active)
+      {
+        return;
+      }
+
+      if (profile)
+      {
+        setDirectoryProfile(profile);
+        saveStoredParticipantIdentity(profile.profile_token, profile.cyberspace_id);
+        setName(profile.name);
+        setRegistrationNo(profile.registration_no);
+        setOutlookId(profile.outlook_id ?? "");
+        setCourse(profile.course);
+        const parsedPhone = splitStoredPhone(profile.phone);
+        setPhoneCountryCode(profile.phone_country_code || parsedPhone.countryCode);
+        setPhone(parsedPhone.nationalNumber);
+        if (profile.email)
+        {
+          setEmail(profile.email);
+        }
+      }
+      else
+      {
+        setDirectoryProfile(null);
+        setOutlookId("");
+        setPhoneCountryCode("+91");
+        const googleName =
+          (authUser.user_metadata?.full_name as string | undefined) ||
+          (authUser.user_metadata?.name as string | undefined) ||
+          "";
+        if (googleName)
+        {
+          setName((prev) => prev || googleName);
+        }
+      }
+      setCheckingDirectory(false);
+    };
+
+    hydrateParticipantDirectory();
+
+    return () =>
+    {
+      active = false;
+    };
+  }, [authUser, supabase]);
+
+  useEffect(() =>
+  {
+    let active = true;
+
     const loadEvents = async () =>
     {
       setLoadingEvent(true);
       setLoadError(null);
 
-      const myEventsRes = await getMyRegisteredEvents(supabase, getStoredParticipantToken());
+      const storedToken = getStoredParticipantToken();
+      const shouldCheckMyEvents = Boolean(authUser?.id || storedToken);
+
+      const myEventsPromise = shouldCheckMyEvents
+        ? getMyRegisteredEvents(supabase, storedToken)
+        : Promise.resolve({ data: [], error: null });
+
+      if (eventIdParam)
+      {
+        const [eventRes, myEventsRes] = await Promise.all(
+        [
+          getEventById(supabase, eventIdParam),
+          myEventsPromise
+        ]);
+
+        if (!active)
+        {
+          return;
+        }
+
+        const regIds = new Set<string>();
+        if (!myEventsRes.error && myEventsRes.data.length > 0)
+        {
+          for (const row of myEventsRes.data)
+          {
+            regIds.add(row.event_id);
+          }
+          const firstRow = myEventsRes.data[0];
+          saveStoredParticipantIdentity(firstRow.profile_token, firstRow.cyberspace_id);
+        }
+        setRegisteredEventIds(regIds);
+
+        if (eventRes.error || !eventRes.data)
+        {
+          setLoadError("Event not found.");
+          setEvent(null);
+        }
+        else
+        {
+          setEvent(eventRes.data);
+          if (regIds.has(eventRes.data.id))
+          {
+            setAlreadyRegisteredRedirect(true);
+            router.replace(`/member/events?alreadyRegistered=${eventRes.data.id}`);
+          }
+        }
+        setLoadingEvent(false);
+        return;
+      }
+
+      const [eventsRes, myEventsRes] = await Promise.all(
+      [
+        listOpenRegistrationEvents(supabase),
+        myEventsPromise
+      ]);
+
+      if (!active)
+      {
+        return;
+      }
+
       const regIds = new Set<string>();
       if (!myEventsRes.error && myEventsRes.data.length > 0)
       {
@@ -114,44 +395,20 @@ function EventFormsContent()
       }
       setRegisteredEventIds(regIds);
 
-      if (eventIdParam)
-      {
-        const { data, error } = await getEventById(supabase, eventIdParam);
-
-        if (error || !data)
-        {
-          setLoadError("Event not found.");
-          setEvent(null);
-        }
-        else
-        {
-          setEvent(data);
-          if (regIds.has(data.id))
-          {
-            setAlreadyRegisteredRedirect(true);
-            router.replace(`/member/events?alreadyRegistered=${data.id}`);
-          }
-        }
-        setLoadingEvent(false);
-        return;
-      }
-
-      const { data, error } = await listOpenRegistrationEvents(supabase);
-
-      if (error)
+      if (eventsRes.error)
       {
         setLoadError("Unable to load open registration forms.");
       }
       else
       {
-        setOpenEvents(data);
-        if (data.length === 1)
+        setOpenEvents(eventsRes.data);
+        if (eventsRes.data.length === 1)
         {
-          setEvent(data[0]);
-          if (regIds.has(data[0].id))
+          setEvent(eventsRes.data[0]);
+          if (regIds.has(eventsRes.data[0].id))
           {
             setAlreadyRegisteredRedirect(true);
-            router.replace(`/member/events?alreadyRegistered=${data[0].id}`);
+            router.replace(`/member/events?alreadyRegistered=${eventsRes.data[0].id}`);
           }
         }
       }
@@ -159,7 +416,12 @@ function EventFormsContent()
     };
 
     loadEvents();
-  }, [supabase, eventIdParam]);
+
+    return () =>
+    {
+      active = false;
+    };
+  }, [supabase, eventIdParam, authUser?.id, router]);
 
   useEffect(() =>
   {
@@ -307,11 +569,133 @@ function EventFormsContent()
     }
   };
 
+  const handleGoogleSignIn = async () =>
+  {
+    setGoogleAuthError(null);
+    setSigningInGoogle(true);
+
+    const nextTarget = `${window.location.pathname}${window.location.search}`;
+    document.cookie = `csc_auth_next=${encodeURIComponent(nextTarget)}; path=/; max-age=300; SameSite=Lax`;
+
+    const { error } = await supabase.auth.signInWithOAuth(
+    {
+      provider: "google",
+      options:
+      {
+        redirectTo: `${window.location.origin}/auth/callback`
+      }
+    });
+
+    if (error)
+    {
+      setGoogleAuthError(error.message || "Unable to start Google sign-in.");
+      setSigningInGoogle(false);
+    }
+  };
+
+  const handleSwitchGoogleAccount = async () =>
+  {
+    setSubmitError(null);
+    setProfileError(null);
+    setProfileJustSavedCscId(null);
+    setGoogleAuthError(null);
+    await supabase.auth.signOut();
+    setAuthUser(null);
+    setDirectoryProfile(null);
+    setEditingProfile(false);
+    setName("");
+    setRegistrationNo("");
+    setOutlookId("");
+    setCourse("");
+    setEmail("");
+    setPhoneCountryCode("+91");
+    setPhone("");
+  };
+
+  const handleSaveDirectoryProfile = async (e: React.FormEvent) =>
+  {
+    e.preventDefault();
+    if (!authUser?.email)
+    {
+      setProfileError("Sign in with Google first.");
+      return;
+    }
+
+    setProfileError(null);
+
+    if (!name.trim())
+    {
+      setProfileError("Enter your full name.");
+      return;
+    }
+
+    if (!computedYear)
+    {
+      setProfileError("Enter a valid MUJ Registration Number starting with the 2-digit admission year (for example 25...).");
+      return;
+    }
+
+    if (!outlookCheck.valid)
+    {
+      setProfileError(outlookCheck.error || "MUJ Outlook ID must match firstname.regno@muj.manipal.edu.");
+      return;
+    }
+
+    if (!course)
+    {
+      setProfileError("Select your branch / course offered at MUJ.");
+      return;
+    }
+
+    if (!phoneCheck.valid)
+    {
+      setProfileError(phoneCheck.error || "Enter a valid mobile number.");
+      return;
+    }
+
+    setSavingProfile(true);
+    const { data, error } = await saveParticipantDirectoryProfile(supabase,
+    {
+      name: name.trim(),
+      registrationNo: registrationNo.trim(),
+      outlookId: outlookCheck.normalized,
+      course,
+      year: computedYear.year,
+      yearLabel: computedYear.label,
+      phoneCountryCode,
+      phoneNumber: phoneCheck.digits
+    });
+    setSavingProfile(false);
+
+    if (error || !data)
+    {
+      setProfileError(error || "Could not save participant profile.");
+      return;
+    }
+
+    setDirectoryProfile(data);
+    saveStoredParticipantIdentity(data.profile_token, data.cyberspace_id);
+    setProfileJustSavedCscId(data.cyberspace_id);
+    setEditingProfile(false);
+    setName(data.name);
+    setRegistrationNo(data.registration_no);
+    setOutlookId(data.outlook_id ?? outlookCheck.normalized);
+    setCourse(data.course);
+    const parsedPhone = splitStoredPhone(data.phone);
+    setPhoneCountryCode(data.phone_country_code || parsedPhone.countryCode);
+    setPhone(parsedPhone.nationalNumber);
+  };
+
   const handleSubmit = async (e: React.FormEvent) =>
   {
     e.preventDefault();
     if (!event)
     {
+      return;
+    }
+    if (!authUser?.email)
+    {
+      setSubmitError("Sign in with Google first before submitting your registration.");
       return;
     }
     setSubmitError(null);
@@ -322,16 +706,21 @@ function EventFormsContent()
       return;
     }
 
-    if (!course)
+    if (!outlookCheck.valid)
     {
-      setSubmitError("Select your MUJ course.");
+      setSubmitError(outlookCheck.error || "MUJ Outlook ID must match firstname.regno@muj.manipal.edu.");
       return;
     }
 
-    const cleanPhoneDigits = phone.replace(/\D/g, "");
-    if (cleanPhoneDigits.length < 10 || cleanPhoneDigits.length > 15)
+    if (!course)
     {
-      setSubmitError("Enter a valid 10-digit Phone / WhatsApp number.");
+      setSubmitError("Select your MUJ branch / course.");
+      return;
+    }
+
+    if (!phoneCheck.valid)
+    {
+      setSubmitError(phoneCheck.error || "Enter a valid mobile number.");
       return;
     }
 
@@ -373,11 +762,13 @@ function EventFormsContent()
       eventId: event.id,
       name: name.trim(),
       registrationNo: registrationNo.trim(),
+      outlookId: outlookCheck.normalized,
       course,
       year: computedYear.year,
       yearLabel: computedYear.label,
-      email: email.trim() || null,
-      phone: phone.trim(),
+      email: authUser.email.trim(),
+      phoneCountryCode,
+      phone: phoneCheck.digits,
       teamInviteCode: isTeamJoin ? inviteCodeInput.trim().toUpperCase() : null,
       teamName: event.is_team_event && teamMode === "create" ? teamName.trim() : null,
       paymentProofUrl: requiresPayment ? paymentProofUrl : null,
@@ -466,48 +857,268 @@ function EventFormsContent()
     window.setTimeout(() => setCopiedWaLink(false), 2000);
   };
 
-  const handleLookupCyberspaceId = async () =>
+  if (checkingAuth || (Boolean(authUser) && checkingDirectory))
   {
-    setLookupError(null);
-    setLookupResult(null);
+    return (
+      <div className="min-h-[calc(100vh-80px)] flex items-center justify-center text-zinc-400 font-mono text-sm">
+        <Loader2 className="w-5 h-5 animate-spin text-[#ff7900] mr-2.5" />
+        Loading registration form...
+      </div>
+    );
+  }
 
-    if (!lookupRegNo.trim() || lookupPhone.replace(/\D/g, "").length < 10)
-    {
-      setLookupError("Enter both your MUJ Registration Number and 10-digit Phone number.");
-      return;
-    }
+  if (!authUser && (eventIdParam || Boolean(event)))
+  {
+    return (
+      <div className="min-h-[calc(100vh-80px)] px-3.5 py-6 sm:px-8 sm:py-10 flex items-center justify-center">
+        <div className="w-full max-w-md rounded-xl border border-white/10 bg-[#0b0d14]/90 p-6 sm:p-7 space-y-4">
+          <GoogleVerificationPanel
+            teamCodeParam={teamCodeParam}
+            googleAuthError={googleAuthError}
+            signingInGoogle={signingInGoogle}
+            onGoogleSignIn={handleGoogleSignIn}
+          />
+          <Link href="/events" className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-400 hover:text-white">
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Events
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
-    setLookingUpId(true);
-    const { data, error } = await lookupCyberspaceId(supabase, lookupRegNo, lookupPhone);
-    setLookingUpId(false);
+  if (alreadyRegisteredRedirect && event)
+  {
+    return (
+      <div className="min-h-[calc(100vh-80px)] px-4 py-12 flex items-center justify-center">
+        <div className="max-w-md w-full rounded-xl border border-[#ff7900]/40 bg-[#0b0d14]/90 p-7 space-y-4">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#ff7900]">
+            <AlertCircle className="w-4 h-4" />
+            <span>Already Registered</span>
+          </div>
+          <h1 className="text-xl font-bold text-white">{event.title}</h1>
+          <p className="text-sm text-zinc-300">
+            You have already registered for this event. Only one registration per person is allowed. Redirecting to your registered events...
+          </p>
+          <div className="pt-2 flex flex-wrap items-center gap-3">
+            <Link
+              href={`/member/events?alreadyRegistered=${event.id}`}
+              className="rounded-lg bg-[#ff7900] px-4 py-2 text-xs font-bold text-black hover:bg-[#ff8f2b] transition-colors"
+            >
+              View Registered Events
+            </Link>
+            <Link href="/events" className="text-xs font-mono text-zinc-400 hover:text-white">
+              &larr; Back to Events
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-    if (error)
-    {
-      setLookupError("Could not verify Cyberspace ID right now.");
-      return;
-    }
+  if (authUser && (!directoryProfile || !directoryProfile.outlook_id || editingProfile))
+  {
+    return (
+      <div className="min-h-[calc(100vh-80px)] px-3.5 py-6 sm:px-8 sm:py-10 flex items-center justify-center">
+        <div className="w-full max-w-lg space-y-4">
+          <Link href="/events" className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-400 hover:text-white">
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Events
+          </Link>
 
-    if (!data)
-    {
-      setLookupError("No existing Cyberspace ID matched those details. Submitting this form will issue one.");
-      return;
-    }
+          <section className="rounded-xl border border-white/10 bg-[#0b0d14]/90 p-5 sm:p-7">
+            <form onSubmit={handleSaveDirectoryProfile} className="space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/10">
+                <div className="space-y-1 min-w-0">
+                  <div className="text-xs font-mono uppercase tracking-wider text-[#ff7900]">
+                    {editingProfile ? "Update Participant Directory Profile" : "Step 2 \u00B7 Initial Participant Details"}
+                  </div>
+                  <div className="text-xs font-mono text-zinc-300 truncate">
+                    Google: {authUser.email}
+                    {directoryProfile?.cyberspace_id ? ` \u00B7 CSC ID ${directoryProfile.cyberspace_id}` : ""}
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 self-start sm:self-auto">
+                  {editingProfile && directoryProfile?.outlook_id && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                      {
+                        setEditingProfile(false);
+                        setProfileError(null);
+                      }}
+                      className="text-xs font-mono text-zinc-400 hover:text-white cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleSwitchGoogleAccount}
+                    className="text-xs font-mono text-zinc-400 hover:text-white cursor-pointer"
+                  >
+                    Switch account
+                  </button>
+                </div>
+              </div>
 
-    if (data)
-    {
-      saveStoredParticipantIdentity(data.profile_token, data.cyberspace_id);
-    }
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-mono text-zinc-400">Full Name</label>
+                  <input
+                    required
+                    type="text"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Enter your full name"
+                    className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-base sm:text-sm text-white focus:border-[#ff7900] focus:outline-none"
+                  />
+                </div>
 
-    setLookupResult(data);
-    setName(data.name);
-    setRegistrationNo(data.registration_no);
-    setCourse(data.course);
-    setPhone(data.phone);
-    if (data.email)
-    {
-      setEmail(data.email);
-    }
-  };
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-mono text-zinc-400">MUJ Registration Number</label>
+                    <input
+                      required
+                      readOnly={Boolean(directoryProfile?.registration_no)}
+                      type="text"
+                      autoCapitalize="characters"
+                      value={registrationNo}
+                      onChange={(e) => setRegistrationNo(e.target.value)}
+                      placeholder="e.g. 2502050327"
+                      className={`min-h-[44px] w-full rounded-lg border border-white/15 px-3.5 py-2.5 text-base sm:text-sm font-mono focus:border-[#ff7900] focus:outline-none ${
+                        directoryProfile?.registration_no
+                          ? "bg-white/[0.04] text-zinc-300 cursor-not-allowed"
+                          : "bg-black/60 text-white"
+                      }`}
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-mono text-zinc-400">Year (Auto-Calculated)</label>
+                    <div className="min-h-[44px] w-full rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm font-mono flex items-center justify-between">
+                      {computedYear ? (
+                        <>
+                          <span className="text-white font-semibold">{computedYear.label}</span>
+                          <span className="text-xs text-zinc-400">Batch {computedYear.batchYear}</span>
+                        </>
+                      ) : (
+                        <span className="text-zinc-500 text-xs">
+                          Derived from first 2 digits
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-mono text-zinc-400">MUJ Outlook ID</label>
+                  <input
+                    required
+                    type="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    value={outlookId}
+                    onChange={(e) => setOutlookId(e.target.value)}
+                    placeholder={expectedOutlookId || "firstname.regno@muj.manipal.edu"}
+                    className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-base sm:text-sm font-mono text-white focus:border-[#ff7900] focus:outline-none"
+                  />
+                  {expectedOutlookId ? (
+                    <p className={`text-[11px] font-mono ${outlookCheck.valid ? "text-emerald-400" : outlookId.trim() ? "text-rose-300" : "text-zinc-400"}`}>
+                      {outlookCheck.valid
+                        ? `Verified format: ${outlookCheck.expected}`
+                        : `Format: ${expectedOutlookId}`}
+                    </p>
+                  ) : (
+                    <p className="text-[11px] font-mono text-zinc-500">
+                      Always firstname.regno@muj.manipal.edu
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-mono text-zinc-400">Branch / Course Offered at MUJ</label>
+                  <select
+                    required
+                    value={course}
+                    onChange={(e) => setCourse(e.target.value)}
+                    className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-base sm:text-sm text-white focus:border-[#ff7900] focus:outline-none"
+                  >
+                    <option value="" className="bg-[#0d0f17] text-zinc-400">
+                      Select your branch / course
+                    </option>
+                    {MUJ_COURSE_GROUPS.map((group) => (
+                      <optgroup key={group.label} label={group.label} className="bg-[#0d0f17] text-zinc-300">
+                        {group.courses.map((courseName) => (
+                          <option key={courseName} value={courseName} className="bg-[#0d0f17] text-white">
+                            {courseName}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-mono text-zinc-400">
+                    Phone / WhatsApp Number
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <select
+                      value={phoneCountryCode}
+                      onChange={(e) => setPhoneCountryCode(e.target.value)}
+                      aria-label="Country code"
+                      className="min-h-[44px] sm:w-40 rounded-lg border border-white/15 bg-black/60 px-3 py-2.5 text-sm font-mono text-white focus:border-[#ff7900] focus:outline-none"
+                    >
+                      {PHONE_COUNTRY_OPTIONS.map((opt) => (
+                        <option key={opt.iso} value={opt.dialCode} className="bg-[#0d0f17] text-white">
+                          {opt.dialCode === "OTHER" ? opt.name : `${opt.iso} (${opt.dialCode}) ${opt.name}`}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      required
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      maxLength={phoneCountryCode === "+91" ? 10 : 15}
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+                      placeholder={phoneCountryCode === "+91" ? "10-digit mobile number" : "Enter country digits"}
+                      className="min-h-[44px] flex-1 rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-base sm:text-sm font-mono text-white focus:border-[#ff7900] focus:outline-none"
+                    />
+                  </div>
+                  <p className={`text-[11px] font-mono ${phoneCheck.valid ? "text-emerald-400" : phone ? "text-rose-300" : "text-zinc-400"}`}>
+                    {phoneCountryCode === "+91"
+                      ? `India (+91): must be 10 digits (${phoneCheck.digits.length}/10)`
+                      : `International (${phoneCountryCode === "OTHER" ? "with country code" : phoneCountryCode}): 6-15 digits (${phoneCheck.digits.length} entered)`}
+                  </p>
+                </div>
+              </div>
+
+              {profileError && (
+                <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                  <span>{profileError}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={savingProfile}
+                className="min-h-[48px] w-full rounded-lg bg-[#ff7900] px-5 py-3 text-sm font-bold text-black hover:bg-[#ff8f2b] transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                {savingProfile
+                  ? "Saving to Directory..."
+                  : directoryProfile?.cyberspace_id
+                    ? "Save Profile & Continue"
+                    : "Save Profile & Get CSC ID"}
+              </button>
+            </form>
+          </section>
+        </div>
+      </div>
+    );
+  }
 
   if (loadingEvent)
   {
@@ -637,7 +1248,7 @@ function EventFormsContent()
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#ff7900]">
                   <BadgeCheck className="w-4 h-4" />
-                  <span>Your Cyberspace ID</span>
+                  <span>Your CSC ID</span>
                 </div>
                 <button
                   type="button"
@@ -652,7 +1263,7 @@ function EventFormsContent()
                 {submitted.cyberspace_id}
               </div>
               <p className="text-xs text-zinc-300">
-                Save this ID. It stays linked to {registrationNo.toUpperCase()} for all Cyber Space Club events.
+                Saved in the Cyber Space Club participant directory and linked to {authUser?.email || registrationNo.toUpperCase()} for all events.
               </p>
             </div>
           )}
@@ -879,8 +1490,78 @@ function EventFormsContent()
                   Registrations for this event are currently closed.
                 </p>
               </div>
+            ) : !authUser || !directoryProfile ? (
+              <GoogleVerificationPanel
+                teamCodeParam={teamCodeParam}
+                googleAuthError={googleAuthError}
+                signingInGoogle={signingInGoogle}
+                onGoogleSignIn={handleGoogleSignIn}
+              />
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/10">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-emerald-400">
+                      <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
+                      <span>Signed in with Google</span>
+                      <span className="text-[#ff7900]">
+                        &middot; CSC ID {directoryProfile.cyberspace_id}
+                      </span>
+                    </div>
+                    <div className="text-xs font-mono text-zinc-300 truncate">
+                      {authUser.email}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 self-start sm:self-auto">
+                    <button
+                      type="button"
+                      onClick={() =>
+                      {
+                        setEditingProfile(true);
+                        setProfileError(null);
+                      }}
+                      className="text-xs font-mono text-[#ff7900] hover:underline cursor-pointer"
+                    >
+                      Edit details
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSwitchGoogleAccount}
+                      className="text-xs font-mono text-zinc-400 hover:text-white cursor-pointer"
+                    >
+                      Switch account
+                    </button>
+                  </div>
+                </div>
+
+                {profileJustSavedCscId && (
+                  <div className="rounded-lg border border-[#ff7900]/40 bg-[#ff7900]/10 px-3.5 py-2.5 text-xs font-mono text-zinc-200">
+                    Profile saved in directory. Your CSC ID is <span className="text-[#ff7900] font-bold">{profileJustSavedCscId}</span>.
+                  </div>
+                )}
+
+                <div className="rounded-lg border border-white/10 bg-black/40 p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                  <div>
+                    <span className="font-mono text-zinc-500 block">Name</span>
+                    <span className="text-white font-medium">{name}</span>
+                  </div>
+                  <div>
+                    <span className="font-mono text-zinc-500 block">Registration No &middot; Year</span>
+                    <span className="font-mono text-white">{registrationNo} &middot; {computedYear?.label}</span>
+                  </div>
+                  <div>
+                    <span className="font-mono text-zinc-500 block">MUJ Outlook ID</span>
+                    <span className="font-mono text-zinc-200 break-all">{outlookId}</span>
+                  </div>
+                  <div>
+                    <span className="font-mono text-zinc-500 block">Phone</span>
+                    <span className="font-mono text-zinc-200">{phoneCheck.formatted || phone}</span>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <span className="font-mono text-zinc-500 block">Branch / Course</span>
+                    <span className="text-zinc-200">{course}</span>
+                  </div>
+                </div>
                 {event.is_team_event && (
                   <div className="space-y-3 pb-4 border-b border-white/10">
                     <div className="grid grid-cols-2 gap-2">
@@ -967,158 +1648,6 @@ function EventFormsContent()
                     )}
                   </div>
                 )}
-
-                <div className="space-y-4">
-                  <div className="rounded-lg border border-white/10 bg-black/40 p-3 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-mono text-zinc-400">
-                        Already have a Cyberspace ID?
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setShowIdLookup((prev) => !prev)}
-                        className="text-xs font-mono text-[#ff7900] hover:underline cursor-pointer"
-                      >
-                        {showIdLookup ? "Hide Lookup" : "Check & Autofill"}
-                      </button>
-                    </div>
-
-                    {showIdLookup && (
-                      <div className="space-y-2.5 pt-2 border-t border-white/10">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          <input
-                            type="text"
-                            autoCapitalize="characters"
-                            value={lookupRegNo}
-                            onChange={(e) => setLookupRegNo(e.target.value)}
-                            placeholder="MUJ Reg No."
-                            className="min-h-[44px] rounded-lg border border-white/15 bg-black/60 px-3 py-2 text-base sm:text-xs font-mono text-white focus:border-[#ff7900] focus:outline-none"
-                          />
-                          <input
-                            type="tel"
-                            inputMode="tel"
-                            value={lookupPhone}
-                            onChange={(e) => setLookupPhone(e.target.value)}
-                            placeholder="Registered Phone"
-                            className="min-h-[44px] rounded-lg border border-white/15 bg-black/60 px-3 py-2 text-base sm:text-xs font-mono text-white focus:border-[#ff7900] focus:outline-none"
-                          />
-                        </div>
-                        <div className="flex flex-wrap items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={handleLookupCyberspaceId}
-                            disabled={lookingUpId}
-                            className="min-h-[40px] rounded-lg border border-[#ff7900]/40 bg-[#ff7900]/15 px-3.5 py-2 text-xs font-mono text-[#ff7900] hover:bg-[#ff7900]/25 cursor-pointer disabled:opacity-50"
-                          >
-                            {lookingUpId ? "Checking..." : "Find My Cyberspace ID"}
-                          </button>
-                          {lookupResult && (
-                            <span className="text-xs font-mono text-emerald-400">
-                              ID: {lookupResult.cyberspace_id} (Details autofilled)
-                            </span>
-                          )}
-                        </div>
-                        {lookupError && (
-                          <p className="text-xs text-zinc-400">{lookupError}</p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-mono text-zinc-400">Full Name</label>
-                    <input
-                      required
-                      type="text"
-                      autoComplete="name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Enter your full name"
-                      className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-base sm:text-sm text-white focus:border-[#ff7900] focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-mono text-zinc-400">MUJ Registration Number</label>
-                      <input
-                        required
-                        type="text"
-                        autoCapitalize="characters"
-                        value={registrationNo}
-                        onChange={(e) => setRegistrationNo(e.target.value)}
-                        placeholder="e.g. 2502050327"
-                        className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-base sm:text-sm font-mono text-white focus:border-[#ff7900] focus:outline-none"
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-mono text-zinc-400">Year (Auto-Calculated)</label>
-                      <div className="min-h-[44px] w-full rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm font-mono flex items-center justify-between">
-                        {computedYear ? (
-                          <>
-                            <span className="text-white font-semibold">{computedYear.label}</span>
-                            <span className="text-xs text-zinc-400">Batch {computedYear.batchYear}</span>
-                          </>
-                        ) : (
-                          <span className="text-zinc-500 text-xs">
-                            Derived from first 2 digits
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-mono text-zinc-400">Course Offered at MUJ</label>
-                    <select
-                      required
-                      value={course}
-                      onChange={(e) => setCourse(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-base sm:text-sm text-white focus:border-[#ff7900] focus:outline-none"
-                    >
-                      <option value="" className="bg-[#0d0f17] text-zinc-400">
-                        Select your course
-                      </option>
-                      {MUJ_COURSE_GROUPS.map((group) => (
-                        <optgroup key={group.label} label={group.label} className="bg-[#0d0f17] text-zinc-300">
-                          {group.courses.map((courseName) => (
-                            <option key={courseName} value={courseName} className="bg-[#0d0f17] text-white">
-                              {courseName}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-mono text-zinc-400">Email (Optional)</label>
-                      <input
-                        type="email"
-                        autoComplete="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="name.regno@muj.manipal.edu"
-                        className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-base sm:text-sm text-white focus:border-[#ff7900] focus:outline-none"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-mono text-zinc-400">Phone / WhatsApp</label>
-                      <input
-                        required
-                        type="tel"
-                        inputMode="tel"
-                        autoComplete="tel"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="10-digit WhatsApp number"
-                        className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-base sm:text-sm font-mono text-white focus:border-[#ff7900] focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                </div>
 
                 {requiresPayment && (
                   <div className="pt-4 border-t border-white/10 space-y-4">

@@ -32,7 +32,11 @@ function AdminRegistrationsContent()
   const [searchQuery, setSearchQuery] = useState("");
   const [registrations, setRegistrations] = useState<RegistrationRow[]>([]);
   const [cyberspaceProfiles, setCyberspaceProfiles] = useState<CyberspaceProfileRow[]>([]);
-  const [activeTab, setActiveTab] = useState<"registrations" | "profiles">("registrations");
+  const [activeTab, setActiveTab] = useState<"registrations" | "profiles">(() =>
+  {
+    const tab = searchParams.get("tab")?.toLowerCase();
+    return tab === "directory" || tab === "profiles" ? "profiles" : "registrations";
+  });
   const [teamsById, setTeamsById] = useState<Record<string, TeamRow>>({});
   const [loadingData, setLoadingData] = useState(false);
 
@@ -92,6 +96,31 @@ function AdminRegistrationsContent()
     return map;
   }, [events]);
 
+  const eventsByParticipant = useMemo(() =>
+  {
+    const map: Record<string, string[]> = {};
+    for (const reg of registrations)
+    {
+      const title = eventTitleMap[reg.event_id] ?? "Event";
+      const keys = [
+        reg.cyberspace_id ? `id:${reg.cyberspace_id}` : "",
+        reg.registration_no ? `reg:${reg.registration_no.trim().toLowerCase()}` : ""
+      ].filter(Boolean);
+      for (const key of keys)
+      {
+        if (!map[key])
+        {
+          map[key] = [];
+        }
+        if (!map[key].includes(title))
+        {
+          map[key].push(title);
+        }
+      }
+    }
+    return map;
+  }, [registrations, eventTitleMap]);
+
   const filteredRegistrations = useMemo(() =>
   {
     const q = searchQuery.trim().toLowerCase();
@@ -110,6 +139,7 @@ function AdminRegistrationsContent()
         reg.cyberspace_id ?? "",
         reg.name,
         reg.registration_no,
+        reg.outlook_id ?? "",
         reg.course,
         reg.phone ?? "",
         reg.utr_number ?? "",
@@ -135,6 +165,7 @@ function AdminRegistrationsContent()
         profile.cyberspace_id,
         profile.name,
         profile.registration_no,
+        profile.outlook_id ?? "",
         profile.course,
         profile.phone,
         profile.email ?? ""
@@ -166,27 +197,39 @@ function AdminRegistrationsContent()
     {
       const headers =
       [
-        "Cyberspace ID",
+        "CSC ID",
         "Name",
         "Registration No",
+        "MUJ Outlook ID",
         "Course",
         "Year",
         "Phone",
-        "Email",
-        "Issued At"
+        "Google Email",
+        "Google Verified",
+        "Events Count",
+        "Events Joined",
+        "Joined At"
       ];
 
       const rows = filteredProfiles.map((profile) =>
       {
+        const joinedEvents =
+          eventsByParticipant[`id:${profile.cyberspace_id}`] ??
+          eventsByParticipant[`reg:${profile.registration_no.trim().toLowerCase()}`] ??
+          [];
         const cells =
         [
           profile.cyberspace_id,
           profile.name,
           profile.registration_no,
+          profile.outlook_id ?? "",
           profile.course,
           profile.year_label,
           profile.phone,
           profile.email ?? "",
+          profile.user_id ? "Yes" : "No",
+          joinedEvents.length,
+          joinedEvents.join(" | "),
           profile.created_at
         ];
         return cells.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",");
@@ -197,7 +240,7 @@ function AdminRegistrationsContent()
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "csc-cyberspace-ids.csv";
+      link.download = "csc-participant-directory.csv";
       link.click();
       URL.revokeObjectURL(url);
       return;
@@ -205,7 +248,7 @@ function AdminRegistrationsContent()
 
     const headers =
     [
-      "Cyberspace ID",
+      "CSC ID",
       "Event",
       "Name",
       "Registration No",
@@ -329,7 +372,7 @@ function AdminRegistrationsContent()
                 : "border-zinc-800 bg-[#161922] text-zinc-400 hover:text-white"
             }`}
           >
-            Cyberspace IDs ({cyberspaceProfiles.length})
+            Participant Directory &middot; CSC IDs ({cyberspaceProfiles.length})
           </button>
         </div>
 
@@ -355,7 +398,7 @@ function AdminRegistrationsContent()
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by Cyberspace ID, name, reg no, phone, course, team, or UTR..."
+              placeholder="Search by CSC ID, name, reg no, phone, email, course, team, or UTR..."
               className="w-full bg-[#161922] border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:border-[#ff7900] focus:outline-none"
             />
           </div>
@@ -367,7 +410,7 @@ function AdminRegistrationsContent()
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="bg-zinc-900 text-zinc-400 font-mono text-[11px] uppercase border-b border-zinc-800">
                 <tr>
-                  <th className="px-4 py-3.5">Cyberspace ID</th>
+                  <th className="px-4 py-3.5">CSC ID</th>
                   <th className="px-4 py-3.5">Participant</th>
                   <th className="px-4 py-3.5">Course &amp; Year</th>
                   <th className="px-4 py-3.5">Event</th>
@@ -481,52 +524,82 @@ function AdminRegistrationsContent()
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="bg-zinc-900 text-zinc-400 font-mono text-[11px] uppercase border-b border-zinc-800">
                 <tr>
-                  <th className="px-4 py-3.5">Cyberspace ID</th>
-                  <th className="px-4 py-3.5">Name</th>
-                  <th className="px-4 py-3.5">Registration No</th>
+                  <th className="px-4 py-3.5">CSC ID</th>
+                  <th className="px-4 py-3.5">Participant</th>
                   <th className="px-4 py-3.5">Course &amp; Year</th>
-                  <th className="px-4 py-3.5">Phone &amp; Email</th>
-                  <th className="px-4 py-3.5">Issued</th>
+                  <th className="px-4 py-3.5">Google Email &amp; Phone</th>
+                  <th className="px-4 py-3.5">Events Joined</th>
+                  <th className="px-4 py-3.5">Joined</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/60">
                 {loadingData ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-zinc-400 font-mono">
-                      Loading Cyberspace IDs...
+                      Loading participant directory...
                     </td>
                   </tr>
                 ) : filteredProfiles.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-zinc-500">
-                      No Cyberspace IDs issued yet.
+                      No participants in directory yet.
                     </td>
                   </tr>
                 ) : (
-                  filteredProfiles.map((profile) => (
-                    <tr key={profile.id} className="hover:bg-zinc-800/20">
-                      <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#ff7900]">
-                        {profile.cyberspace_id}
-                      </td>
-                      <td className="px-4 py-3.5 font-semibold text-white">
-                        {profile.name}
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-zinc-300">
-                        {profile.registration_no}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <div className="text-zinc-200">{profile.course}</div>
-                        <div className="font-mono text-xs text-[#ff7900]">{profile.year_label}</div>
-                      </td>
-                      <td className="px-4 py-3.5 text-xs text-zinc-400">
-                        <div className="font-mono text-zinc-200">{profile.phone}</div>
-                        {profile.email && <div className="text-zinc-500">{profile.email}</div>}
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-zinc-500">
-                        {new Date(profile.created_at).toLocaleDateString("en-IN")}
-                      </td>
-                    </tr>
-                  ))
+                  filteredProfiles.map((profile) =>
+                  {
+                    const joinedEvents =
+                      eventsByParticipant[`id:${profile.cyberspace_id}`] ??
+                      eventsByParticipant[`reg:${profile.registration_no.trim().toLowerCase()}`] ??
+                      [];
+                    return (
+                      <tr key={profile.id} className="hover:bg-zinc-800/20">
+                        <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#ff7900]">
+                          <div>{profile.cyberspace_id}</div>
+                          <div className={`text-[10px] font-normal ${profile.user_id ? "text-emerald-400" : "text-zinc-500"}`}>
+                            {profile.user_id ? "Google Linked" : "Unlinked"}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-2.5">
+                            {profile.avatar_url && (
+                              <img
+                                src={profile.avatar_url}
+                                alt={profile.name}
+                                className="h-7 w-7 rounded-full object-cover border border-white/15 shrink-0"
+                              />
+                            )}
+                            <div>
+                              <div className="font-semibold text-white">{profile.name}</div>
+                              <div className="font-mono text-xs text-zinc-400">{profile.registration_no}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="text-zinc-200">{profile.course}</div>
+                          <div className="font-mono text-xs text-[#ff7900]">{profile.year_label}</div>
+                        </td>
+                        <td className="px-4 py-3.5 text-xs text-zinc-400">
+                          {profile.outlook_id && (
+                            <div className="font-mono text-zinc-200">{profile.outlook_id}</div>
+                          )}
+                          {profile.email && <div className="text-zinc-300">{profile.email}</div>}
+                          <div className="font-mono text-zinc-400">{profile.phone}</div>
+                        </td>
+                        <td className="px-4 py-3.5 text-xs">
+                          <div className="font-mono text-white">{joinedEvents.length} event{joinedEvents.length === 1 ? "" : "s"}</div>
+                          {joinedEvents.length > 0 && (
+                            <div className="text-[11px] text-zinc-400 max-w-xs truncate">
+                              {joinedEvents.join(", ")}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-xs text-zinc-500">
+                          {new Date(profile.created_at).toLocaleDateString("en-IN")}
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
