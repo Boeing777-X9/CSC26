@@ -4,19 +4,35 @@ import { createClient } from "@/lib/supabase/client";
 import {
   listEventsForCertificates,
   toggleEventCertificates,
+  verifyAdminSession,
   type AdminCertificateEventRow
 } from "@/lib/crud";
 import { useState, useEffect } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ShieldAlert } from "lucide-react";
 import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 
 export default function AdminCertificatesPage() {
   const [events, setEvents] = useState<AdminCertificateEventRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [isAuthorized, setIsAuthorized] = useState(false);
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
   const supabase = createClient();
 
   useEffect(() => {
-    fetchEvents();
+    const verify = async () => {
+      setCheckingAuth(true);
+      const { email, isAdmin } = await verifyAdminSession(supabase, "certificates");
+      setAdminEmail(email);
+      if (isAdmin) {
+        setIsAuthorized(true);
+        await fetchEvents();
+      } else {
+        setIsAuthorized(false);
+      }
+      setCheckingAuth(false);
+    };
+    verify();
   }, []);
 
   const fetchEvents = async () => {
@@ -27,6 +43,26 @@ export default function AdminCertificatesPage() {
     else setEvents(data);
     setLoading(false);
   };
+
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
+        <ScrollingLoader />
+      </div>
+    );
+  }
+
+  if (!isAuthorized) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center p-4">
+        <ShieldAlert className="w-16 h-16 text-rose-500 mb-4" />
+        <h1 className="text-2xl font-bold text-white mb-2">Access Denied</h1>
+        <p className="text-zinc-400 text-center max-w-md">
+          Your email address ({adminEmail ?? "unknown"}) is not authorized for Certificates.
+        </p>
+      </div>
+    );
+  }
 
   const toggleCertificateStatus = async (eventId: string, currentStatus: boolean) => {
     const newStatus = !currentStatus;
