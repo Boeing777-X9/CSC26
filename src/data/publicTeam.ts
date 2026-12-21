@@ -76,37 +76,37 @@ export const advisoryBoard: PublicMember[] =
   {
     name: "Rishabh Pandey",
     post: "Advisory",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703165/csc_team/rishabh_pandey.jpg"
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_700,y_1040,w_1760,h_2400/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703165/csc_team/rishabh_pandey.jpg"
   },
   {
     name: "Arnab Roy",
     post: "Advisory",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703179/csc_team/arnab_roy.png"
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_245,y_95,w_550,h_750/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703179/csc_team/arnab_roy.png"
   },
   {
     name: "Kuber Chhabra",
     post: "Advisory",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703224/csc_team/kuber_chhabra.jpg"
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_2165,y_420,w_1650,h_2250/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703224/csc_team/kuber_chhabra.jpg"
   },
   {
     name: "Ganesh Kotwade",
     post: "Advisory",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703226/csc_team/ganesh_kotwade.jpg"
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_215,y_180,w_660,h_900/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703226/csc_team/ganesh_kotwade.jpg"
   },
   {
     name: "Pranav Upadhyay",
     post: "Advisory",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703228/csc_team/pranav_upadhyay.jpg"
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_252,y_325,w_506,h_690/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703228/csc_team/pranav_upadhyay.jpg"
   },
   {
     name: "Aditya Agrawal",
     post: "Advisory",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703233/csc_team/aditya_agrawal.png"
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_122,y_0,w_672,h_917/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703233/csc_team/aditya_agrawal.png"
   },
   {
     name: "Anhadbani Anand",
     post: "Advisory",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703236/csc_team/anhadbani_anand.jpg"
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_274,y_390,w_462,h_630/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703236/csc_team/anhadbani_anand.jpg"
   }
 ];
 
