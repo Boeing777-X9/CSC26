@@ -48,6 +48,7 @@ export interface EventMutationPayload
   is_paid: boolean;
   ticket_price: number;
   razorpay_link: string | null;
+  whatsapp_group_link: string | null;
   is_team_event: boolean;
   max_team_size: number;
 }
