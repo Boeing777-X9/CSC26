@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { verifyAdminSession, type AdminPageKey } from "@/lib/crud";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Calendar, ShieldAlert, LayoutDashboard, LogOut, Award } from "lucide-react";
+import { Calendar, ShieldAlert, LayoutDashboard, LogOut, Award, Users, BarChart3, FileClock, QrCode, ShieldCheck, UserCog } from "lucide-react";
 import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 
 export default function AdminDashboard() {
@@ -13,39 +14,25 @@ export default function AdminDashboard() {
 
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [allowedPages, setAllowedPages] = useState<AdminPageKey[]>([]);
   const [userEmail, setUserEmail] = useState<string | null>(null);
 
   useEffect(() => {
     const verifyAccess = async () => {
       setCheckingAuth(true);
-      const { data: { user } } = await supabase.auth.getUser();
-
-      if (!user?.email) {
-        setIsAuthorized(false);
-        setCheckingAuth(false);
-        return;
-      }
-
-      setUserEmail(user.email);
-
-      // Check if their email is in your admins table
-      const { data: adminData } = await supabase
-        .from("admins")
-        .select("email")
-        .eq("email", user.email)
-        .single();
-
-      if (adminData) {
-        setIsAuthorized(true);
-      } else {
-        setIsAuthorized(false);
-      }
-      
+      const { email, isAdmin, isSuperAdmin: superAdmin, allowedPages: pages } = await verifyAdminSession(supabase);
+      setUserEmail(email);
+      setIsAuthorized(isAdmin);
+      setIsSuperAdmin(superAdmin);
+      setAllowedPages(pages);
       setCheckingAuth(false);
     };
 
     verifyAccess();
   }, []);
+
+  const canAccess = (pageKey: AdminPageKey) => isSuperAdmin || allowedPages.includes(pageKey);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -107,10 +94,16 @@ export default function AdminDashboard() {
               Your account does not have admin permissions for this website. Please contact the system administrator if you believe this is an error.
             </p>
           </div>
+        ) : !isSuperAdmin && allowedPages.length === 0 ? (
+          <div className="bg-zinc-900/60 border border-zinc-800 p-8 rounded-2xl text-center">
+            <h2 className="text-lg font-bold text-white mb-2">No Pages Assigned</h2>
+            <p className="text-zinc-400 text-sm">
+              Your admin account has no individual page permissions assigned yet. Contact Mohammed or Rudra for access.
+            </p>
+          </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-            
-            {/* Events Management Card */}
+            {canAccess("events") && (
             <Link 
               href="/admin/events" 
               className="group block bg-[#161922] border border-zinc-800 rounded-2xl p-6 hover:border-[#ff7900] hover:shadow-[0_0_25px_rgba(255,121,0,0.15)] transition-all duration-300 hover:-translate-y-1"
@@ -121,8 +114,9 @@ export default function AdminDashboard() {
                 Add new events, edit details, update Cloudinary posters, and toggle registration status.
               </p>
             </Link>
+            )}
 
-            {/* Certificates Management Card */}
+            {canAccess("certificates") && (
             <Link 
               href="/admin/certificates" 
               className="group block bg-[#161922] border border-zinc-800 rounded-2xl p-6 hover:border-[#ff7900] hover:shadow-[0_0_25px_rgba(255,121,0,0.15)] transition-all duration-300 hover:-translate-y-1"
@@ -133,7 +127,85 @@ export default function AdminDashboard() {
                 Toggle certificate visibility for users and distribute verification for past events.
               </p>
             </Link>
-            
+            )}
+
+            {canAccess("registrations") && (
+            <Link 
+              href="/admin/registeration" 
+              className="group block bg-[#161922] border border-zinc-800 rounded-2xl p-6 hover:border-[#ff7900] hover:shadow-[0_0_25px_rgba(255,121,0,0.15)] transition-all duration-300 hover:-translate-y-1"
+            >
+              <Users className="w-8 h-8 text-[#ff7900] mb-4 group-hover:scale-110 transition-transform" />
+              <h3 className="text-lg font-bold text-white mb-1.5">Registrations</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Review event signups, team rosters, payment screenshots, and OCR UTR codes.
+              </p>
+            </Link>
+            )}
+
+            {canAccess("checkin") && (
+            <Link 
+              href="/admin/checkin" 
+              className="group block bg-[#161922] border border-zinc-800 rounded-2xl p-6 hover:border-[#ff7900] hover:shadow-[0_0_25px_rgba(255,121,0,0.15)] transition-all duration-300 hover:-translate-y-1"
+            >
+              <QrCode className="w-8 h-8 text-[#ff7900] mb-4 group-hover:scale-110 transition-transform" />
+              <h3 className="text-lg font-bold text-white mb-1.5">QR Check-In &amp; Rooms</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Scan participant/team QR passes via camera to mark attendance and allot rooms.
+              </p>
+            </Link>
+            )}
+
+            {canAccess("socials") && (
+            <Link 
+              href="/admin/socials" 
+              className="group block bg-[#161922] border border-zinc-800 rounded-2xl p-6 hover:border-[#ff7900] hover:shadow-[0_0_25px_rgba(255,121,0,0.15)] transition-all duration-300 hover:-translate-y-1"
+            >
+              <BarChart3 className="w-8 h-8 text-[#ff7900] mb-4 group-hover:scale-110 transition-transform" />
+              <h3 className="text-lg font-bold text-white mb-1.5">Social Analytics</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Track who opens member LinkedIn, GitHub, and Instagram profiles and how many times.
+              </p>
+            </Link>
+            )}
+
+            {canAccess("audit") && (
+            <Link 
+              href="/admin/audit" 
+              className="group block bg-[#161922] border border-zinc-800 rounded-2xl p-6 hover:border-[#ff7900] hover:shadow-[0_0_25px_rgba(255,121,0,0.15)] transition-all duration-300 hover:-translate-y-1"
+            >
+              <FileClock className="w-8 h-8 text-[#ff7900] mb-4 group-hover:scale-110 transition-transform" />
+              <h3 className="text-lg font-bold text-white mb-1.5">Audit Log</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Inspect every admin change, actor email, field-level diff, and exact timestamp.
+              </p>
+            </Link>
+            )}
+
+            {isSuperAdmin && (
+            <Link 
+              href="/admin/team" 
+              className="group block bg-[#161922] border border-zinc-800 rounded-2xl p-6 hover:border-[#ff7900] hover:shadow-[0_0_25px_rgba(255,121,0,0.15)] transition-all duration-300 hover:-translate-y-1"
+            >
+              <UserCog className="w-8 h-8 text-[#ff7900] mb-4 group-hover:scale-110 transition-transform" />
+              <h3 className="text-lg font-bold text-white mb-1.5">Team Management</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Add new team members or mark members as resigned with resignation month updates.
+              </p>
+            </Link>
+            )}
+
+            {isSuperAdmin && (
+            <Link 
+              href="/admin/access" 
+              className="group block bg-[#161922] border border-zinc-800 rounded-2xl p-6 hover:border-[#ff7900] hover:shadow-[0_0_25px_rgba(255,121,0,0.15)] transition-all duration-300 hover:-translate-y-1"
+            >
+              <ShieldCheck className="w-8 h-8 text-[#ff7900] mb-4 group-hover:scale-110 transition-transform" />
+              <h3 className="text-lg font-bold text-white mb-1.5">Admin Access</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Grant or revoke individual admin page visibility for team members.
+              </p>
+            </Link>
+            )}
           </div>
         )}
       </div>

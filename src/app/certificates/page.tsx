@@ -9,11 +9,13 @@ import {
 import { useState, useEffect } from "react";
 import { Download, Award } from "lucide-react";
 import DrawLineText from "@/components/ui/draw-line-text";
+import MemberPortalShell from "@/components/member/MemberPortalShell";
 import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 
 export default function UserCertificatesPage() {
   const [certificates, setCertificates] = useState<UserCertificateRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [signedIn, setSignedIn] = useState(false);
   const supabase = createClient();
 
   useEffect(() => {
@@ -24,6 +26,7 @@ export default function UserCertificatesPage() {
     setLoading(true);
     
     const user = await getCurrentUser(supabase);
+    setSignedIn(Boolean(user));
     
     if (!user?.email) {
       setLoading(false);
@@ -41,9 +44,9 @@ export default function UserCertificatesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] p-8 text-white">
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-10 text-center flex flex-col items-center">
+    <MemberPortalShell activeTab="certificates" isSignedIn={signedIn}>
+      <div className="w-full">
+        <div className="mb-8 sm:mb-10 text-center flex flex-col items-center">
           <Award className="w-12 h-12 text-[#ff7900] mx-auto mb-3" />
           <DrawLineText text="My Certificates" color="#ff7900" className="mx-auto max-w-xl" />
           <p className="text-zinc-400 mt-2">View and download your earned Cyber Space Club certificates.</p>
@@ -82,12 +85,12 @@ export default function UserCertificatesPage() {
             ))}
           </div>
         ) : (
-          <div className="bg-[#161922] p-12 rounded-2xl border border-zinc-800 text-center">
+          <div className="bg-[#161922] p-8 sm:p-12 rounded-2xl border border-zinc-800 text-center">
             <p className="text-zinc-400 mb-2">You don&apos;t have any available certificates yet.</p>
             <p className="text-sm text-zinc-500">If you recently attended an event, the admin may not have published them yet.</p>
           </div>
         )}
       </div>
-    </div>
+    </MemberPortalShell>
   );
 }

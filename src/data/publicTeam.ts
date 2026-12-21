@@ -27,25 +27,25 @@ export const facultyCoordinators: PublicMember[] =
     name: "Dr. Umashankar Rawat",
     post: "Professor in Department of CSE",
     linkedin: "https://www.linkedin.com/in/umashankar-rawat-41730a48/",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703160/csc_team/dr__umashankar_rawat.jpg"
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_6,y_10,w_1068,h_1072/c_pad,w_1068,h_1456,g_north,b_gen_fill/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703160/csc_team/dr__umashankar_rawat.jpg"
   },
   {
     name: "Dr. Aditya Sinha",
     post: "Assistant Professor in Department of CSE",
     linkedin: "https://www.linkedin.com/in/aditya-sinha-ph-d-13261416/",
-    photo: ""
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/f_auto,q_auto:good,w_660,c_limit/v1797815986/csc_team/dr__aditya_sinha.jpg"
   },
   {
     name: "Dr. Kavita Jhajharia",
     post: "Assistant Professor in Department of IT",
     linkedin: "https://www.linkedin.com/in/dr-kavita-jhajharia-85b703124/",
-    photo: ""
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/f_auto,q_auto:good,w_660,c_limit/v1797815988/csc_team/dr__kavita_jhajharia.jpg"
   },
   {
     name: "Dr. Bagesh Kumar",
     post: "Assistant Professor in Department of IT",
-    linkedin: "https://www.linkedin.com/in/dr-kavita-jhajharia-85b703124/",
-    photo: ""
+    linkedin: "https://www.linkedin.com/in/bagesh-kumar-388008105",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/f_auto,q_auto:good,w_660,c_limit/v1797815989/csc_team/dr__bagesh_kumar.jpg"
   }
 ];
 
@@ -55,13 +55,13 @@ export const dswMembers: PublicMember[] =
     name: "Dr. Madhura Yadav",
     post: "Dean, Directorate of Student's Welfare",
     linkedin: "https://www.linkedin.com/in/dr-madhura-yadav-0b261118/",
-    photo: ""
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_pad,w_240,h_327,g_north,b_gen_fill/f_auto,q_auto:good,w_660,h_900,c_fill/v1797815992/csc_team/dr__madhura_yadav.jpg"
   },
   {
     name: "Dr. Pankaj Vyas",
     post: "Director, Directorate of Student's Welfare",
     linkedin: "https://www.linkedin.com/in/dr-pankaj-vyas-8092281a/",
-    photo: ""
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/f_auto,q_auto:good,w_660,c_limit/v1797815991/csc_team/dr__pankaj_vyas.jpg"
   },
   {
     name: "Dr. Sanchit Anand",
@@ -116,7 +116,7 @@ export const executiveBoard: PublicMember[] =
     name: "Abhinav Trikha",
     post: "Chairperson",
     linkedin: "https://www.linkedin.com/in/abhinav-trikha-738a4a195/",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792731754/WhatsApp_Image_2026-09-27_at_10.44.36_PM_-_Abhinav_Trikha.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_190,y_240,w_825,h_1125/f_auto,q_auto:good,w_660,h_900,c_fill/v1792731754/WhatsApp_Image_2026-09-27_at_10.44.36_PM_-_Abhinav_Trikha.jpg",
     memberSince: "Sep 2025",
     timeline:
     [
@@ -131,7 +131,7 @@ export const executiveBoard: PublicMember[] =
     linkedin: "https://www.linkedin.com/in/ambika-seth-084149333",
     instagram: "https://www.instagram.com/_.ambikaseth._",
     github: "https://github.com/ambikaseth01",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702134/csc_team/ambika_seth.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_472,y_970,w_2090,h_2850/f_auto,q_auto:good,w_660,h_900,c_fill/v1792702134/csc_team/ambika_seth.jpg",
     memberSince: "Sep 2024",
     timeline:
     [
@@ -147,7 +147,7 @@ export const executiveBoard: PublicMember[] =
     instagram: "https://www.instagram.com/amritanshsriv",
     github: "https://github.com/Amritansh176",
     quote: "Career should always be your second priority, College Society remains first",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703288/csc_team/amritansh_srivastava.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/a_auto/c_crop,x_1050,y_1520,w_2200,h_3000/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703288/csc_team/amritansh_srivastava.jpg",
     memberSince: "Mar 2026",
     timeline:
     [
@@ -161,7 +161,7 @@ export const executiveBoard: PublicMember[] =
     instagram: "https://www.instagram.com/stuti4835/",
     github: "https://github.com/stutiagrawalManipal",
     quote: "Still becoming the person I once dreamed of being — slowly, imperfectly, but surely.",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703290/csc_team/stuti_agrawal.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_120,y_150,w_528,h_720/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703290/csc_team/stuti_agrawal.jpg",
     memberSince: "Dec 2024",
     timeline:
     [
@@ -176,7 +176,7 @@ export const executiveBoard: PublicMember[] =
     quote: "Vīra Bhogyā Vasundharā — dare, and the world is yours.",
     linkedin: "https://www.linkedin.com/in/harshit-raj-singh-613953335",
     instagram: "https://www.instagram.com/_.harshit._.17",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792703298/csc_team/harshit_raj_singh.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_1484,y_1540,w_1540,h_2100/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703298/csc_team/harshit_raj_singh.jpg",
     memberSince: "Oct 2024",
     timeline:
     [
@@ -192,7 +192,7 @@ export const executiveBoard: PublicMember[] =
     quote: "You either Win or Learn! You never Fail! Enjoy your college life before you enter the real life",
     linkedin: "https://www.linkedin.com/in/arindam-sharma-5906",
     instagram: "https://www.instagram.com/arindamsharma05/",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/f_auto,q_auto/v1792702235/csc_team/arindam_sharma.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_182,y_220,w_2640,h_3600/f_auto,q_auto:good,w_660,h_900,c_fill/v1792702235/csc_team/arindam_sharma.jpg",
     memberSince: "Sep 2026",
     timeline:
     [
@@ -221,7 +221,7 @@ export const communityManagers: PublicMember[] =
     name: "Suhani Rusia",
     post: "Community Manager",
     quote: "Connect. Collaborate. Create.",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791111027/IMG-20250618-WA0009_-_Suhani_Rusia.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_190,y_135,w_462,h_630/f_auto,q_auto:good,w_660,h_900,c_fill/v1791111027/IMG-20250618-WA0009_-_Suhani_Rusia.jpg",
     memberSince: "2025",
     timeline:
     [
@@ -239,7 +239,7 @@ export const heads: PublicMember[] =
     quote: "Creating, connecting, and turning ideas into something people remember.",
     linkedin: "https://www.linkedin.com/in/parisikha-jain-b46504413",
     instagram: "https://www.instagram.com/parisikha_20",
-    photo: "",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_284,y_364,w_484,h_660/f_auto,q_auto:good,w_660,h_900,c_fill/v1797816990/csc_team/parisikha_jain.jpg",
     memberSince: "Jul 2025",
     timeline:
     [
@@ -254,7 +254,7 @@ export const heads: PublicMember[] =
     linkedin: "https://www.linkedin.com/in/sarthak-agrawal-83074437b",
     instagram: "https://www.instagram.com/sarthak_leo2",
     github: "https://github.com/sarthak6244",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702136/csc_team/sarthak_agrawal.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_118,y_420,w_484,h_660/f_auto,q_auto:good,w_660,h_900,c_fill/v1792702136/csc_team/sarthak_agrawal.jpg",
     memberSince: "Sep 2025",
     timeline:
     [
@@ -265,7 +265,7 @@ export const heads: PublicMember[] =
   {
     name: "Suyash Sharma",
     post: "Head of Media",
-    photo: "",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_95,y_20,w_718,h_980/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703626/csc_team/suyash_sharma.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -278,7 +278,7 @@ export const heads: PublicMember[] =
     quote: "Always ready for an event !!",
     linkedin: "https://www.linkedin.com/in/ananye-verma-0b634237b",
     instagram: "https://www.instagram.com/ananyeverma_142",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702278/csc_team/ananye_verma.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_383,y_650,w_484,h_660/f_auto,q_auto:good,w_660,h_900,c_fill/v1792702278/csc_team/ananye_verma.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -294,7 +294,7 @@ export const jointHeads: PublicMember[] =
     post: "Joint Head of Events",
     quote: "We are the masters of our fate and the captains of our souls",
     linkedin: "https://www.linkedin.com/in/jyothi-a-6884163b9",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791036411/Jyothi_Anand_-_Jyothi.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_555,y_140,w_1320,h_1800/f_auto,q_auto:good,w_660,h_900,c_fill/v1791036411/Jyothi_Anand_-_Jyothi.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -307,7 +307,7 @@ export const jointHeads: PublicMember[] =
     quote: "Hi, I’m Vyom Agarwal, a B.Tech Computer Science and Engineering student, with a growing interest in technology and its ability to solve real-world problems",
     linkedin: "https://www.linkedin.com/in/vyom-agarwal-b18049378",
     instagram: "https://www.instagram.com/vyom_agarwal_",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702104/csc_team/vyom_agarwal.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_965,y_880,w_1430,h_1950/f_auto,q_auto:good,w_660,h_900,c_fill/v1792702104/csc_team/vyom_agarwal.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -320,7 +320,7 @@ export const jointHeads: PublicMember[] =
     quote: "Tech in my mind, creativity in my lens, and leadership in everything I do.",
     linkedin: "https://www.linkedin.com/in/harshit-dubey-03073339b",
     instagram: "https://www.instagram.com/hars4t",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791110707/dubey_harshit.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_102,y_120,w_1496,h_2040/f_auto,q_auto:good,w_660,h_900,c_fill/v1791110707/dubey_harshit.jpg",
     memberSince: "Sep 2025",
     timeline:
     [
@@ -334,7 +334,7 @@ export const jointHeads: PublicMember[] =
     quote: "Building, exploring, and leaving a little room for the unexpected.",
     linkedin: "https://www.linkedin.com/in/samyukta-basu-79656329a",
     instagram: "https://www.instagram.com/_samyukta__",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791012770/samyukta.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_772,y_110,w_1056,h_1440/f_auto,q_auto:good,w_660,h_900,c_fill/v1791012770/samyukta.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -348,7 +348,7 @@ export const jointHeads: PublicMember[] =
     linkedin: "https://www.linkedin.com/in/rudra-pratap-singh-8523502b6",
     instagram: "https://www.instagram.com/rudrapratapsingh.725",
     github: "https://github.com/Rudra-25-12",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791026178/IMG_0413_-_Rudra_Pratap_Singh.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_260,y_50,w_1760,h_2400/f_auto,q_auto:good,w_660,h_900,c_fill/v1791026178/IMG_0413_-_Rudra_Pratap_Singh.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -360,7 +360,7 @@ export const jointHeads: PublicMember[] =
     post: "Joint Head of Technical",
     quote: "Here for the plot",
     linkedin: "https://www.linkedin.com/in/ojash-bhatnagar-35b37a380",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791111189/IMG_20260905_010414_-_Ojash_Bhatnagar.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_350,y_110,w_1540,h_2100/f_auto,q_auto:good,w_660,h_900,c_fill/v1791111189/IMG_20260905_010414_-_Ojash_Bhatnagar.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -373,7 +373,7 @@ export const jointHeads: PublicMember[] =
     quote: "Turning ideas into code, and challenges into opportunities.",
     linkedin: "https://www.linkedin.com/in/pradyumn-kabra-b17386233/",
     instagram: "https://www.instagram.com/pradyumn.ka6ra",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791111062/pradyumn.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_200,y_75,w_352,h_480/f_auto,q_auto:good,w_660,h_900,c_fill/v1791111062/pradyumn.jpg",
     memberSince: "Dec 2025",
     timeline:
     [
@@ -388,7 +388,7 @@ export const jointHeads: PublicMember[] =
     linkedin: "https://www.linkedin.com/in/shubhangi-kesharwani-363189383/",
     instagram: "https://www.instagram.com/shubhangik_21/",
     github: "https://github.com/ShubhangiK06",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791014825/Me_-_Shubhangi_Kesharwani.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_73,y_4,w_484,h_660/f_auto,q_auto:good,w_660,h_900,c_fill/v1791014825/Me_-_Shubhangi_Kesharwani.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -401,7 +401,7 @@ export const jointHeads: PublicMember[] =
     quote: "Books taught me that softness and strength can coexist. I’ve been a fan of both ever since.",
     linkedin: "https://www.linkedin.com/in/riya-kumari-5b302239a",
     github: "https://github.com/riyakumarif5-stack",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791014825/Riyakumari3_-_Riya_Kumari.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_78,y_4,w_495,h_675/f_auto,q_auto:good,w_660,h_900,c_fill/v1791014825/Riyakumari3_-_Riya_Kumari.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -414,7 +414,7 @@ export const jointHeads: PublicMember[] =
     quote: "Design is not just what it looks like and feels like. Design is how it works",
     linkedin: "https://www.linkedin.com/in/nitigya-surana-5b75a3379",
     instagram: "https://www.instagram.com/nitigya_0607",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702258/csc_team/nitigya_surana.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_695,y_560,w_2090,h_2850/f_auto,q_auto:good,w_660,h_900,c_fill/v1792702258/csc_team/nitigya_surana.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -425,7 +425,7 @@ export const jointHeads: PublicMember[] =
     name: "Aamya Sinha",
     post: "Graphic Design Team",
     quote: "Every human is the writer of their own story.",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702188/csc_team/aamya_sinha.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_294,y_417,w_462,h_630/f_auto,q_auto:good,w_660,h_900,c_fill/v1792702188/csc_team/aamya_sinha.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -437,7 +437,7 @@ export const jointHeads: PublicMember[] =
     post: "Graphic Design Team",
     quote: "Jack of all trait master of none but often times better than master of one",
     instagram: "https://www.instagram.com/aadarsh.kur",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702224/csc_team/aadarsh_kumar.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_685,y_1480,w_2750,h_3750/f_auto,q_auto:good,w_660,h_900,c_fill/v1792702224/csc_team/aadarsh_kumar.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -447,7 +447,7 @@ export const jointHeads: PublicMember[] =
   {
     name: "Nileshwari Patil",
     post: "Joint Head of Media",
-    photo: "",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_50,y_0,w_979,h_1335/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703380/csc_team/nileshwari_patil.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -460,7 +460,7 @@ export const jointHeads: PublicMember[] =
     quote: "The reward for good work is more work.",
     linkedin: "https://www.linkedin.com/in/pranjal-patel-53b272375",
     instagram: "https://www.instagram.com/pranjalpatel._",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702253/csc_team/pranjal_patel.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/a_auto/c_crop,x_1650,y_2250,w_2090,h_2850/f_auto,q_auto:good,w_660,h_900,c_fill/v1792702253/csc_team/pranjal_patel.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -476,7 +476,7 @@ export const seniorCoordinators: PublicMember[] =
     post: "Senior Coordinator of Programs",
     instagram: "wh00_mayankk",
     quote: "Just here to build cool stuff with cool people",
-    photo: "",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_143,y_260,w_330,h_450/f_auto,q_auto:good,w_660,h_900,c_fill/v1797818999/csc_team/mayank_pramanick.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -487,7 +487,7 @@ export const seniorCoordinators: PublicMember[] =
     name: "Jiya Chhabra",
     post: "Senior Coordinator Marketing",
     quote: "Somewhere between figuring it all out and making it happen.",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702241/csc_team/jiya_chhabra.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/a_auto/c_crop,x_460,y_850,w_1540,h_2100/f_auto,q_auto:good,w_660,h_900,c_fill/v1792702241/csc_team/jiya_chhabra.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -501,7 +501,7 @@ export const seniorCoordinators: PublicMember[] =
     linkedin: "http://www.linkedin.com/in/aditya-tripathi-922a2429a",
     instagram: "aditya._tripathi._",
     github: "Aditya6743",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1791033820/Lodu_aditya.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_214,y_47,w_733,h_1000/f_auto,q_auto:good,w_660,h_900,c_fill/v1791033820/Lodu_aditya.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -522,7 +522,7 @@ export const seniorCoordinators: PublicMember[] =
     name: "Satyam Jha",
     post: "Senior Coordinator Research & Development",
     linkedin: "https://www.linkedin.com/in/satyam-jha-26b310301",
-    photo: "",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_73,y_145,w_814,h_1110/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703396/csc_team/satyam_jha.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -535,7 +535,7 @@ export const seniorCoordinators: PublicMember[] =
     quote: "Learning today, building tomorrow.",
     linkedin: "https://www.linkedin.com/in/shashank-agrawal-026b34368",
     instagram: "https://www.instagram.com/shashankagarwal1103",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702119/csc_team/shashank_agrawal.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_680,y_1350,w_1760,h_2400/f_auto,q_auto:good,w_660,h_900,c_fill/v1792702119/csc_team/shashank_agrawal.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -548,7 +548,7 @@ export const seniorCoordinators: PublicMember[] =
     quote: "I believe every frame has a story worth telling.",
     linkedin: "https://www.linkedin.com/in/lav-goyal-5a7215416",
     instagram: "https://www.instagram.com/lavv.goyal",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702158/csc_team/lav_goyal.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_491,y_900,w_2090,h_2850/f_auto,q_auto:good,w_660,h_900,c_fill/v1792702158/csc_team/lav_goyal.jpg",
     memberSince: "May 2026",
     timeline:
     [
@@ -559,7 +559,7 @@ export const seniorCoordinators: PublicMember[] =
     name: "Adarsh Raj",
     post: "Senior Coordinator Media",
     quote: "A little curious, a little chaotic, and always evolving.",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/v1792702216/csc_team/adarsh_raj.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_535,y_680,w_1870,h_2550/f_auto,q_auto:good,w_660,h_900,c_fill/v1792702216/csc_team/adarsh_raj.jpg",
     memberSince: "May 2026",
     timeline:
     [

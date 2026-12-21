@@ -11,6 +11,7 @@ import { CscLogo } from "@/components/ui/CscLogo";
 import LoginTransition from "@/components/auth/LoginTransition";
 import mujLogo from "@/components/home/manipal logo without bg2 only logo.png";
 import { cn } from "@/lib/utils";
+import { syncVisitorIdentity } from "@/lib/trackSocialClick";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -29,6 +30,11 @@ export default function Navbar() {
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() =>
+  {
+    syncVisitorIdentity(memberUser?.id);
+  }, [memberUser?.id]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;

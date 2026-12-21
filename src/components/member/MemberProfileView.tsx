@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { MemberPreviewOption, MemberRecord } from "@/types/member";
+import MemberPortalShell from "@/components/member/MemberPortalShell";
+import { trackSocialClick } from "@/lib/trackSocialClick";
 
 interface MemberProfileViewProps
 {
@@ -215,12 +217,12 @@ export default function MemberProfileView({
     : [];
 
   return (
-    <div className="min-h-[calc(100vh-80px)] w-full px-4 py-5 sm:px-8 sm:py-10 lg:px-12">
-      <div className="mx-auto max-w-4xl">
+    <MemberPortalShell activeTab="profile" isSignedIn={true}>
+      <div className="w-full">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-white/10">
           <Link
             href="/"
-            className="order-1 text-xs font-mono text-zinc-400 hover:text-white transition-colors"
+            className="order-1 inline-flex items-center min-h-[40px] sm:min-h-0 text-xs font-mono text-zinc-400 hover:text-white transition-colors"
           >
             &larr; Home
           </Link>
@@ -229,7 +231,7 @@ export default function MemberProfileView({
             {isAdmin && (
               <Link
                 href="/admin"
-                className="text-xs font-mono text-[#ff7900] hover:underline"
+                className="inline-flex items-center min-h-[40px] sm:min-h-0 text-xs font-mono text-[#ff7900] hover:underline"
               >
                 Admin
               </Link>
@@ -239,7 +241,7 @@ export default function MemberProfileView({
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-mono text-zinc-300 hover:border-white/30 hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 rounded-lg border border-white/15 px-3.5 py-1.5 text-xs font-mono text-zinc-300 hover:border-white/30 hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
             >
               {signingOut ? "Signing out..." : "Sign Out"}
             </button>
@@ -250,7 +252,7 @@ export default function MemberProfileView({
               aria-label="Preview member profile"
               value={isPreview && member ? member.name : ""}
               onChange={(e) => handlePreviewChange(e.target.value)}
-              className="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto rounded-lg border border-white/15 bg-black/50 px-3 py-2 sm:py-1.5 text-xs font-mono text-zinc-200 focus:border-[#ff7900] focus:outline-none cursor-pointer sm:max-w-[230px]"
+              className="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto min-h-[44px] sm:min-h-0 rounded-lg border border-white/15 bg-black/50 px-3 py-2 sm:py-1.5 text-base sm:text-xs font-mono text-zinc-200 focus:border-[#ff7900] focus:outline-none cursor-pointer sm:max-w-[230px]"
             >
               <option value="" className="bg-[#0d0f17] text-zinc-300">
                 My Profile ({googleName})
@@ -317,17 +319,62 @@ export default function MemberProfileView({
               {(linkedinUrl || githubUrl || instagramUrl) && (
                 <div className="flex flex-wrap items-center gap-4 pt-1.5 sm:pt-2 text-xs font-mono text-zinc-400">
                   {linkedinUrl && (
-                    <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#ff7900] transition-colors">
+                    <a
+                      href={linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() =>
+                        trackSocialClick(
+                        {
+                          targetName: displayName,
+                          targetRole: member?.post,
+                          platform: "linkedin",
+                          targetUrl: linkedinUrl,
+                          sourcePage: "/member"
+                        })
+                      }
+                      className="hover:text-[#ff7900] transition-colors"
+                    >
                       LinkedIn
                     </a>
                   )}
                   {githubUrl && (
-                    <a href={githubUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#ff7900] transition-colors">
+                    <a
+                      href={githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() =>
+                        trackSocialClick(
+                        {
+                          targetName: displayName,
+                          targetRole: member?.post,
+                          platform: "github",
+                          targetUrl: githubUrl,
+                          sourcePage: "/member"
+                        })
+                      }
+                      className="hover:text-[#ff7900] transition-colors"
+                    >
                       GitHub
                     </a>
                   )}
                   {instagramUrl && (
-                    <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#ff7900] transition-colors">
+                    <a
+                      href={instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() =>
+                        trackSocialClick(
+                        {
+                          targetName: displayName,
+                          targetRole: member?.post,
+                          platform: "instagram",
+                          targetUrl: instagramUrl,
+                          sourcePage: "/member"
+                        })
+                      }
+                      className="hover:text-[#ff7900] transition-colors"
+                    >
                       Instagram
                     </a>
                   )}
@@ -429,19 +476,7 @@ export default function MemberProfileView({
             Signed in with Google as <span className="text-white font-mono">{userEmail}</span>. No EC/CC club record is linked to this email yet.
           </div>
         )}
-
-        <div className="pt-5 sm:pt-6 border-t border-white/10 flex flex-wrap items-center gap-6 text-xs font-mono text-zinc-400">
-          <Link href="/events" className="hover:text-[#ff7900] transition-colors">
-            Events
-          </Link>
-          <Link href="/certificates" className="hover:text-[#ff7900] transition-colors">
-            My Certificates
-          </Link>
-          <Link href="/teams" className="hover:text-[#ff7900] transition-colors">
-            Teams
-          </Link>
-        </div>
       </div>
-    </div>
+    </MemberPortalShell>
   );
 }

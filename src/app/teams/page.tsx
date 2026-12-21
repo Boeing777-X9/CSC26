@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import PixelTransition from "@/components/ui/PixelTransition";
 import "@/app/globals.css";
 import { motion } from "framer-motion";
+import { createClient } from "@/lib/supabase/client";
+import { getPublicTeamRoster, type PublicRosterMember } from "@/lib/crud";
 import {
   facultyCoordinators,
   dswMembers,
@@ -13,8 +15,10 @@ import {
   heads,
   jointHeads,
   seniorCoordinators,
+  type PublicMember,
   type TimelineEntry
 } from "@/data/publicTeam";
+import { trackSocialClick } from "@/lib/trackSocialClick";
 
 interface FlipCardProps
 {
@@ -90,7 +94,7 @@ const optimizePhotoUrl = (url?: string): string =>
   const [base, path] = parts;
   const cleanPath = path.replace(/^f_auto,q_auto\//, "");
 
-  if (/^[^/]*\bw_\d+/.test(cleanPath))
+  if (/(?:^|\/)[^/]*\bw_\d+/.test(cleanPath))
   {
     return url;
   }
@@ -184,12 +188,6 @@ function FlipCard({
     <div className="relative w-full h-full bg-neutral-950/70 flex flex-col justify-end overflow-hidden rounded-2xl border border-white/15 group-hover:border-orange-500/60 shadow-[0_8px_32px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.2)] transition-all duration-300">
       <div className="absolute top-0 inset-x-0 h-1/2 bg-gradient-to-b from-white/15 via-white/5 to-transparent pointer-events-none z-10" />
 
-      {memberSince && (
-        <div className="absolute top-3 right-3 z-20 rounded-full border border-white/15 bg-black/60 backdrop-blur-md px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider text-orange-300">
-          Since {memberSince}
-        </div>
-      )}
-
       <div className="absolute inset-0 w-full h-full">
         {showPhoto ? (
           <img
@@ -213,22 +211,85 @@ function FlipCard({
         <div className="w-8 h-[2px] bg-gradient-to-r from-[#ff7900] to-amber-300 rounded-full" />
         <div className="text-[10px] uppercase tracking-widest text-slate-300 font-mono">{role}</div>
 
-        {hasLinks && (
-          <div data-no-flip="true" className="flex gap-1.5 pt-2 relative z-30 pointer-events-auto">
-            {safeLinkedin && (
-              <a data-no-flip="true" href={safeLinkedin} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="p-1.5 rounded-md bg-white/15 hover:bg-[#ff7900] hover:text-black transition-colors text-white border border-white/10">
-                <LinkedInIcon />
-              </a>
+        {(hasLinks || memberSince) && (
+          <div className="flex items-center justify-between gap-2 pt-2 relative z-30 pointer-events-auto">
+            {hasLinks && (
+              <div data-no-flip="true" className="flex gap-1.5">
+                {safeLinkedin && (
+                  <a
+                    data-no-flip="true"
+                    href={safeLinkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) =>
+                    {
+                      e.stopPropagation();
+                      trackSocialClick(
+                      {
+                        targetName: name,
+                        targetRole: role,
+                        platform: "linkedin",
+                        targetUrl: safeLinkedin,
+                        sourcePage: "/teams"
+                      });
+                    }}
+                    className="p-1.5 rounded-md bg-white/15 hover:bg-[#ff7900] hover:text-black transition-colors text-white border border-white/10"
+                  >
+                    <LinkedInIcon />
+                  </a>
+                )}
+                {safeGithub && (
+                  <a
+                    data-no-flip="true"
+                    href={safeGithub}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) =>
+                    {
+                      e.stopPropagation();
+                      trackSocialClick(
+                      {
+                        targetName: name,
+                        targetRole: role,
+                        platform: "github",
+                        targetUrl: safeGithub,
+                        sourcePage: "/teams"
+                      });
+                    }}
+                    className="p-1.5 rounded-md bg-white/15 hover:bg-[#ff7900] hover:text-black transition-colors text-white border border-white/10"
+                  >
+                    <GitHubIcon />
+                  </a>
+                )}
+                {safeInstagram && (
+                  <a
+                    data-no-flip="true"
+                    href={safeInstagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) =>
+                    {
+                      e.stopPropagation();
+                      trackSocialClick(
+                      {
+                        targetName: name,
+                        targetRole: role,
+                        platform: "instagram",
+                        targetUrl: safeInstagram,
+                        sourcePage: "/teams"
+                      });
+                    }}
+                    className="p-1.5 rounded-md bg-white/15 hover:bg-[#ff7900] hover:text-black transition-colors text-white border border-white/10"
+                  >
+                    <InstagramIcon />
+                  </a>
+                )}
+              </div>
             )}
-            {safeGithub && (
-              <a data-no-flip="true" href={safeGithub} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="p-1.5 rounded-md bg-white/15 hover:bg-[#ff7900] hover:text-black transition-colors text-white border border-white/10">
-                <GitHubIcon />
-              </a>
-            )}
-            {safeInstagram && (
-              <a data-no-flip="true" href={safeInstagram} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="p-1.5 rounded-md bg-white/15 hover:bg-[#ff7900] hover:text-black transition-colors text-white border border-white/10">
-                <InstagramIcon />
-              </a>
+            {memberSince && (
+              <span className="ml-auto text-[9px] font-mono uppercase tracking-wider text-zinc-400/75 whitespace-nowrap">
+                Since {memberSince}
+              </span>
             )}
           </div>
         )}
@@ -325,10 +386,181 @@ function FlipCard({
   );
 }
 
+function classifyDbMemberSection(row: PublicRosterMember): "ec" | "cm" | "heads" | "joint" | "senior"
+{
+  if (row.position === "EC")
+  {
+    return "ec";
+  }
+  const lowerPost = row.post.toLowerCase();
+  if (lowerPost.includes("community manager"))
+  {
+    return "cm";
+  }
+  if (lowerPost.startsWith("head"))
+  {
+    return "heads";
+  }
+  if (lowerPost.includes("joint head") || lowerPost.includes("team"))
+  {
+    return "joint";
+  }
+  return "senior";
+}
+
+function mergeStaticWithDb(
+  staticList: PublicMember[],
+  dbByName: Map<string, PublicRosterMember>
+): PublicMember[]
+{
+  const result: PublicMember[] = [];
+  for (const member of staticList)
+  {
+    const dbRow = dbByName.get(member.name.trim().toLowerCase());
+    if (dbRow?.status === "resigned")
+    {
+      continue;
+    }
+    if (!dbRow)
+    {
+      result.push(member);
+      continue;
+    }
+    result.push(
+    {
+      ...member,
+      post: dbRow.post || member.post,
+      photo: dbRow.photo ?? member.photo,
+      quote: dbRow.quote ?? member.quote,
+      linkedin: dbRow.linkedin ?? member.linkedin,
+      instagram: dbRow.instagram ?? member.instagram,
+      github: dbRow.github ?? member.github,
+      memberSince: dbRow.member_since || member.memberSince,
+      timeline: dbRow.timeline.length > 0 ? dbRow.timeline : member.timeline
+    });
+  }
+  return result;
+}
+
 export default function TeamPage()
 {
-  const execTopTwo = executiveBoard.slice(0, 2);
-  const execRest = executiveBoard.slice(2);
+  const supabase = useMemo(() => createClient(), []);
+  const [dbRoster, setDbRoster] = useState<PublicRosterMember[]>([]);
+
+  useEffect(() =>
+  {
+    let active = true;
+    getPublicTeamRoster(supabase).then(({ data }) =>
+    {
+      if (active && data.length > 0)
+      {
+        setDbRoster(data);
+      }
+    });
+    return () =>
+    {
+      active = false;
+    };
+  }, [supabase]);
+
+  const {
+    activeExecBoard,
+    activeCommunityManagers,
+    activeHeads,
+    activeJointHeads,
+    activeSeniorCoordinators
+  } = useMemo(() =>
+  {
+    if (dbRoster.length === 0)
+    {
+      return (
+      {
+        activeExecBoard: executiveBoard,
+        activeCommunityManagers: communityManagers,
+        activeHeads: heads,
+        activeJointHeads: jointHeads,
+        activeSeniorCoordinators: seniorCoordinators
+      });
+    }
+
+    const dbByName = new Map<string, PublicRosterMember>();
+    for (const row of dbRoster)
+    {
+      dbByName.set(row.name.trim().toLowerCase(), row);
+    }
+
+    const staticNames = new Set<string>(
+    [
+      ...executiveBoard,
+      ...communityManagers,
+      ...heads,
+      ...jointHeads,
+      ...seniorCoordinators
+    ].map((m) => m.name.trim().toLowerCase()));
+
+    const mergedExec = mergeStaticWithDb(executiveBoard, dbByName);
+    const mergedCm = mergeStaticWithDb(communityManagers, dbByName);
+    const mergedHeads = mergeStaticWithDb(heads, dbByName);
+    const mergedJoint = mergeStaticWithDb(jointHeads, dbByName);
+    const mergedSenior = mergeStaticWithDb(seniorCoordinators, dbByName);
+
+    for (const row of dbRoster)
+    {
+      if (row.status === "resigned")
+      {
+        continue;
+      }
+      if (staticNames.has(row.name.trim().toLowerCase()))
+      {
+        continue;
+      }
+      const converted: PublicMember =
+      {
+        name: row.name,
+        post: row.post,
+        photo: row.photo ?? "",
+        quote: row.quote ?? undefined,
+        linkedin: row.linkedin ?? undefined,
+        instagram: row.instagram ?? undefined,
+        github: row.github ?? undefined,
+        memberSince: row.member_since,
+        timeline: row.timeline
+      };
+      const section = classifyDbMemberSection(row);
+      if (section === "ec")
+      {
+        mergedExec.push(converted);
+      }
+      else if (section === "cm")
+      {
+        mergedCm.push(converted);
+      }
+      else if (section === "heads")
+      {
+        mergedHeads.push(converted);
+      }
+      else if (section === "joint")
+      {
+        mergedJoint.push(converted);
+      }
+      else
+      {
+        mergedSenior.push(converted);
+      }
+    }
+
+    return (
+    {
+      activeExecBoard: mergedExec,
+      activeCommunityManagers: mergedCm,
+      activeHeads: mergedHeads,
+      activeJointHeads: mergedJoint,
+      activeSeniorCoordinators: mergedSenior
+    });
+  }, [dbRoster]);
+
+  const execTopTwo = activeExecBoard.slice(0, 2);
+  const execRest = activeExecBoard.slice(2);
 
   return (
     <div className="relative w-full pt-24 sm:pt-28 pb-16 text-[#eeeeee] overflow-x-hidden bg-transparent selection:bg-orange-500/30 selection:text-orange-200">
@@ -392,10 +624,10 @@ export default function TeamPage()
 
         {[
           { title: "ADVISORY BOARD", data: advisoryBoard, disableFlip: true, priority: true, maxW: "max-w-[1024px]" },
-          { title: "COMMUNITY MANAGERS", data: communityManagers, maxW: "max-w-[1024px]" },
-          { title: "HEADS", data: heads, maxW: "max-w-[1024px]" },
-          { title: "JOINT HEADS", data: jointHeads, maxW: "max-w-[1280px]" },
-          { title: "SENIOR CO-ORDINATORS", data: seniorCoordinators, maxW: "max-w-[1280px]" },
+          { title: "COMMUNITY MANAGERS", data: activeCommunityManagers, maxW: "max-w-[1024px]" },
+          { title: "HEADS", data: activeHeads, maxW: "max-w-[1024px]" },
+          { title: "JOINT HEADS", data: activeJointHeads, maxW: "max-w-[1280px]" },
+          { title: "SENIOR CO-ORDINATORS", data: activeSeniorCoordinators, maxW: "max-w-[1280px]" },
         ].map((section, idx) => (
           <div key={idx} className="flex flex-col justify-center items-center w-full px-2 sm:px-4">
             <SectionHeader title={section.title} />
