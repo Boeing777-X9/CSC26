@@ -22,7 +22,14 @@ export default function SmoothScrollProvider({
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // Optimized Lenis configuration for buttery-smooth scrolling
+    // Use native momentum scrolling on touch devices and when reduced motion is preferred
+    const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (isTouchDevice || prefersReducedMotion) {
+      return;
+    }
+
+    // Optimized Lenis configuration for buttery-smooth desktop scrolling
     const lenis = new Lenis({
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -37,14 +44,18 @@ export default function SmoothScrollProvider({
     lenis.on("scroll", ScrollTrigger.update);
     setLenisInstance(lenis);
 
+    let animId = 0;
+    let isActive = true;
     const rafLoop = (time: number) => {
+      if (!isActive) return;
       lenis.raf(time);
-      requestAnimationFrame(rafLoop);
+      animId = requestAnimationFrame(rafLoop);
     };
 
-    const animId = requestAnimationFrame(rafLoop);
+    animId = requestAnimationFrame(rafLoop);
 
     return () => {
+      isActive = false;
       cancelAnimationFrame(animId);
       lenis.destroy();
       setLenisInstance(null);

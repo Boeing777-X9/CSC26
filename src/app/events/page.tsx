@@ -510,14 +510,14 @@ export default function EventsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedEventForCertificate(null)}
-                className="absolute top-4 right-4 z-30 p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full bg-black/70 md:bg-transparent text-zinc-200 md:text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
               </button>
 
               {/* LEFT: Edge-to-edge poster sized to fit without cropping or bars */}
-              <div className="relative w-full max-h-[50vh] md:max-h-none md:h-full md:w-auto md:max-w-[50%] shrink-0 overflow-hidden bg-black flex items-center justify-center">
+              <div className="relative w-full max-h-[38vh] md:max-h-none md:h-full md:w-auto md:max-w-[50%] shrink-0 overflow-hidden bg-black flex items-center justify-center">
                 <img
                   src={ev.poster ? getOptimizedImage(ev.poster) : placeholderImage}
                   alt={ev.title}
@@ -530,7 +530,7 @@ export default function EventsPage() {
               </div>
 
               {/* RIGHT: Editorial content */}
-              <div className="flex-1 min-w-0 p-6 sm:p-8 flex flex-col overflow-y-auto h-full font-sans">
+              <div className="flex-1 min-h-0 min-w-0 p-5 sm:p-8 flex flex-col overflow-y-auto md:h-full font-sans">
                 {/* 1. Status line */}
                 <div className="flex items-center gap-2 pr-10 text-xs text-zinc-400">
                   <span
@@ -561,7 +561,7 @@ export default function EventsPage() {
 
                 {/* 4. 2x2 Meta Grid with thin top/bottom dividers */}
                 {metaFields.length > 0 && (
-                  <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-white/[0.08] py-4 my-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 sm:gap-y-4 border-y border-white/[0.08] py-4 my-5">
                     {metaFields.map((field) => (
                       <div key={field.label}>
                         <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">

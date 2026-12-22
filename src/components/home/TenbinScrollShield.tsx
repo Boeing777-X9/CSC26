@@ -117,15 +117,20 @@ export default function TenbinScrollShield() {
     );
     camera.position.set(0, 0, 7.5);
 
+    const getTargetPixelRatio = () => {
+      const cap = window.innerWidth < 768 ? 1.25 : 1.5;
+      return Math.min(window.devicePixelRatio || 1, cap);
+    };
+
     const renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: true,
+      antialias: window.innerWidth >= 768,
       powerPreference: "high-performance",
     });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    // Optimized pixel ratio capped at 1.5 to slash GPU fillrate overhead while preserving razor sharpness
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    // Cap pixel ratio (1.25 on mobile, 1.5 on desktop) to slash GPU fillrate overhead while preserving sharpness
+    renderer.setPixelRatio(getTargetPixelRatio());
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
 
@@ -244,7 +249,7 @@ export default function TenbinScrollShield() {
     ringsGroup.add(ring2);
 
     // 5. Floating Cyber Particle Field (Tenbin dust & embers)
-    const particleCount = 100;
+    const particleCount = window.innerWidth < 768 ? 45 : 100;
     const particleGeo = new THREE.BufferGeometry();
     const particlePos = new Float32Array(particleCount * 3);
     const particleColors = new Float32Array(particleCount * 3);
@@ -318,6 +323,7 @@ export default function TenbinScrollShield() {
     const clock = new THREE.Clock();
 
     const animate = () => {
+      if (isDestroyed || document.hidden) return;
       animationFrameId = requestAnimationFrame(animate);
 
       const delta = Math.min(clock.getDelta(), 0.05);
@@ -390,6 +396,15 @@ export default function TenbinScrollShield() {
       renderer.render(scene, camera);
     };
 
+    const handleVisibilityChange = () => {
+      if (!document.hidden && !isDestroyed) {
+        clock.getDelta();
+        cancelAnimationFrame(animationFrameId);
+        animate();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     animate();
 
     // 9. Resize Handler
@@ -398,7 +413,7 @@ export default function TenbinScrollShield() {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setPixelRatio(getTargetPixelRatio());
       updateMaxScroll();
     };
 
@@ -410,6 +425,7 @@ export default function TenbinScrollShield() {
       cancelAnimationFrame(animationFrameId);
       clearTimeout(layoutTimer);
       resizeObserver.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("resize", handleResize);
 
