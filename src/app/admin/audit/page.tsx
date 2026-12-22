@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { listAuditLogs, verifyAdminSession, type AuditLogRow } from "@/lib/crud";
+import { listAdminChangeAuditLogs, verifyAdminSession, type AuditLogRow } from "@/lib/crud";
 import { FileClock, RefreshCw, Search, ShieldAlert, ChevronDown, ChevronUp } from "lucide-react";
 
 function getActionBadge(action: string): string
@@ -55,7 +55,7 @@ export default function AdminAuditLogPage()
   const loadLogs = useCallback(async () =>
   {
     setLoadingLogs(true);
-    const data = await listAuditLogs(supabase, 500);
+    const data = await listAdminChangeAuditLogs(supabase, 500);
     setLogs(data);
     setLoadingLogs(false);
   }, [supabase]);
@@ -144,8 +144,8 @@ export default function AdminAuditLogPage()
   if (checkingAuth)
   {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center text-[#ff7900]">
-        Verifying credentials...
+      <div className="min-h-[50vh] flex items-center justify-center text-xs font-mono text-zinc-500">
+        Loading...
       </div>
     );
   }
@@ -153,42 +153,47 @@ export default function AdminAuditLogPage()
   if (!isAuthorized)
   {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center p-4">
-        <ShieldAlert className="w-16 h-16 text-rose-500 mb-4" />
-        <h1 className="text-2xl font-bold text-white mb-2">Access Denied</h1>
-        <p className="text-zinc-400 text-center max-w-md">
-          Your email address ({adminEmail ?? "unknown"}) is not authorized.
+      <div className="min-h-[50vh] flex flex-col items-center justify-center p-4">
+        <ShieldAlert className="w-10 h-10 text-rose-500 mb-3" />
+        <h1 className="text-lg font-semibold text-white mb-1">Access Denied</h1>
+        <p className="text-zinc-400 text-center max-w-md text-xs font-mono">
+          {adminEmail ?? "unknown"} is not authorized.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-slate-200 p-6 sm:p-10">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-800 pb-6">
+    <div className="p-5 sm:p-8 text-slate-200">
+      <div className="max-w-7xl mx-auto space-y-5">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-800 pb-4">
           <div>
-            <div className="text-xs font-mono text-zinc-400 mb-1">
-              <Link href="/admin" className="hover:text-[#ff7900]">Admin</Link> / Audit Log
-            </div>
-            <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-              <FileClock className="w-7 h-7 text-[#ff7900]" />
+            <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+              <FileClock className="w-5 h-5 text-[#ff7900]" />
               <span>Admin Audit Log</span>
             </h1>
-            <p className="text-xs text-zinc-400 mt-1">
-              Immutable record of who modified what, exact field diffs, and timestamps.
+            <p className="text-xs text-zinc-400 mt-0.5">
+              Admin changes to events, team roster, access, check-ins, and uploads.
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={loadLogs}
-            disabled={loadingLogs}
-            className="flex items-center gap-2 border border-zinc-700 bg-zinc-900 px-4 py-2 rounded-xl text-xs font-mono text-white hover:border-[#ff7900] cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-4 h-4 text-[#ff7900] ${loadingLogs ? "animate-spin" : ""}`} />
-            Refresh
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/admin/participant-logs"
+              className="flex items-center gap-2 border border-zinc-700 bg-zinc-900 px-4 py-2 rounded-xl text-xs font-mono text-zinc-200 hover:border-[#ff7900] hover:text-white"
+            >
+              Participant Profile Logs
+            </Link>
+            <button
+              type="button"
+              onClick={loadLogs}
+              disabled={loadingLogs}
+              className="flex items-center gap-2 border border-zinc-700 bg-zinc-900 px-4 py-2 rounded-xl text-xs font-mono text-white hover:border-[#ff7900] cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`w-4 h-4 text-[#ff7900] ${loadingLogs ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

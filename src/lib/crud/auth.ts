@@ -4,19 +4,20 @@ export type AdminPageKey =
   | "events"
   | "certificates"
   | "registrations"
+  | "participant_logs"
   | "checkin"
   | "socials"
   | "audit"
   | "access"
   | "team";
 
-export const ASSIGNABLE_ADMIN_PAGES: { key: Exclude<AdminPageKey, "access">; label: string; href: string }[] =
+export const ASSIGNABLE_ADMIN_PAGES: { key: Exclude<AdminPageKey, "access" | "socials">; label: string; href: string }[] =
 [
   { key: "events", label: "Manage Events", href: "/admin/events" },
   { key: "certificates", label: "Certificates", href: "/admin/certificates" },
   { key: "registrations", label: "Registrations", href: "/admin/registeration" },
+  { key: "participant_logs", label: "Participant Profile Logs", href: "/admin/participant-logs" },
   { key: "checkin", label: "QR Check-In & Rooms", href: "/admin/checkin" },
-  { key: "socials", label: "Social Analytics", href: "/admin/socials" },
   { key: "audit", label: "Audit Log", href: "/admin/audit" }
 ];
 
@@ -25,6 +26,7 @@ const ALL_ADMIN_PAGE_KEYS: AdminPageKey[] =
   "events",
   "certificates",
   "registrations",
+  "participant_logs",
   "checkin",
   "socials",
   "audit",
@@ -32,11 +34,48 @@ const ALL_ADMIN_PAGE_KEYS: AdminPageKey[] =
   "team"
 ];
 
+const ALL_SUPER_ADMIN_PAGES_WITHOUT_SOCIALS: AdminPageKey[] = ALL_ADMIN_PAGE_KEYS.filter(
+  (page) => page !== "socials"
+);
+
 const SUPER_ADMIN_EMAILS = new Set(
 [
   "mohammedfaisal.twf@gmail.com",
   "rudrapratapsinghc83@gmail.com"
 ]);
+
+const SOCIALS_OWNER_EMAILS = new Set(
+[
+  "mohammedfaisal.twf@gmail.com",
+  "rudrapratapsinghc83@gmail.com"
+]);
+
+const ADMIN_CACHE_TTL_MS = 60_000;
+
+interface CachedAdminState
+{
+  userId: string;
+  email: string;
+  user: User;
+  isSuperAdmin: boolean;
+  isSocialsOwner: boolean;
+  allowedPages: AdminPageKey[];
+  isAdminRow: boolean;
+  expiresAt: number;
+}
+
+let cachedAdminState: CachedAdminState | null = null;
+
+export function invalidateAdminSessionCache(): void
+{
+  cachedAdminState = null;
+}
+
+export function isSocialsOwnerEmail(email?: string | null): boolean
+{
+  const normalized = email?.trim().toLowerCase() ?? "";
+  return Boolean(normalized && SOCIALS_OWNER_EMAILS.has(normalized));
+}
 
 export interface AdminSessionResult
 {
@@ -91,9 +130,19 @@ export async function verifyAdminSession(
   requiredPage?: AdminPageKey
 ): Promise<AdminSessionResult>
 {
-  const user = await getCurrentUser(supabase);
+  const {
+    data: { session }
+  } = await supabase.auth.getSession();
+
+  let user: User | null = session?.user ?? null;
+  if (!user)
+  {
+    user = await getCurrentUser(supabase);
+  }
+
   if (!user?.email)
   {
+    cachedAdminState = null;
     return (
     {
       user: user,
@@ -105,6 +154,34 @@ export async function verifyAdminSession(
   }
 
   const normalizedEmail = user.email.trim().toLowerCase();
+  const now = Date.now();
+
+  if (
+    cachedAdminState &&
+    cachedAdminState.userId === user.id &&
+    cachedAdminState.email === normalizedEmail &&
+    now < cachedAdminState.expiresAt
+  )
+  {
+    const hasAccess = requiredPage
+      ? requiredPage === "socials"
+        ? cachedAdminState.isSocialsOwner
+        : cachedAdminState.isAdminRow &&
+          (cachedAdminState.isSuperAdmin ||
+            (requiredPage !== "access" &&
+              requiredPage !== "team" &&
+              cachedAdminState.allowedPages.includes(requiredPage)))
+      : cachedAdminState.isAdminRow;
+
+    return (
+    {
+      user: cachedAdminState.user,
+      email: user.email,
+      isAdmin: hasAccess,
+      isSuperAdmin: cachedAdminState.isSuperAdmin,
+      allowedPages: cachedAdminState.allowedPages
+    });
+  }
 
   const { data, error } = await supabase
     .from("admins")
@@ -122,6 +199,17 @@ export async function verifyAdminSession(
 
     if (!fallbackRow)
     {
+      cachedAdminState =
+      {
+        userId: user.id,
+        email: normalizedEmail,
+        user,
+        isSuperAdmin: false,
+        isSocialsOwner: false,
+        allowedPages: [],
+        isAdminRow: false,
+        expiresAt: now + ADMIN_CACHE_TTL_MS
+      };
       return (
       {
         user,
@@ -133,10 +221,25 @@ export async function verifyAdminSession(
     }
 
     const isSuper = SUPER_ADMIN_EMAILS.has(normalizedEmail);
-    const pages: AdminPageKey[] = isSuper ? ALL_ADMIN_PAGE_KEYS : [];
+    const isSocialsOwner = SOCIALS_OWNER_EMAILS.has(normalizedEmail);
+    const pages: AdminPageKey[] = isSuper
+      ? (isSocialsOwner ? ALL_ADMIN_PAGE_KEYS : ALL_SUPER_ADMIN_PAGES_WITHOUT_SOCIALS)
+      : [];
     const allowed = requiredPage
-      ? isSuper
+      ? (requiredPage === "socials" ? isSocialsOwner : isSuper)
       : true;
+
+    cachedAdminState =
+    {
+      userId: user.id,
+      email: normalizedEmail,
+      user,
+      isSuperAdmin: isSuper,
+      isSocialsOwner,
+      allowedPages: pages,
+      isAdminRow: true,
+      expiresAt: now + ADMIN_CACHE_TTL_MS
+    };
 
     return (
     {
@@ -150,6 +253,17 @@ export async function verifyAdminSession(
 
   if (!data)
   {
+    cachedAdminState =
+    {
+      userId: user.id,
+      email: normalizedEmail,
+      user,
+      isSuperAdmin: false,
+      isSocialsOwner: false,
+      allowedPages: [],
+      isAdminRow: false,
+      expiresAt: now + ADMIN_CACHE_TTL_MS
+    };
     return (
     {
       user,
@@ -161,13 +275,28 @@ export async function verifyAdminSession(
   }
 
   const isSuper = Boolean(data.is_super_admin) || SUPER_ADMIN_EMAILS.has(normalizedEmail);
+  const isSocialsOwner = SOCIALS_OWNER_EMAILS.has(normalizedEmail);
   const rawPages = Array.isArray(data.allowed_pages) ? (data.allowed_pages as AdminPageKey[]) : [];
   const allowedPages: AdminPageKey[] = isSuper
-    ? ALL_ADMIN_PAGE_KEYS
-    : rawPages.filter((page) => page !== "access" && page !== "team");
+    ? (isSocialsOwner ? ALL_ADMIN_PAGE_KEYS : ALL_SUPER_ADMIN_PAGES_WITHOUT_SOCIALS)
+    : rawPages.filter((page) => page !== "access" && page !== "team" && page !== "socials");
+
+  cachedAdminState =
+  {
+    userId: user.id,
+    email: normalizedEmail,
+    user,
+    isSuperAdmin: isSuper,
+    isSocialsOwner,
+    allowedPages,
+    isAdminRow: true,
+    expiresAt: now + ADMIN_CACHE_TTL_MS
+  };
 
   const hasRequiredAccess = requiredPage
-    ? isSuper || (requiredPage !== "access" && requiredPage !== "team" && allowedPages.includes(requiredPage))
+    ? requiredPage === "socials"
+      ? isSocialsOwner
+      : isSuper || (requiredPage !== "access" && requiredPage !== "team" && allowedPages.includes(requiredPage))
     : true;
 
   return (
@@ -206,7 +335,8 @@ export async function listAdminPermissions(supabase: SupabaseClient): Promise<Ad
 export async function upsertAdminPermission(
   supabase: SupabaseClient,
   email: string,
-  allowedPages: AdminPageKey[]
+  allowedPages: AdminPageKey[],
+  makeSuperAdmin: boolean = false
 ): Promise<{ error: string | null }>
 {
   const cleanEmail = email.trim().toLowerCase();
@@ -217,10 +347,14 @@ export async function upsertAdminPermission(
 
   if (SUPER_ADMIN_EMAILS.has(cleanEmail))
   {
-    return { error: "Super admin access cannot be restricted." };
+    return { error: "Owner super admin access cannot be restricted." };
   }
 
-  const sanitizedPages = allowedPages.filter((p) => p !== "access" && p !== "team");
+  const sanitizedPages = makeSuperAdmin
+    ? ALL_SUPER_ADMIN_PAGES_WITHOUT_SOCIALS
+    : allowedPages.filter(
+        (p) => p !== "access" && p !== "team" && p !== "socials"
+      );
 
   const { data: existing } = await supabase
     .from("admins")
@@ -232,7 +366,7 @@ export async function upsertAdminPermission(
   {
     const { error } = await supabase
       .from("admins")
-      .update({ allowed_pages: sanitizedPages, is_super_admin: false })
+      .update({ allowed_pages: sanitizedPages, is_super_admin: makeSuperAdmin })
       .eq("id", existing.id);
 
     return { error: error?.message ?? null };
@@ -244,7 +378,7 @@ export async function upsertAdminPermission(
     [
       {
         email: cleanEmail,
-        is_super_admin: false,
+        is_super_admin: makeSuperAdmin,
         allowed_pages: sanitizedPages
       }
     ]);

@@ -22,6 +22,7 @@ export interface MemberRecord
   github?: string;
   quote?: string;
   photo?: string;
+  displayOrder?: number | null;
   timeline: TimelineEntry[];
 }
 

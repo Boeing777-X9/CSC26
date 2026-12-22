@@ -39,6 +39,42 @@ export async function listAuditLogs(
   return (data ?? []) as AuditLogRow[];
 }
 
+export async function listAdminChangeAuditLogs(
+  supabase: SupabaseClient,
+  limit: number = 500
+): Promise<AuditLogRow[]>
+{
+  const { data } = await supabase
+    .from("audit_logs")
+    .select("*")
+    .not("table_name", "in", "(cyberspace_profiles,social_clicks,visitor_identities)")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  return ((data ?? []) as AuditLogRow[]).filter(
+    (row) =>
+      !(
+        (row.table_name === "event_registrations" || row.table_name === "event_teams") &&
+        row.action === "INSERT"
+      )
+  );
+}
+
+export async function listParticipantAuditLogs(
+  supabase: SupabaseClient,
+  limit: number = 500
+): Promise<AuditLogRow[]>
+{
+  const { data } = await supabase
+    .from("audit_logs")
+    .select("*")
+    .in("table_name", ["cyberspace_profiles", "event_registrations", "event_teams"])
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  return (data ?? []) as AuditLogRow[];
+}
+
 export async function logAdminAuditEvent(
   supabase: SupabaseClient,
   input: AdminAuditEventInput

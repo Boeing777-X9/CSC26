@@ -447,7 +447,7 @@ export const jointHeads: PublicMember[] =
   {
     name: "Nileshwari Patil",
     post: "Joint Head of Media",
-    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_50,y_0,w_979,h_1335/f_auto,q_auto:good,w_660,h_900,c_fill/v1792703380/csc_team/nileshwari_patil.jpg",
+    photo: "https://res.cloudinary.com/oam5zdcg/image/upload/c_crop,x_220,y_20,w_540,h_556/c_pad,w_540,h_736,g_north,b_gen_fill:prompt_continue%20blue%20and%20white%20floral%20kurti/f_jpg,q_auto:good/v1797952867/csc_team/nileshwari_patil_2.jpg",
     memberSince: "May 2026",
     timeline:
     [

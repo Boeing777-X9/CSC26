@@ -305,8 +305,8 @@ function AdminRegistrationsContent()
   if (checkingAuth)
   {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center text-[#ff7900]">
-        Verifying credentials...
+      <div className="min-h-[50vh] flex items-center justify-center text-xs font-mono text-zinc-500">
+        Loading...
       </div>
     );
   }
@@ -314,25 +314,22 @@ function AdminRegistrationsContent()
   if (!isAuthorized)
   {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center p-4">
-        <ShieldAlert className="w-16 h-16 text-rose-500 mb-4" />
-        <h1 className="text-2xl font-bold text-white mb-2">Access Denied</h1>
-        <p className="text-zinc-400 text-center max-w-md">
-          Your email address ({adminEmail ?? "unknown"}) is not authorized.
+      <div className="min-h-[50vh] flex flex-col items-center justify-center p-4">
+        <ShieldAlert className="w-10 h-10 text-rose-500 mb-3" />
+        <h1 className="text-lg font-semibold text-white mb-1">Access Denied</h1>
+        <p className="text-zinc-400 text-center max-w-md text-xs font-mono">
+          {adminEmail ?? "unknown"} is not authorized.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-slate-200 p-6 sm:p-10">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-800 pb-6">
+    <div className="p-5 sm:p-8 text-slate-200">
+      <div className="max-w-7xl mx-auto space-y-5">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-800 pb-4">
           <div>
-            <div className="text-xs font-mono text-zinc-400 mb-1">
-              <Link href="/admin" className="hover:text-[#ff7900]">Admin</Link> / Registrations
-            </div>
-            <h1 className="text-3xl font-bold text-white">Event Registrations</h1>
+            <h1 className="text-2xl font-bold text-white">Event Registrations</h1>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Link

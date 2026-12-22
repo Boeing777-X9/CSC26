@@ -328,8 +328,8 @@ export default function AdminEventsPage()
   if (checkingAuth)
   {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center text-[#ff7900]">
-        Verifying credentials...
+      <div className="min-h-[50vh] flex items-center justify-center text-xs font-mono text-zinc-500">
+        Loading...
       </div>
     );
   }
@@ -337,43 +337,43 @@ export default function AdminEventsPage()
   if (!isAuthorized)
   {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center p-4">
-        <ShieldAlert className="w-16 h-16 text-rose-500 mb-4" />
-        <h1 className="text-2xl font-bold text-white mb-2">Access Denied</h1>
-        <p className="text-zinc-400 text-center max-w-md">
-          Your email address ({adminEmail ?? "unknown"}) is not authorized.
+      <div className="min-h-[50vh] flex flex-col items-center justify-center p-4">
+        <ShieldAlert className="w-10 h-10 text-rose-500 mb-3" />
+        <h1 className="text-lg font-semibold text-white mb-1">Access Denied</h1>
+        <p className="text-zinc-400 text-center max-w-md text-xs font-mono">
+          {adminEmail ?? "unknown"} is not authorized.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-slate-200 p-6 sm:p-10">
-      <div className="max-w-6xl mx-auto space-y-8">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-800 pb-6">
+    <div className="p-5 sm:p-8 text-slate-200">
+      <div className="max-w-6xl mx-auto space-y-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-800 pb-4">
           <div>
-            <h1 className="text-3xl font-bold text-white">Event Management</h1>
-            <p className="text-sm text-zinc-400 mt-1">Authenticated as {adminEmail}</p>
+            <h1 className="text-2xl font-bold text-white">Events</h1>
+            <p className="text-xs text-zinc-400 mt-0.5">Manage event posters, dates, pricing, and registration status.</p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/admin/registeration"
-              className="flex items-center gap-2 border border-zinc-700 bg-zinc-900 text-zinc-200 px-4 py-2.5 rounded-xl text-sm font-semibold hover:border-[#ff7900] transition-colors"
+              className="flex items-center gap-2 border border-zinc-800 bg-[#12141b] text-zinc-200 px-3.5 py-2 rounded-lg text-xs font-mono hover:border-zinc-600 transition-colors"
             >
-              <Users className="w-4 h-4 text-[#ff7900]" />
-              <span>View Registrations</span>
+              <Users className="w-3.5 h-3.5 text-[#ff7900]" />
+              <span>Registrations</span>
             </Link>
             <button
               type="button"
               onClick={() => handleOpenModal()}
-              className="flex items-center gap-2 bg-[#ff7900] text-black px-5 py-2.5 rounded-xl font-bold hover:bg-white transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 bg-[#ff7900] text-black px-4 py-2 rounded-lg text-xs font-bold hover:bg-[#ff8f2b] transition-colors cursor-pointer"
             >
-              <Plus className="w-4 h-4" /> Create New Event
+              <Plus className="w-4 h-4" /> New Event
             </button>
           </div>
         </div>
 
-        <div className="bg-[#161922] rounded-2xl border border-zinc-800 overflow-hidden">
+        <div className="bg-[#12141b] rounded-xl border border-zinc-800 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-zinc-900 text-zinc-400 font-mono text-xs uppercase border-b border-zinc-800">
