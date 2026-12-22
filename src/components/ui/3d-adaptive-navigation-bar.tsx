@@ -23,7 +23,6 @@ const DEFAULT_DEMO_ITEMS: NavItem[] = [
   { label: "Home", id: "home", href: "/" },
   { label: "Events", id: "events", href: "/events" },
   { label: "Gallery", id: "gallery", href: "/gallery" },
-  { label: "Membership", id: "membership", href: "/membership" },
   { label: "Teams", id: "teams", href: "/teams" },
   { label: "Docs", id: "docs", href: "/docs" },
 ];

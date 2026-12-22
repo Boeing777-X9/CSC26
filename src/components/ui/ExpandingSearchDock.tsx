@@ -52,14 +52,6 @@ const STATIC_SITE_PAGES: SearchResultItem[] = [
     icon: <ImageIcon className="w-4 h-4 text-[#FF7900]" />,
   },
   {
-    id: "page-membership",
-    title: "Club Membership Portal",
-    category: "Pages",
-    description: "Join CYBER SPACE CLUB MUJ, unlock perks, badges & discord access",
-    url: "/membership",
-    icon: <UserCheck className="w-4 h-4 text-[#FF7900]" />,
-  },
-  {
     id: "page-docs",
     title: "Fumadocs Documentation",
     category: "Docs",

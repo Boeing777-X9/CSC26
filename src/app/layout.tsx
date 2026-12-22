@@ -45,8 +45,23 @@ const chakraPetch = Chakra_Petch(
 
 export const metadata: Metadata =
 {
+  metadataBase: new URL("https://csc-26.vercel.app"),
   title: "CYBER SPACE CLUB | Manipal University Jaipur",
   description: "The flagship student cybersecurity society at MUJ",
+  openGraph: {
+    title: "CYBER SPACE CLUB | Manipal University Jaipur",
+    description: "The flagship student cybersecurity society at MUJ — CTFs, workshops and hackathons.",
+    url: "/",
+    siteName: "Cyber Space Club, MUJ",
+    type: "website",
+    images: [{ url: "/images/csc-3d-shield.png", width: 1024, height: 1011, alt: "Cyber Space Club shield" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CYBER SPACE CLUB | Manipal University Jaipur",
+    description: "The flagship student cybersecurity society at MUJ — CTFs, workshops and hackathons.",
+    images: ["/images/csc-3d-shield.png"],
+  },
 };
 
 export const viewport: Viewport = {

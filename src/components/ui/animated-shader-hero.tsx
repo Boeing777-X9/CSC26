@@ -409,6 +409,7 @@ void main(){gl_Position=position;}`;
         rendererRef.current.reset();
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only WebGL setup and cleanup
   }, []);
 
   return canvasRef;

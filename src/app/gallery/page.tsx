@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function GalleryPage() {
   return (
-    <main className="h-svh w-full overflow-hidden bg-transparent text-white">
+    <main className="-mt-[62px] lg:-mt-[54px] h-svh w-full overflow-hidden bg-transparent text-white">
       <GalleryShowcase />
     </main>
   );

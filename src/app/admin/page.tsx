@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { verifyAdminSession, type AdminPageKey } from "@/lib/crud";
 import Link from "next/link";
@@ -10,7 +10,7 @@ import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 
 export default function AdminDashboard() {
   const router = useRouter();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
@@ -30,7 +30,7 @@ export default function AdminDashboard() {
     };
 
     verifyAccess();
-  }, []);
+  }, [supabase]);
 
   const canAccess = (pageKey: AdminPageKey) => isSuperAdmin || allowedPages.includes(pageKey);
 

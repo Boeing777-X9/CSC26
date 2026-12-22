@@ -28,23 +28,32 @@ export async function POST(request: Request)
   try
   {
     const rawBody = await request.text();
-    const data = rawBody
-      ? (JSON.parse(rawBody) as
-        {
-          visitorId?: string;
-          name?: string;
-          registrationNo?: string;
-          email?: string;
-          sourceHint?: string;
-        })
-      : {};
+    let data: {
+      visitorId?: string;
+      name?: string;
+      registrationNo?: string;
+      email?: string;
+      sourceHint?: string;
+    } = {};
+
+    if (rawBody)
+    {
+      try
+      {
+        data = JSON.parse(rawBody) as typeof data;
+      }
+      catch
+      {
+        return NextResponse.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
+      }
+    }
 
     const cookieStore = cookies();
     const visitorId = (cookieStore.get("csc_vid")?.value || data.visitorId || "").trim();
 
     if (!visitorId)
     {
-      return NextResponse.json({ ok: false }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Missing visitorId" }, { status: 400 });
     }
 
     const supabase = createClient();
@@ -73,8 +82,9 @@ export async function POST(request: Request)
     }
     return response;
   }
-  catch
+  catch (err)
   {
-    return NextResponse.json({ ok: false }, { status: 400 });
+    console.error("[api/analytics/visitor] Server error:", err);
+    return NextResponse.json({ ok: false }, { status: 500 });
   }
 }
