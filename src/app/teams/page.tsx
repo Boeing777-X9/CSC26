@@ -343,40 +343,43 @@ function FlipCard({
   }
 
   const backContent = (
-    <div className="w-full h-full bg-gradient-to-br from-white/15 via-[#0d0e15]/95 to-black/95 backdrop-blur-2xl p-4 flex flex-col justify-between border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.3)] rounded-2xl select-none relative overflow-hidden">
-      <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-white/15 via-white/5 to-transparent pointer-events-none" />
-
-      <div className="flex items-center justify-between text-[9px] font-mono font-bold uppercase tracking-widest relative z-10">
-        <span className="text-[#ff7900]">CLUB TIMELINE</span>
-        {memberSince && <span className="text-zinc-400">Since {memberSince}</span>}
+    <div className="w-full h-full bg-gradient-to-b from-[#13151f] via-[#0b0d14] to-[#07080c] p-3.5 flex flex-col justify-between select-none relative overflow-hidden">
+      <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider pb-1.5 border-b border-white/10 shrink-0">
+        <span className="text-[#ff7900] font-semibold">Timeline</span>
+        {memberSince && <span className="text-zinc-500">Since {memberSince}</span>}
       </div>
 
-      <div className="my-auto space-y-2 overflow-y-auto pr-0.5 max-h-[195px] relative z-10">
-        {hasTimeline && (
-          <div className="relative pl-3 space-y-2 border-l border-[#ff7900]/40 text-left">
-            {timeline?.map((step, index) => (
-              <div key={`${step.period}-${index}`} className="relative">
-                <span className="absolute -left-[16.5px] top-1 h-2 w-2 rounded-full bg-[#ff7900]" />
-                <div className="text-[9px] font-mono text-orange-300 leading-tight">{step.period}</div>
-                <div className="text-[11px] font-semibold text-white leading-tight">{step.phase}</div>
-                {step.detail && (
-                  <div className="text-[9px] text-zinc-400 leading-tight">{step.detail}</div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+      <div className="flex-1 min-h-0 overflow-y-auto py-2 pr-0.5 flex flex-col [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="my-auto w-full space-y-2.5">
+          {hasTimeline && (
+            <div className="relative ml-1.5 pl-3 space-y-2 border-l border-white/15 text-left">
+              {timeline?.map((step, index) => (
+                <div key={`${step.period}-${index}`} className="relative">
+                  <span className="absolute -left-[16.5px] top-[4px] h-2 w-2 rounded-full bg-[#ff7900] ring-2 ring-[#0b0d14]" />
+                  <div className="text-[9px] font-mono leading-tight flex flex-wrap items-center gap-x-1.5">
+                    <span className="font-bold text-[#ff7900]">{step.phase}</span>
+                    <span className="text-zinc-500">&middot;</span>
+                    <span className="text-zinc-400">{step.period}</span>
+                  </div>
+                  <div className="text-[11px] font-medium text-white leading-tight mt-0.5">
+                    {step.detail || step.phase}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
-        {cleanQuote && (
-          <p className="text-[11px] italic text-slate-200 leading-snug font-serif border-t border-white/10 pt-2 text-center">
-            “{cleanQuote}”
-          </p>
-        )}
+          {cleanQuote && (
+            <p className="text-[10.5px] text-zinc-300/90 leading-snug border-t border-white/10 pt-2 text-left">
+              “{cleanQuote}”
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="flex flex-col items-center gap-0.5 relative z-10 pt-1 border-t border-white/10">
-        <div className="text-xs font-bold text-white font-mono tracking-wider truncate max-w-full">{name}</div>
-        <div className="text-[9px] uppercase tracking-widest text-slate-300 font-mono truncate max-w-full">{role}</div>
+      <div className="pt-1.5 border-t border-white/10 text-left shrink-0">
+        <div className="text-xs font-bold text-white leading-tight truncate">{name}</div>
+        <div className="text-[9px] font-mono uppercase tracking-wider text-zinc-400 leading-tight truncate mt-0.5">{role}</div>
       </div>
     </div>
   );

@@ -98,21 +98,25 @@ export default function VantaFogBackground({
     async function initVanta() {
       try {
         // Load Three.js r134 first, then Vanta Fog (served from local /public/vanta/ with CDN fallback)
-        try {
-          await loadScript("/vanta/three.r134.min.js");
-        } catch {
-          await loadScript("https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js");
+        const w = window as any;
+        if (!w.THREE) {
+          try {
+            await loadScript("/vanta/three.r134.min.js");
+          } catch {
+            await loadScript("https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js");
+          }
         }
 
-        try {
-          await loadScript("/vanta/vanta.fog.min.js");
-        } catch {
-          await loadScript("https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.fog.min.js");
+        if (!w.VANTA?.FOG) {
+          try {
+            await loadScript("/vanta/vanta.fog.min.js");
+          } catch {
+            await loadScript("https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.fog.min.js");
+          }
         }
 
         if (isCancelled || !containerRef.current) return;
 
-        const w = window as any;
         if (w.VANTA && w.VANTA.FOG) {
           // Clean up any existing effect instance
           if (vantaEffectRef.current && typeof vantaEffectRef.current.destroy === "function") {
@@ -147,10 +151,34 @@ export default function VantaFogBackground({
       }
     }
 
-    initVanta();
+    let idleHandle: number | null = null;
+    let timeoutHandle: ReturnType<typeof globalThis.setTimeout> | null = null;
+
+    const win = typeof window !== "undefined" ? (window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    }) : null;
+
+    const startInit = () => {
+      if (!isCancelled) {
+        initVanta();
+      }
+    };
+
+    if (win?.requestIdleCallback) {
+      idleHandle = win.requestIdleCallback(startInit, { timeout: 120 });
+    } else {
+      timeoutHandle = globalThis.setTimeout(startInit, 50);
+    }
 
     return () => {
       isCancelled = true;
+      if (idleHandle !== null) {
+        win?.cancelIdleCallback?.(idleHandle);
+      }
+      if (timeoutHandle !== null) {
+        globalThis.clearTimeout(timeoutHandle);
+      }
       if (vantaEffectRef.current && typeof vantaEffectRef.current.destroy === "function") {
         vantaEffectRef.current.destroy();
         vantaEffectRef.current = null;

@@ -6,7 +6,6 @@ import {
   Chakra_Petch,
 } from "next/font/google";
 import "./globals.css";
-import { RootProvider } from "fumadocs-ui/provider";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import GlobalShaderBackground from "@/components/layout/GlobalShaderBackground";
@@ -86,16 +85,9 @@ export default function RootLayout({
     >
       <body className="min-h-screen flex flex-col bg-black text-white font-sans antialiased relative overflow-x-clip">
         <GlobalShaderBackground />
-        <RootProvider
-          theme={{
-            defaultTheme: "dark",
-            enableSystem: false,
-          }}
-        >
-          <Navbar />
-          <div className="flex-1 min-w-0">{children}</div>
-          <Footer />
-        </RootProvider>
+        <Navbar />
+        <div className="flex-1 min-w-0">{children}</div>
+        <Footer />
       </body>
     </html>
   );

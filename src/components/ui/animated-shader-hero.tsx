@@ -97,11 +97,12 @@ void main(void) {
 }`;
 
 // Reusable Shader Background Hook
-export const useShaderBackground = () => {
+export const useShaderBackground = (paused = false) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number>();
   const rendererRef = useRef<WebGLRenderer | null>(null);
   const pointersRef = useRef<PointerHandler | null>(null);
+  const pausedRef = useRef<boolean>(paused);
 
   // WebGL Renderer class
   class WebGLRenderer {
@@ -366,7 +367,7 @@ void main(){gl_Position=position;}`;
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const loop = (now: number) => {
-    if (!rendererRef.current || !pointersRef.current || document.hidden) return;
+    if (pausedRef.current || !rendererRef.current || !pointersRef.current || document.hidden) return;
     
     if (now - lastFrameTime >= FRAME_INTERVAL || lastFrameTime === 0) {
       lastFrameTime = now;
@@ -382,6 +383,22 @@ void main(){gl_Position=position;}`;
   };
 
   useEffect(() => {
+    pausedRef.current = paused;
+    if (paused) {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = undefined;
+      }
+      return;
+    }
+
+    if (rendererRef.current && !animationFrameRef.current) {
+      resize();
+      animationFrameRef.current = requestAnimationFrame(loop);
+    }
+  }, [paused]);
+
+  useEffect(() => {
     if (!canvasRef.current) return;
 
     const canvas = canvasRef.current;
@@ -395,19 +412,16 @@ void main(){gl_Position=position;}`;
     
     resize();
     
-    if (rendererRef.current.test(defaultShaderSource) === null) {
-      rendererRef.current.updateShader(defaultShaderSource);
+    if (!pausedRef.current) {
+      loop(0);
     }
     
-    loop(0);
-    
     const onVisibilityChange = () => {
-      if (!document.hidden) {
+      if (!document.hidden && !pausedRef.current) {
         if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
         loop(performance.now());
       }
     };
-
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', onVisibilityChange);
     
@@ -519,8 +533,8 @@ export const AnimatedShaderHero: React.FC<HeroProps> = ({
   );
 };
 
-export const AnimatedShaderBackgroundCanvas: React.FC<{ className?: string }> = ({ className = "" }) => {
-  const canvasRef = useShaderBackground();
+export const AnimatedShaderBackgroundCanvas: React.FC<{ className?: string; paused?: boolean }> = ({ className = "", paused = false }) => {
+  const canvasRef = useShaderBackground(paused);
   return (
     <canvas
       ref={canvasRef}

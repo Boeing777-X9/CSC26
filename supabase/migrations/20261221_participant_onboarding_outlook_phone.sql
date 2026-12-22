@@ -164,6 +164,7 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+#variable_conflict use_column
 declare
   v_user_id uuid := auth.uid();
   v_jwt_email text := nullif(lower(btrim(coalesce((select auth.jwt()) ->> 'email', ''))), '');
@@ -212,7 +213,7 @@ begin
   v_expected_outlook := v_first_name || '.' || v_reg_alnum || '@muj.manipal.edu';
 
   if v_first_name = '' or v_reg_alnum = '' or v_clean_outlook <> v_expected_outlook then
-    raise exception 'MUJ Outlook ID must match firstname.regno@muj.manipal.edu (%).', v_expected_outlook;
+    raise exception 'MUJ Outlook ID does not match your Name or MUJ Registration Number.';
   end if;
 
   if v_clean_cc <> 'OTHER' then
@@ -318,9 +319,9 @@ begin
       avatar_url = coalesce(excluded.avatar_url, public.cyberspace_profiles.avatar_url),
       updated_at = now();
   else
-    update public.cyberspace_profiles
+    update public.cyberspace_profiles as cp
     set
-      user_id = coalesce(user_id, v_user_id),
+      user_id = coalesce(cp.user_id, v_user_id),
       outlook_id = v_clean_outlook,
       name = v_clean_name,
       course = v_clean_course,
@@ -329,9 +330,9 @@ begin
       phone_country_code = v_clean_cc,
       phone = v_formatted_phone,
       email = v_jwt_email,
-      avatar_url = coalesce(v_avatar_url, avatar_url),
+      avatar_url = coalesce(v_avatar_url, cp.avatar_url),
       updated_at = now()
-    where lower(registration_no) = lower(v_clean_reg);
+    where lower(cp.registration_no) = lower(v_clean_reg);
   end if;
 
   return query
@@ -458,7 +459,7 @@ begin
   v_expected_outlook := v_first_name || '.' || v_reg_alnum || '@muj.manipal.edu';
 
   if v_first_name = '' or v_reg_alnum = '' or v_clean_outlook <> v_expected_outlook then
-    raise exception 'MUJ Outlook ID must match firstname.regno@muj.manipal.edu (%).', v_expected_outlook;
+    raise exception 'MUJ Outlook ID does not match your Name or MUJ Registration Number.';
   end if;
 
   if v_clean_cc <> 'OTHER' then
@@ -703,9 +704,9 @@ begin
       updated_at = now()
     returning cyberspace_id, access_token into v_cyberspace_id, v_profile_token;
   else
-    update public.cyberspace_profiles
+    update public.cyberspace_profiles as cp
     set
-      user_id = coalesce(user_id, v_user_id),
+      user_id = coalesce(cp.user_id, v_user_id),
       outlook_id = v_clean_outlook,
       name = v_clean_name,
       course = v_clean_course,
@@ -714,10 +715,10 @@ begin
       phone_country_code = v_clean_cc,
       phone = v_formatted_phone,
       email = v_effective_email,
-      avatar_url = coalesce(v_avatar_url, avatar_url),
+      avatar_url = coalesce(v_avatar_url, cp.avatar_url),
       updated_at = now()
-    where lower(registration_no) = lower(v_clean_reg)
-    returning access_token into v_profile_token;
+    where lower(cp.registration_no) = lower(v_clean_reg)
+    returning cp.access_token into v_profile_token;
   end if;
 
   loop

@@ -29,7 +29,6 @@ import {
 } from "@/data/mujCourses";
 import {
   PHONE_COUNTRY_OPTIONS,
-  buildExpectedMujOutlookId,
   splitStoredPhone,
   validateMujOutlookId,
   validatePhoneByCountry
@@ -45,10 +44,8 @@ import {
   Copy,
   Check,
   Users,
-  AlertCircle,
   Loader2,
   ArrowLeft,
-  BadgeCheck,
   MessageCircle
 } from "lucide-react";
 
@@ -65,28 +62,24 @@ function GoogleVerificationPanel({
 })
 {
   return (
-    <div className="py-4 space-y-5">
-      <div className="space-y-2">
-        <div className="text-xs font-mono uppercase tracking-wider text-[#ff7900]">
-          Step 1 &middot; Google Verification
-        </div>
+    <div className="py-2 space-y-5">
+      <div className="space-y-1.5">
         <h2 className="text-xl font-bold text-white">Sign in with Google</h2>
-        <p className="text-sm text-zinc-400 leading-relaxed">
-          Sign in with Google first to save your details in the Cyber Space Club participant directory and get your CSC ID.
+        <p className="text-sm text-zinc-400">
+          Verify your Google account to continue registration and get your CSC ID.
         </p>
       </div>
 
       {teamCodeParam && (
-        <div className="rounded-lg border border-[#ff7900]/30 bg-[#ff7900]/10 px-3.5 py-2.5 text-xs font-mono text-zinc-200">
-          Joining team invite code <span className="text-[#ff7900] font-bold">{teamCodeParam}</span> after Google sign-in.
+        <div className="border-l-2 border-[#ff7900] pl-3 text-xs font-mono text-zinc-300">
+          Team invite <span className="text-white font-semibold">{teamCodeParam}</span> will be applied after sign-in.
         </div>
       )}
 
       {googleAuthError && (
-        <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
-          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-          <span>{googleAuthError}</span>
-        </div>
+        <p role="alert" className="border-l-2 border-rose-400 pl-3 text-xs text-rose-300">
+          {googleAuthError}
+        </p>
       )}
 
       <button
@@ -135,7 +128,10 @@ function EventFormsContent()
   const supabase = useMemo(() => createClient(), []);
 
   const eventIdParam = searchParams.get("eventId") ?? "";
-  const teamCodeParam = (searchParams.get("team") ?? "").trim().toUpperCase();
+  const teamCodeParam = (searchParams.get("team") ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
 
   const [loadingEvent, setLoadingEvent] = useState(true);
   const [checkingAuth, setCheckingAuth] = useState(true);
@@ -165,7 +161,6 @@ function EventFormsContent()
   const [editingProfile, setEditingProfile] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
-  const [profileJustSavedCscId, setProfileJustSavedCscId] = useState<string | null>(null);
 
   const [paymentPreview, setPaymentPreview] = useState<string>("");
   const [paymentProofUrl, setPaymentProofUrl] = useState<string>("");
@@ -185,10 +180,6 @@ function EventFormsContent()
   const [copiedWaLink, setCopiedWaLink] = useState(false);
 
   const computedYear = useMemo(() => calculateYearFromRegNo(registrationNo), [registrationNo]);
-  const expectedOutlookId = useMemo(
-    () => buildExpectedMujOutlookId(name, registrationNo),
-    [name, registrationNo]
-  );
   const outlookCheck = useMemo(
     () => validateMujOutlookId(name, registrationNo, outlookId),
     [name, registrationNo, outlookId]
@@ -597,7 +588,6 @@ function EventFormsContent()
   {
     setSubmitError(null);
     setProfileError(null);
-    setProfileJustSavedCscId(null);
     setGoogleAuthError(null);
     await supabase.auth.signOut();
     setAuthUser(null);
@@ -675,7 +665,6 @@ function EventFormsContent()
 
     setDirectoryProfile(data);
     saveStoredParticipantIdentity(data.profile_token, data.cyberspace_id);
-    setProfileJustSavedCscId(data.cyberspace_id);
     setEditingProfile(false);
     setName(data.name);
     setRegistrationNo(data.registration_no);
@@ -886,26 +875,27 @@ function EventFormsContent()
     );
   }
 
-  if (alreadyRegisteredRedirect && event)
+  if (alreadyRegisteredRedirect)
   {
     return (
       <div className="min-h-[calc(100vh-80px)] px-4 py-12 flex items-center justify-center">
-        <div className="max-w-md w-full rounded-xl border border-[#ff7900]/40 bg-[#0b0d14]/90 p-7 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#ff7900]">
-            <AlertCircle className="w-4 h-4" />
-            <span>Already Registered</span>
+        <div className="max-w-md w-full border-l-2 border-[#ff7900] pl-5 space-y-4">
+          <div className="text-xs font-mono uppercase tracking-wider text-[#ff7900]">
+            Already Registered
           </div>
-          <h1 className="text-xl font-bold text-white">{event.title}</h1>
+          {event && <h1 className="text-xl font-bold text-white">{event.title}</h1>}
           <p className="text-sm text-zinc-300">
-            You have already registered for this event. Only one registration per person is allowed. Redirecting to your registered events...
+            You have already registered for this event. Redirecting to your registered events...
           </p>
-          <div className="pt-2 flex flex-wrap items-center gap-3">
-            <Link
-              href={`/member/events?alreadyRegistered=${event.id}`}
-              className="rounded-lg bg-[#ff7900] px-4 py-2 text-xs font-bold text-black hover:bg-[#ff8f2b] transition-colors"
-            >
-              View Registered Events
-            </Link>
+          <div className="pt-1 flex flex-wrap items-center gap-4">
+            {event && (
+              <Link
+                href={`/member/events?alreadyRegistered=${event.id}`}
+                className="rounded-lg bg-[#ff7900] px-4 py-2 text-xs font-bold text-black hover:bg-[#ff8f2b] transition-colors"
+              >
+                View Registered Events
+              </Link>
+            )}
             <Link href="/events" className="text-xs font-mono text-zinc-400 hover:text-white">
               &larr; Back to Events
             </Link>
@@ -918,25 +908,25 @@ function EventFormsContent()
   if (authUser && (!directoryProfile || !directoryProfile.outlook_id || editingProfile))
   {
     return (
-      <div className="min-h-[calc(100vh-80px)] px-3.5 py-6 sm:px-8 sm:py-10 flex items-center justify-center">
+      <div className="min-h-[calc(100vh-80px)] px-4 pt-8 pb-12 sm:px-8 flex items-center justify-center">
         <div className="w-full max-w-lg space-y-4">
           <Link href="/events" className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-400 hover:text-white">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Events
           </Link>
 
-          <section className="rounded-xl border border-white/10 bg-[#0b0d14]/90 p-5 sm:p-7">
+          <section className="rounded-xl border border-white/10 bg-black/55 p-5 sm:p-7">
             <form onSubmit={handleSaveDirectoryProfile} className="space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/10">
-                <div className="space-y-1 min-w-0">
-                  <div className="text-xs font-mono uppercase tracking-wider text-[#ff7900]">
-                    {editingProfile ? "Update Participant Directory Profile" : "Step 2 \u00B7 Initial Participant Details"}
-                  </div>
-                  <div className="text-xs font-mono text-zinc-300 truncate">
-                    Google: {authUser.email}
-                    {directoryProfile?.cyberspace_id ? ` \u00B7 CSC ID ${directoryProfile.cyberspace_id}` : ""}
+              <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
+                <div className="space-y-0.5 min-w-0">
+                  <h1 className="text-lg font-bold text-white">
+                    {editingProfile ? "Edit Participant Details" : "Participant Details"}
+                  </h1>
+                  <div className="text-xs font-mono text-zinc-400 truncate">
+                    {authUser.email}
+                    {directoryProfile?.cyberspace_id ? ` · ${directoryProfile.cyberspace_id}` : ""}
                   </div>
                 </div>
-                <div className="flex items-center gap-3 self-start sm:self-auto">
+                <div className="flex items-center gap-3 shrink-0 whitespace-nowrap pt-0.5">
                   {editingProfile && directoryProfile?.outlook_id && (
                     <button
                       type="button"
@@ -955,7 +945,7 @@ function EventFormsContent()
                     onClick={handleSwitchGoogleAccount}
                     className="text-xs font-mono text-zinc-400 hover:text-white cursor-pointer"
                   >
-                    Switch account
+                    Switch
                   </button>
                 </div>
               </div>
@@ -994,8 +984,8 @@ function EventFormsContent()
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-mono text-zinc-400">Year (Auto-Calculated)</label>
-                    <div className="min-h-[44px] w-full rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm font-mono flex items-center justify-between">
+                    <label className="text-xs font-mono text-zinc-400">Year</label>
+                    <div className="min-h-[44px] w-full border-b border-white/15 px-1 py-2.5 text-sm font-mono flex items-center justify-between">
                       {computedYear ? (
                         <>
                           <span className="text-white font-semibold">{computedYear.label}</span>
@@ -1003,7 +993,7 @@ function EventFormsContent()
                         </>
                       ) : (
                         <span className="text-zinc-500 text-xs">
-                          Derived from first 2 digits
+                          Auto-calculated
                         </span>
                       )}
                     </div>
@@ -1019,20 +1009,9 @@ function EventFormsContent()
                     autoCorrect="off"
                     value={outlookId}
                     onChange={(e) => setOutlookId(e.target.value)}
-                    placeholder={expectedOutlookId || "firstname.regno@muj.manipal.edu"}
+                    placeholder="Enter your MUJ Outlook ID"
                     className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-base sm:text-sm font-mono text-white focus:border-[#ff7900] focus:outline-none"
                   />
-                  {expectedOutlookId ? (
-                    <p className={`text-[11px] font-mono ${outlookCheck.valid ? "text-emerald-400" : outlookId.trim() ? "text-rose-300" : "text-zinc-400"}`}>
-                      {outlookCheck.valid
-                        ? `Verified format: ${outlookCheck.expected}`
-                        : `Format: ${expectedOutlookId}`}
-                    </p>
-                  ) : (
-                    <p className="text-[11px] font-mono text-zinc-500">
-                      Always firstname.regno@muj.manipal.edu
-                    </p>
-                  )}
                 </div>
 
                 <div className="space-y-1.5">
@@ -1087,19 +1066,13 @@ function EventFormsContent()
                       className="min-h-[44px] flex-1 rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-base sm:text-sm font-mono text-white focus:border-[#ff7900] focus:outline-none"
                     />
                   </div>
-                  <p className={`text-[11px] font-mono ${phoneCheck.valid ? "text-emerald-400" : phone ? "text-rose-300" : "text-zinc-400"}`}>
-                    {phoneCountryCode === "+91"
-                      ? `India (+91): must be 10 digits (${phoneCheck.digits.length}/10)`
-                      : `International (${phoneCountryCode === "OTHER" ? "with country code" : phoneCountryCode}): 6-15 digits (${phoneCheck.digits.length} entered)`}
-                  </p>
                 </div>
               </div>
 
               {profileError && (
-                <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
-                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                  <span>{profileError}</span>
-                </div>
+                <p role="alert" className="border-l-2 border-rose-400 pl-3 text-xs text-rose-300">
+                  {profileError}
+                </p>
               )}
 
               <button
@@ -1134,7 +1107,7 @@ function EventFormsContent()
   {
     return (
       <div className="min-h-[calc(100vh-80px)] px-4 py-12 flex items-center justify-center">
-        <div className="max-w-md w-full rounded-xl border border-white/10 bg-[#0b0d14]/90 p-7 space-y-4">
+        <div className="max-w-md w-full border-l-2 border-rose-400 pl-4 space-y-3">
           <p className="text-sm text-rose-300">{loadError}</p>
           <Link href="/events" className="inline-flex items-center gap-1.5 text-xs font-mono text-[#ff7900] hover:underline">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Events
@@ -1147,7 +1120,7 @@ function EventFormsContent()
   if (!event)
   {
     return (
-      <div className="min-h-[calc(100vh-80px)] px-4 py-10 sm:px-8">
+      <div className="min-h-[calc(100vh-80px)] px-4 pt-8 pb-12 sm:px-8">
         <div className="mx-auto max-w-3xl space-y-6">
           <div className="border-b border-white/10 pb-4 flex items-center justify-between">
             <div>
@@ -1160,11 +1133,11 @@ function EventFormsContent()
           </div>
 
           {openEvents.length === 0 ? (
-            <div className="rounded-xl border border-white/10 bg-[#0b0d14]/90 p-6 text-sm text-zinc-400">
+            <p className="text-sm text-zinc-400 py-4">
               No events currently have open registrations.
-            </div>
+            </p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="divide-y divide-white/10 border-t border-b border-white/10">
               {openEvents.map((ev) =>
               {
                 const isAlreadyReg = registeredEventIds.has(ev.id);
@@ -1179,7 +1152,7 @@ function EventFormsContent()
                         : `/events/forms?eventId=${ev.id}`
                     )
                   }
-                  className="text-left rounded-xl border border-white/10 bg-[#0b0d14]/90 p-5 hover:border-[#ff7900]/60 transition-colors cursor-pointer space-y-2"
+                  className="w-full text-left py-4 px-1 hover:bg-white/[0.02] transition-colors cursor-pointer space-y-1"
                 >
                   <div className="flex items-center justify-between text-xs font-mono text-[#ff7900]">
                     <span>{ev.date}</span>
@@ -1199,74 +1172,39 @@ function EventFormsContent()
 
   const posterUrl = event.image_url || event.image || "";
 
-  if (alreadyRegisteredRedirect)
-  {
-    return (
-      <div className="min-h-[calc(100vh-80px)] px-4 py-12 flex items-center justify-center">
-        <div className="max-w-md w-full rounded-xl border border-[#ff7900]/40 bg-[#0b0d14]/90 p-7 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#ff7900]">
-            <AlertCircle className="w-4 h-4" />
-            <span>Already Registered</span>
-          </div>
-          <h1 className="text-xl font-bold text-white">{event.title}</h1>
-          <p className="text-sm text-zinc-300">
-            You have already registered for this event. Only one registration per person is allowed. Redirecting to your registered events...
-          </p>
-          <div className="pt-2 flex flex-wrap items-center gap-3">
-            <Link
-              href={`/member/events?alreadyRegistered=${event.id}`}
-              className="rounded-lg bg-[#ff7900] px-4 py-2 text-xs font-bold text-black hover:bg-[#ff8f2b] transition-colors"
-            >
-              View Registered Events
-            </Link>
-            <Link href="/events" className="text-xs font-mono text-zinc-400 hover:text-white">
-              &larr; Back to Events
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   if (submitted)
   {
     return (
-      <div className="min-h-[calc(100vh-80px)] px-4 py-10 sm:px-8">
-        <div className="mx-auto max-w-xl rounded-xl border border-white/10 bg-[#0b0d14]/90 p-6 sm:p-8 space-y-6">
-          <div className="space-y-1.5 border-b border-white/10 pb-5">
-            <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-              Registration Confirmed
-            </span>
-            <h1 className="text-2xl font-bold text-white">{event.title}</h1>
-            <p className="text-sm text-zinc-400">
-              {name} ({registrationNo.toUpperCase()}) &middot; {course} &middot; {computedYear?.label}
-            </p>
-          </div>
+      <div className="min-h-[calc(100vh-80px)] px-4 pt-8 pb-12 sm:px-8">
+        <div className="mx-auto max-w-xl rounded-xl border border-white/10 bg-black/55 p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-5">
+            <div className="space-y-1">
+              <span className="text-xs font-mono uppercase tracking-wider text-[#ff7900]">
+                Registration Confirmed
+              </span>
+              <h1 className="text-2xl font-bold text-white">{event.title}</h1>
+              <p className="text-sm text-zinc-400">
+                {name} ({registrationNo.toUpperCase()}) &middot; {course} &middot; {computedYear?.label}
+              </p>
+            </div>
 
-          {submitted.cyberspace_id && (
-            <div className="rounded-xl border border-[#ff7900]/40 bg-[#ff7900]/10 p-4 space-y-2">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#ff7900]">
-                  <BadgeCheck className="w-4 h-4" />
-                  <span>Your CSC ID</span>
+            {submitted.cyberspace_id && (
+              <div className="flex items-center gap-2.5 shrink-0">
+                <div>
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">CSC ID</div>
+                  <div className="text-sm font-mono font-bold text-[#ff7900]">{submitted.cyberspace_id}</div>
                 </div>
                 <button
                   type="button"
                   onClick={handleCopyCyberspaceId}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#ff7900]/40 bg-black/50 px-2.5 py-1 text-xs font-mono text-white hover:border-[#ff7900] cursor-pointer"
+                  className="p-2 rounded-lg border border-white/15 text-zinc-300 hover:text-white cursor-pointer"
+                  title="Copy CSC ID"
                 >
                   {copiedCyberspaceId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedCyberspaceId ? "Copied" : "Copy"}</span>
                 </button>
               </div>
-              <div className="text-xl sm:text-2xl font-mono font-bold tracking-wider text-white">
-                {submitted.cyberspace_id}
-              </div>
-              <p className="text-xs text-zinc-300">
-                Saved in the Cyber Space Club participant directory and linked to {authUser?.email || registrationNo.toUpperCase()} for all events.
-              </p>
-            </div>
-          )}
+            )}
+          </div>
 
           <EventPassCard
             registrationId={submitted.registration_id}
@@ -1291,34 +1229,28 @@ function EventFormsContent()
           />
 
           {freeWaGroupLink && (
-            <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 space-y-3">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400">
-                  <MessageCircle className="w-4 h-4" />
-                  <span>Event WhatsApp Group</span>
-                </div>
-                <p className="text-xs text-zinc-300">
-                  Join the official WhatsApp group for updates, venue announcements, and coordination.
-                </p>
+            <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-zinc-300">
+                <span className="font-mono text-zinc-400 block">WhatsApp Group</span>
+                <span>Join for event updates and coordination.</span>
               </div>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <a
                   href={freeWaGroupLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2.5 text-xs font-bold text-black hover:bg-emerald-400 transition-colors"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-bold text-black hover:bg-emerald-400 transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>Join WhatsApp Group</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Join Group</span>
+                  <ExternalLink className="w-3 h-3" />
                 </a>
                 <button
                   type="button"
                   onClick={handleCopyWaLink}
-                  className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-black/50 px-3.5 py-2.5 text-xs font-mono text-zinc-200 hover:border-emerald-400 cursor-pointer"
+                  className="min-h-[40px] rounded-lg border border-white/15 px-3 py-2 text-xs font-mono text-zinc-200 hover:border-white/30 cursor-pointer"
                 >
-                  {copiedWaLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedWaLink ? "Copied Link" : "Copy Link"}</span>
+                  {copiedWaLink ? "Copied" : "Copy"}
                 </button>
               </div>
             </div>
@@ -1337,7 +1269,7 @@ function EventFormsContent()
                     </p>
                   </div>
 
-                  <div className="rounded-lg border border-white/15 bg-black/60 p-3 flex items-center justify-between gap-2">
+                  <div className="border-b border-white/15 pb-2 flex items-center justify-between gap-3">
                     <span className="text-xs font-mono text-zinc-200 truncate">
                       {shareInviteUrl}
                     </span>
@@ -1380,7 +1312,7 @@ function EventFormsContent()
   }
 
   return (
-    <div className="min-h-[calc(100vh-80px)] px-3.5 py-4 sm:px-8 sm:py-10">
+    <div className="min-h-[calc(100vh-80px)] px-4 pt-8 pb-12 sm:px-8 sm:pt-10">
       <div className="mx-auto max-w-4xl space-y-5 sm:space-y-6">
         <div className="flex items-center justify-between border-b border-white/10 pb-3 sm:pb-4">
           <Link href="/events" className="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-mono text-zinc-400 hover:text-white">
@@ -1391,7 +1323,7 @@ function EventFormsContent()
           </span>
         </div>
 
-        <div className="lg:hidden rounded-xl border border-white/10 bg-[#0b0d14]/90 p-4 space-y-3">
+        <div className="lg:hidden pb-4 border-b border-white/10 space-y-2.5">
           <div className="flex items-start gap-3.5">
             {posterUrl && (
               <img
@@ -1482,7 +1414,7 @@ function EventFormsContent()
             </div>
           </aside>
 
-          <section className="lg:col-span-7 rounded-xl border border-white/10 bg-[#0b0d14]/90 p-5 sm:p-7">
+          <section className="lg:col-span-7 rounded-xl border border-white/10 bg-black/55 p-5 sm:p-7">
             {!event.registration_live ? (
               <div className="py-6 space-y-2">
                 <h2 className="text-lg font-bold text-white">Registrations Closed</h2>
@@ -1499,20 +1431,17 @@ function EventFormsContent()
               />
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/10">
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-emerald-400">
-                      <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
-                      <span>Signed in with Google</span>
-                      <span className="text-[#ff7900]">
-                        &middot; CSC ID {directoryProfile.cyberspace_id}
-                      </span>
-                    </div>
-                    <div className="text-xs font-mono text-zinc-300 truncate">
+                <div className="flex items-center justify-between gap-4 pb-3.5 border-b border-white/10">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="font-mono text-xs font-semibold text-[#ff7900] shrink-0">
+                      {directoryProfile.cyberspace_id}
+                    </span>
+                    <span className="text-zinc-600 shrink-0">/</span>
+                    <span className="text-xs font-mono text-zinc-400 truncate">
                       {authUser.email}
-                    </div>
+                    </span>
                   </div>
-                  <div className="flex items-center gap-3 self-start sm:self-auto">
+                  <div className="flex items-center gap-3 shrink-0 whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() =>
@@ -1520,69 +1449,63 @@ function EventFormsContent()
                         setEditingProfile(true);
                         setProfileError(null);
                       }}
-                      className="text-xs font-mono text-[#ff7900] hover:underline cursor-pointer"
+                      className="text-xs font-mono text-zinc-300 hover:text-white cursor-pointer"
                     >
-                      Edit details
+                      Edit
                     </button>
                     <button
                       type="button"
                       onClick={handleSwitchGoogleAccount}
-                      className="text-xs font-mono text-zinc-400 hover:text-white cursor-pointer"
+                      className="text-xs font-mono text-zinc-500 hover:text-white cursor-pointer"
                     >
-                      Switch account
+                      Switch
                     </button>
                   </div>
                 </div>
 
-                {profileJustSavedCscId && (
-                  <div className="rounded-lg border border-[#ff7900]/40 bg-[#ff7900]/10 px-3.5 py-2.5 text-xs font-mono text-zinc-200">
-                    Profile saved in directory. Your CSC ID is <span className="text-[#ff7900] font-bold">{profileJustSavedCscId}</span>.
-                  </div>
-                )}
-
-                <div className="rounded-lg border border-white/10 bg-black/40 p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                <div className="pb-4 border-b border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs">
                   <div>
-                    <span className="font-mono text-zinc-500 block">Name</span>
-                    <span className="text-white font-medium">{name}</span>
+                    <span className="text-zinc-500 block">Name</span>
+                    <span className="text-white">{name}</span>
                   </div>
                   <div>
-                    <span className="font-mono text-zinc-500 block">Registration No &middot; Year</span>
+                    <span className="text-zinc-500 block">Reg No &middot; Year</span>
                     <span className="font-mono text-white">{registrationNo} &middot; {computedYear?.label}</span>
                   </div>
                   <div>
-                    <span className="font-mono text-zinc-500 block">MUJ Outlook ID</span>
-                    <span className="font-mono text-zinc-200 break-all">{outlookId}</span>
+                    <span className="text-zinc-500 block">Outlook ID</span>
+                    <span className="font-mono text-zinc-300 break-all">{outlookId}</span>
                   </div>
                   <div>
-                    <span className="font-mono text-zinc-500 block">Phone</span>
-                    <span className="font-mono text-zinc-200">{phoneCheck.formatted || phone}</span>
+                    <span className="text-zinc-500 block">Phone</span>
+                    <span className="font-mono text-zinc-300">{phoneCheck.formatted || phone}</span>
                   </div>
                   <div className="sm:col-span-2">
-                    <span className="font-mono text-zinc-500 block">Branch / Course</span>
-                    <span className="text-zinc-200">{course}</span>
+                    <span className="text-zinc-500 block">Branch</span>
+                    <span className="text-zinc-300">{course}</span>
                   </div>
                 </div>
                 {event.is_team_event && (
-                  <div className="space-y-3 pb-4 border-b border-white/10">
-                    <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-4 pb-4 border-b border-white/10">
+                    <div className="flex items-center gap-6 border-b border-white/10">
                       <button
                         type="button"
                         onClick={() => setTeamMode("create")}
-                        className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-mono cursor-pointer transition-colors ${
+                        className={`pb-2.5 text-xs font-mono border-b-2 transition-colors cursor-pointer ${
                           teamMode === "create"
-                            ? "border-[#ff7900] bg-[#ff7900]/15 text-white"
-                            : "border-white/10 bg-black/40 text-zinc-400 hover:text-white"
+                            ? "border-[#ff7900] text-white font-semibold"
+                            : "border-transparent text-zinc-400 hover:text-white"
                         }`}
                       >
-                        Create New Team
+                        Create Team
                       </button>
                       <button
                         type="button"
                         onClick={() => setTeamMode("join")}
-                        className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-mono cursor-pointer transition-colors ${
+                        className={`pb-2.5 text-xs font-mono border-b-2 transition-colors cursor-pointer ${
                           teamMode === "join"
-                            ? "border-[#ff7900] bg-[#ff7900]/15 text-white"
-                            : "border-white/10 bg-black/40 text-zinc-400 hover:text-white"
+                            ? "border-[#ff7900] text-white font-semibold"
+                            : "border-transparent text-zinc-400 hover:text-white"
                         }`}
                       >
                         Join via Invite Code
@@ -1602,7 +1525,7 @@ function EventFormsContent()
                         />
                       </div>
                     ) : (
-                      <div className="space-y-2">
+                      <div className="space-y-2.5">
                         <label className="text-xs font-mono text-zinc-400">Team Invite Code</label>
                         <div className="flex gap-2">
                           <input
@@ -1610,7 +1533,7 @@ function EventFormsContent()
                             type="text"
                             autoCapitalize="characters"
                             value={inviteCodeInput}
-                            onChange={(e) => setInviteCodeInput(e.target.value.toUpperCase())}
+                            onChange={(e) => setInviteCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                             placeholder="e.g. A1B2C3D4"
                             className="min-h-[44px] flex-1 rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-base sm:text-sm font-mono text-white uppercase focus:border-[#ff7900] focus:outline-none"
                           />
@@ -1630,17 +1553,15 @@ function EventFormsContent()
                           <p className="text-xs text-rose-300">{teamLookupError}</p>
                         )}
                         {teamSummary && (
-                          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs space-y-0.5">
-                            <div className="text-white font-semibold">
+                          <div className="border-l-2 border-[#ff7900] pl-3 py-0.5 text-xs space-y-0.5">
+                            <div className="text-white font-medium">
                               Team: {teamSummary.team_name}
                             </div>
-                            <div className="text-zinc-300">
-                              Leader: {teamSummary.leader_name} &middot; Members: {teamSummary.member_count}/{teamSummary.max_size}
+                            <div className="text-zinc-400">
+                              Leader: {teamSummary.leader_name} &middot; {teamSummary.member_count}/{teamSummary.max_size} members
                             </div>
-                            {teamIsFull ? (
-                              <div className="text-rose-300 font-semibold">This team is already full.</div>
-                            ) : (
-                              <div className="text-emerald-300">No payment needed for teammates.</div>
+                            {teamIsFull && (
+                              <div className="text-rose-300">This team is already full.</div>
                             )}
                           </div>
                         )}
@@ -1676,19 +1597,19 @@ function EventFormsContent()
                       )}
                     </div>
 
-                    <div className="space-y-2">
-                      <label className="block rounded-lg border border-dashed border-white/20 bg-black/40 p-4 text-center cursor-pointer hover:border-[#ff7900]/60 transition-colors">
-                        <div className="flex flex-col items-center gap-1.5">
+                    <div className="space-y-2.5">
+                      <label className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-white/20 px-4 py-3 cursor-pointer hover:border-[#ff7900]/60 transition-colors">
+                        <div className="flex items-center gap-2.5 min-w-0">
                           {uploadingProof || scanningOcr ? (
-                            <ScanLine className="w-5 h-5 text-[#ff7900] animate-pulse" />
+                            <ScanLine className="w-4 h-4 text-[#ff7900] animate-pulse shrink-0" />
                           ) : (
-                            <UploadCloud className="w-5 h-5 text-zinc-400" />
+                            <UploadCloud className="w-4 h-4 text-zinc-400 shrink-0" />
                           )}
-                          <span className="text-xs font-medium text-white">
-                            {paymentProofUrl ? "Replace Payment Screenshot" : "Upload Payment Screenshot (Auto-scans UTR)"}
+                          <span className="text-xs text-white truncate">
+                            {paymentProofUrl ? "Replace payment screenshot" : "Upload payment screenshot"}
                           </span>
-                          <span className="text-[11px] text-zinc-500">PNG, JPG, or WEBP up to 5 MB</span>
                         </div>
+                        <span className="text-[11px] font-mono text-zinc-400 shrink-0">Browse</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -1702,13 +1623,11 @@ function EventFormsContent()
                       )}
 
                       {paymentPreview && (
-                        <div className="rounded-lg border border-white/10 bg-black p-2">
-                          <img
-                            src={paymentPreview}
-                            alt="Payment screenshot preview"
-                            className="max-h-48 mx-auto object-contain rounded"
-                          />
-                        </div>
+                        <img
+                          src={paymentPreview}
+                          alt="Payment screenshot preview"
+                          className="max-h-44 object-contain rounded border border-white/10"
+                        />
                       )}
                     </div>
 
@@ -1730,10 +1649,9 @@ function EventFormsContent()
                 )}
 
                 {submitError && (
-                  <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
-                    <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                    <span>{submitError}</span>
-                  </div>
+                  <p role="alert" className="border-l-2 border-rose-400 pl-3 text-xs text-rose-300">
+                    {submitError}
+                  </p>
                 )}
 
                 <button
