@@ -10,23 +10,29 @@ interface MemberPortalShellProps
 {
   activeTab: MemberPortalTab;
   isSignedIn?: boolean;
+  isClubMember?: boolean;
   children: React.ReactNode;
 }
 
 export default function MemberPortalShell({
   activeTab,
   isSignedIn = true,
+  isClubMember = true,
   children
 }: MemberPortalShellProps)
 {
   const navItems =
   [
-    {
-      key: "profile" as const,
-      label: isSignedIn ? "Profile" : "Member Login",
-      href: isSignedIn ? "/member" : "/login?next=/member",
-      icon: User
-    },
+    ...(isClubMember || !isSignedIn
+      ? [
+          {
+            key: "profile" as const,
+            label: isSignedIn ? "Profile" : "Member Login",
+            href: isSignedIn ? "/member" : "/login?next=/member",
+            icon: User
+          }
+        ]
+      : []),
     {
       key: "events" as const,
       label: "Registered Events",

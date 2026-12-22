@@ -28,11 +28,16 @@ export async function GET(request: Request)
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error && data.user)
     {
-      if (next.startsWith("/admin"))
+      const isParticipantRoute =
+        next.startsWith("/events") ||
+        next.startsWith("/member/events") ||
+        next.startsWith("/certificates");
+
+      if (next.startsWith("/admin") || isParticipantRoute)
       {
-        const adminRes = NextResponse.redirect(`${origin}${next}`);
-        adminRes.cookies.delete("csc_auth_next");
-        return adminRes;
+        const allowRes = NextResponse.redirect(`${origin}${next}`);
+        allowRes.cookies.delete("csc_auth_next");
+        return allowRes;
       }
 
       const [hasMember, isAdmin] = await Promise.all(

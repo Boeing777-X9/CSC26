@@ -15,10 +15,12 @@ export interface SubmitRegistrationInput
   eventId: string;
   name: string;
   registrationNo: string;
+  outlookId?: string | null;
   course: string;
   year: number;
   yearLabel: string;
   email: string | null;
+  phoneCountryCode?: string;
   phone: string;
   teamInviteCode: string | null;
   teamName: string | null;
@@ -78,14 +80,49 @@ export interface CyberspaceProfileRow
 {
   id: string;
   cyberspace_id: string;
+  user_id?: string | null;
   registration_no: string;
+  outlook_id?: string | null;
   name: string;
   course: string;
   year: number;
   year_label: string;
+  phone_country_code?: string | null;
   phone: string;
   email: string | null;
+  avatar_url?: string | null;
   created_at: string;
+  updated_at?: string;
+}
+
+export interface ParticipantDirectoryProfile
+{
+  id: string;
+  cyberspace_id: string;
+  profile_token: string;
+  registration_no: string;
+  outlook_id: string | null;
+  name: string;
+  course: string;
+  year: number;
+  year_label: string;
+  phone_country_code: string;
+  phone: string;
+  email: string | null;
+  avatar_url: string | null;
+  created_at: string;
+}
+
+export interface SaveParticipantDirectoryInput
+{
+  name: string;
+  registrationNo: string;
+  outlookId: string;
+  course: string;
+  year: number;
+  yearLabel: string;
+  phoneCountryCode: string;
+  phoneNumber: string;
 }
 
 export interface CyberspaceIdLookupResult
@@ -124,12 +161,14 @@ export interface RegistrationRow
   checked_in_at?: string | null;
   checked_in_by?: string | null;
   allotted_room?: string | null;
+  outlook_id?: string | null;
   name: string;
   registration_no: string;
   course: string;
   year: number;
   year_label: string;
   email: string | null;
+  phone_country_code?: string | null;
   phone: string | null;
   payment_proof_url: string | null;
   utr_number: string | null;
@@ -185,7 +224,9 @@ export async function submitEventRegistration(
     p_team_invite_code: input.teamInviteCode,
     p_team_name: input.teamName,
     p_payment_proof_url: input.paymentProofUrl,
-    p_utr_number: input.utrNumber
+    p_utr_number: input.utrNumber,
+    p_outlook_id: input.outlookId ?? null,
+    p_phone_country_code: input.phoneCountryCode ?? "+91"
   });
 
   if (error)
@@ -276,6 +317,53 @@ export async function lookupCyberspaceId(
   }
 
   const row = Array.isArray(data) ? (data[0] as CyberspaceIdLookupResult | undefined) : undefined;
+  return { data: row ?? null, error: null };
+}
+
+export async function getMyParticipantProfile(
+  supabase: SupabaseClient
+): Promise<{ data: ParticipantDirectoryProfile | null; error: string | null }>
+{
+  const { data, error } = await supabase.rpc("get_my_participant_profile");
+
+  if (error)
+  {
+    return { data: null, error: error.message };
+  }
+
+  const row = Array.isArray(data)
+    ? (data[0] as ParticipantDirectoryProfile | undefined)
+    : undefined;
+
+  return { data: row ?? null, error: null };
+}
+
+export async function saveParticipantDirectoryProfile(
+  supabase: SupabaseClient,
+  input: SaveParticipantDirectoryInput
+): Promise<{ data: ParticipantDirectoryProfile | null; error: string | null }>
+{
+  const { data, error } = await supabase.rpc("save_participant_directory_profile",
+  {
+    p_name: input.name,
+    p_registration_no: input.registrationNo,
+    p_outlook_id: input.outlookId,
+    p_course: input.course,
+    p_year: input.year,
+    p_year_label: input.yearLabel,
+    p_phone_country_code: input.phoneCountryCode,
+    p_phone_number: input.phoneNumber
+  });
+
+  if (error)
+  {
+    return { data: null, error: error.message };
+  }
+
+  const row = Array.isArray(data)
+    ? (data[0] as ParticipantDirectoryProfile | undefined)
+    : undefined;
+
   return { data: row ?? null, error: null };
 }
 

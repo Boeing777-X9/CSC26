@@ -79,6 +79,7 @@ export default function EventsPage() {
 
   const [events, setEvents] = useState<EventItem[]>([]);
   const [registeredEventIds, setRegisteredEventIds] = useState<Set<string>>(new Set());
+  const [openingEventId, setOpeningEventId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const [searchRegNo, setSearchRegNo] = useState("");
@@ -99,13 +100,22 @@ export default function EventsPage() {
   }, [selectedEventForCertificate]);
 
   useEffect(() => {
+    router.prefetch("/events/forms");
+
     const fetchEvents = async () => {
       setLoading(true);
       try {
         const supabase = createClient();
+        const storedToken = getStoredParticipantToken();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
         const [data, myEventsRes] = await Promise.all([
           listVisibleEvents(supabase),
-          getMyRegisteredEvents(supabase, getStoredParticipantToken())
+          session?.user || storedToken
+            ? getMyRegisteredEvents(supabase, storedToken)
+            : Promise.resolve({ data: [], error: null })
         ]);
 
         if (!myEventsRes.error && myEventsRes.data.length > 0) {
@@ -645,16 +655,18 @@ export default function EventsPage() {
                   {isUpcomingOrOngoing ? (
                     <button
                       type="button"
-                      onClick={() =>
+                      disabled={openingEventId === ev.id}
+                      onClick={() => {
+                        setOpeningEventId(ev.id);
                         router.push(
                           registeredEventIds.has(ev.id)
                             ? `/member/events?alreadyRegistered=${ev.id}`
                             : `/events/forms?eventId=${ev.id}`
-                        )
-                      }
-                      className="min-h-[44px] w-full py-3 px-5 rounded-xl bg-[#ff7900] hover:bg-[#ff8c24] text-black font-sans font-semibold text-sm transition-colors cursor-pointer"
+                        );
+                      }}
+                      className="min-h-[44px] w-full py-3 px-5 rounded-xl bg-[#ff7900] hover:bg-[#ff8c24] text-black font-sans font-semibold text-sm transition-colors cursor-pointer disabled:opacity-70"
                     >
-                      Register
+                      {openingEventId === ev.id ? "Opening..." : "Register"}
                     </button>
                   ) : ev.status === "Completed" && ev.certificateAvailable ? (
                     !showCertInput ? (

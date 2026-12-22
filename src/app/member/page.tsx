@@ -55,7 +55,7 @@ export default async function MemberPage({ searchParams }: MemberPageProps)
   const member = requestedPreview ?? ownMember;
   if (!member && !isAdmin)
   {
-    redirect("/login?error=unauthorized-member");
+    redirect("/member/events");
   }
 
   const previewOptions: MemberPreviewOption[] = isAdmin

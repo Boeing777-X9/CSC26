@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { verifyAdminSession, type AdminPageKey } from "@/lib/crud";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Calendar, ShieldAlert, LayoutDashboard, LogOut, Award, Users, BarChart3, FileClock, QrCode, ShieldCheck, UserCog } from "lucide-react";
+import { Calendar, ShieldAlert, LayoutDashboard, LogOut, Award, Users, BarChart3, FileClock, QrCode, ShieldCheck, UserCog, BadgeCheck } from "lucide-react";
 import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 
 export default function AdminDashboard() {
@@ -138,6 +138,19 @@ export default function AdminDashboard() {
               <h3 className="text-lg font-bold text-white mb-1.5">Registrations</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
                 Review event signups, team rosters, payment screenshots, and OCR UTR codes.
+              </p>
+            </Link>
+            )}
+
+            {canAccess("registrations") && (
+            <Link 
+              href="/admin/registeration?tab=directory" 
+              className="group block bg-[#161922] border border-zinc-800 rounded-2xl p-6 hover:border-[#ff7900] hover:shadow-[0_0_25px_rgba(255,121,0,0.15)] transition-all duration-300 hover:-translate-y-1"
+            >
+              <BadgeCheck className="w-8 h-8 text-[#ff7900] mb-4 group-hover:scale-110 transition-transform" />
+              <h3 className="text-lg font-bold text-white mb-1.5">Participant Directory</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Browse all Google-verified event participants, their CSC IDs, and events joined.
               </p>
             </Link>
             )}

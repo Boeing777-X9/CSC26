@@ -6,9 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
   getCurrentUser,
+  getMyParticipantProfile,
   getMyRegisteredEvents,
+  hasAccessibleMemberRow,
+  isAdminEmail,
   lookupCyberspaceId,
-  type MyRegisteredEventRow
+  type MyRegisteredEventRow,
+  type ParticipantDirectoryProfile
 } from "@/lib/crud";
 import {
   getStoredCyberspaceId,
@@ -36,6 +40,9 @@ function MemberRegisteredEventsContent()
 
   const [loading, setLoading] = useState(true);
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+  const [isClubMember, setIsClubMember] = useState(true);
+  const [signingInGoogle, setSigningInGoogle] = useState(false);
+  const [directoryProfile, setDirectoryProfile] = useState<ParticipantDirectoryProfile | null>(null);
   const [registrations, setRegistrations] = useState<MyRegisteredEventRow[]>([]);
   const [storedCyberspaceId, setStoredCyberspaceId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -54,10 +61,37 @@ function MemberRegisteredEventsContent()
     const user = await getCurrentUser(supabase);
     setSignedInEmail(user?.email ?? null);
 
-    const token = overrideToken ?? getStoredParticipantToken();
-    setStoredCyberspaceId(getStoredCyberspaceId());
+    let effectiveToken = overrideToken ?? getStoredParticipantToken();
 
-    const { data, error } = await getMyRegisteredEvents(supabase, token);
+    if (user)
+    {
+      const [hasMember, isAdmin, profileRes] = await Promise.all(
+      [
+        hasAccessibleMemberRow(supabase),
+        isAdminEmail(supabase, user.email),
+        getMyParticipantProfile(supabase)
+      ]);
+      setIsClubMember(hasMember || isAdmin);
+      if (profileRes.data)
+      {
+        setDirectoryProfile(profileRes.data);
+        saveStoredParticipantIdentity(profileRes.data.profile_token, profileRes.data.cyberspace_id);
+        setStoredCyberspaceId(profileRes.data.cyberspace_id);
+        effectiveToken = profileRes.data.profile_token;
+      }
+      else
+      {
+        setDirectoryProfile(null);
+      }
+    }
+    else
+    {
+      setIsClubMember(false);
+      setDirectoryProfile(null);
+      setStoredCyberspaceId(getStoredCyberspaceId());
+    }
+
+    const { data, error } = await getMyRegisteredEvents(supabase, effectiveToken);
 
     if (error)
     {
@@ -123,13 +157,47 @@ function MemberRegisteredEventsContent()
     await fetchRegistrations(data.profile_token);
   };
 
-  const primaryCyberspaceId = registrations[0]?.cyberspace_id || storedCyberspaceId;
-  const primaryName = registrations[0]?.participant_name;
-  const primaryRegNo = registrations[0]?.registration_no;
+  const handleGoogleSignIn = async () =>
+  {
+    setSigningInGoogle(true);
+    const nextTarget = `${window.location.pathname}${window.location.search}`;
+    document.cookie = `csc_auth_next=${encodeURIComponent(nextTarget)}; path=/; max-age=300; SameSite=Lax`;
+
+    const { error } = await supabase.auth.signInWithOAuth(
+    {
+      provider: "google",
+      options:
+      {
+        redirectTo: `${window.location.origin}/auth/callback`
+      }
+    });
+
+    if (error)
+    {
+      setSigningInGoogle(false);
+    }
+  };
+
+  const handleSignOut = async () =>
+  {
+    await supabase.auth.signOut();
+    setSignedInEmail(null);
+    setIsClubMember(false);
+    setDirectoryProfile(null);
+    await fetchRegistrations(null);
+  };
+
+  const primaryCyberspaceId = registrations[0]?.cyberspace_id || directoryProfile?.cyberspace_id || storedCyberspaceId;
+  const primaryName = registrations[0]?.participant_name || directoryProfile?.name;
+  const primaryRegNo = registrations[0]?.registration_no || directoryProfile?.registration_no;
   const highlightedEvent = registrations.find((r) => r.event_id === alreadyRegisteredEventId);
 
   return (
-    <MemberPortalShell activeTab="events" isSignedIn={Boolean(signedInEmail)}>
+    <MemberPortalShell
+      activeTab="events"
+      isSignedIn={Boolean(signedInEmail)}
+      isClubMember={isClubMember}
+    >
       <div className="space-y-6">
         {alreadyRegisteredEventId && (
           <div className="border-l-2 border-[#ff7900] pl-3.5 py-1 text-sm text-zinc-200">
@@ -144,27 +212,39 @@ function MemberRegisteredEventsContent()
             <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Registered Events</h1>
             <p className="text-xs sm:text-sm text-zinc-400 break-words">
               {primaryName
-                ? `${primaryName} (${primaryRegNo})`
+                ? `${primaryName} (${primaryRegNo})${directoryProfile?.outlook_id ? ` · ${directoryProfile.outlook_id}` : ""}`
                 : signedInEmail || "Event registrations"}
             </p>
           </div>
 
-          {primaryCyberspaceId && (
-            <div className="flex items-center gap-3 self-start sm:self-auto">
-              <div>
-                <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Cyberspace ID</div>
-                <div className="text-sm font-mono font-semibold text-[#ff7900]">{primaryCyberspaceId}</div>
+          <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+            {primaryCyberspaceId && (
+              <div className="flex items-center gap-3">
+                <div>
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">CSC ID</div>
+                  <div className="text-sm font-mono font-semibold text-[#ff7900]">{primaryCyberspaceId}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy("csid", primaryCyberspaceId)}
+                  className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg border border-white/15 text-zinc-300 hover:border-white/30 hover:text-white cursor-pointer"
+                  title="Copy CSC ID"
+                >
+                  {copiedValue === "csid" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                </button>
               </div>
+            )}
+
+            {signedInEmail && !isClubMember && (
               <button
                 type="button"
-                onClick={() => handleCopy("csid", primaryCyberspaceId)}
-                className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg border border-white/15 text-zinc-300 hover:border-white/30 hover:text-white cursor-pointer"
-                title="Copy Cyberspace ID"
+                onClick={handleSignOut}
+                className="min-h-[38px] rounded-lg border border-white/15 px-3 py-1.5 text-xs font-mono text-zinc-300 hover:border-white/30 hover:text-white cursor-pointer"
               >
-                {copiedValue === "csid" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                Sign Out
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {loading ? (
@@ -176,8 +256,27 @@ function MemberRegisteredEventsContent()
           <p className="text-sm text-rose-300">{loadError}</p>
         ) : registrations.length === 0 ? (
           <div className="space-y-5 py-2">
+            {!signedInEmail ? (
+              <div className="space-y-3 pb-4 border-b border-white/10">
+                <p className="text-sm text-zinc-300">
+                  Sign in with Google to load your CSC ID and registered events.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleGoogleSignIn}
+                  disabled={signingInGoogle}
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2.5 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-neutral-950 hover:bg-zinc-200 transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {signingInGoogle ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                  <span>{signingInGoogle ? "Redirecting to Google..." : "Continue with Google"}</span>
+                </button>
+              </div>
+            ) : null}
+
             <p className="text-sm text-zinc-400">
-              No registrations found on this browser. Enter your MUJ Registration Number and Phone to load yours.
+              {signedInEmail
+                ? "No event registrations found for your account yet."
+                : "Or look up legacy registrations with your MUJ Registration Number and Phone."}
             </p>
 
             <form onSubmit={handleLookupSubmit} className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl">
