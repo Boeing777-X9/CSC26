@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 
 interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
@@ -23,27 +23,41 @@ export const SpotlightCard = React.forwardRef<HTMLDivElement, SpotlightCardProps
   ) => {
     const internalRef = useRef<HTMLDivElement | null>(null);
     const divRef = (forwardedRef as React.RefObject<HTMLDivElement>) || internalRef;
-    
-    const [position, setPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-    const [isHovered, setIsHovered] = useState(false);
+    const rafRef = useRef<number>(0);
+
+    useEffect(() => {
+      return () => {
+        if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      };
+    }, []);
 
     const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!divRef.current) return;
-      const rect = divRef.current.getBoundingClientRect();
-      setPosition({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-      });
+      const el = divRef.current;
+      if (el) {
+        const clientX = e.clientX;
+        const clientY = e.clientY;
+        if (rafRef.current) cancelAnimationFrame(rafRef.current);
+        rafRef.current = requestAnimationFrame(() => {
+          const rect = el.getBoundingClientRect();
+          el.style.setProperty("--sx", `${clientX - rect.left}px`);
+          el.style.setProperty("--sy", `${clientY - rect.top}px`);
+        });
+      }
       if (onMouseMove) onMouseMove(e);
     };
 
     const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
-      setIsHovered(true);
+      if (divRef.current) {
+        divRef.current.style.setProperty("--so", "1");
+      }
       if (onMouseEnter) onMouseEnter(e);
     };
 
     const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
-      setIsHovered(false);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (divRef.current) {
+        divRef.current.style.setProperty("--so", "0");
+      }
       if (onMouseLeave) onMouseLeave(e);
     };
 
@@ -60,8 +74,8 @@ export const SpotlightCard = React.forwardRef<HTMLDivElement, SpotlightCardProps
         <div
           className="pointer-events-none absolute -inset-px transition-opacity duration-300 z-10"
           style={{
-            opacity: isHovered ? 1 : 0,
-            background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 80%)`,
+            opacity: "var(--so, 0)",
+            background: `radial-gradient(600px circle at var(--sx, 0px) var(--sy, 0px), ${spotlightColor}, transparent 80%)`,
           }}
         />
 
@@ -69,9 +83,9 @@ export const SpotlightCard = React.forwardRef<HTMLDivElement, SpotlightCardProps
         <div
           className="pointer-events-none absolute -inset-px rounded-2xl transition-opacity duration-300 z-20 border border-[#ff7900]/60"
           style={{
-            opacity: isHovered ? 1 : 0,
-            maskImage: `radial-gradient(250px circle at ${position.x}px ${position.y}px, black, transparent)`,
-            WebkitMaskImage: `radial-gradient(250px circle at ${position.x}px ${position.y}px, black, transparent)`,
+            opacity: "var(--so, 0)",
+            maskImage: "radial-gradient(250px circle at var(--sx, 0px) var(--sy, 0px), black, transparent)",
+            WebkitMaskImage: "radial-gradient(250px circle at var(--sx, 0px) var(--sy, 0px), black, transparent)",
           }}
         />
 

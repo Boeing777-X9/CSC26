@@ -11,7 +11,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        cyber: ["var(--font-orbitron)", "var(--font-space-grotesk)", "sans-serif"],
+        cyber: ["Orbitron", "var(--font-orbitron)", "var(--font-space-grotesk)", "sans-serif"],
         space: ["var(--font-space-grotesk)", "sans-serif"],
         chakra: ["var(--font-chakra-petch)", "sans-serif"],
         mono: ["var(--font-jetbrains-mono)", "monospace"],

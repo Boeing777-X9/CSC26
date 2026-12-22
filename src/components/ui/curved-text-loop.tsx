@@ -103,6 +103,7 @@ export function CurvedTextLoop({
           fontWeight="900"
           letterSpacing="4"
           className="font-cyber uppercase fill-black"
+          style={{ fontFamily: "'Orbitron', var(--font-orbitron), var(--font-chakra-petch), var(--font-space-grotesk), sans-serif" }}
         >
           <textPath
             ref={textPathRef}
