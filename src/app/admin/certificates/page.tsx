@@ -7,7 +7,7 @@ import {
   verifyAdminSession,
   type AdminCertificateEventRow
 } from "@/lib/crud";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Eye, EyeOff, ShieldAlert } from "lucide-react";
 import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 
@@ -17,7 +17,16 @@ export default function AdminCertificatesPage() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
+
+  const fetchEvents = useCallback(async () => {
+    setLoading(true);
+    const { data, error } = await listEventsForCertificates(supabase);
+
+    if (error) console.error("Error fetching events:", error);
+    else setEvents(data);
+    setLoading(false);
+  }, [supabase]);
 
   useEffect(() => {
     const verify = async () => {
@@ -33,16 +42,7 @@ export default function AdminCertificatesPage() {
       setCheckingAuth(false);
     };
     verify();
-  }, []);
-
-  const fetchEvents = async () => {
-    setLoading(true);
-    const { data, error } = await listEventsForCertificates(supabase);
-
-    if (error) console.error("Error fetching events:", error);
-    else setEvents(data);
-    setLoading(false);
-  };
+  }, [supabase, fetchEvents]);
 
   if (checkingAuth) {
     return (

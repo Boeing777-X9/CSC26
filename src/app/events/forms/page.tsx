@@ -159,7 +159,7 @@ function EventFormsContent()
     };
 
     loadEvents();
-  }, [supabase, eventIdParam]);
+  }, [supabase, eventIdParam, router]);
 
   useEffect(() =>
   {

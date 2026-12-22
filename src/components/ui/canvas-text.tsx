@@ -303,7 +303,7 @@ export function CanvasText({
     }
 
     const orbitJitter = 1.12;
-    const edgePad = safeParticleSize * 2 + 10;
+    const edgePad = liveRef.current.particleSize * 2 + 10;
     const maxFitRadius =
       Math.max(8, Math.min(cssW, cssH) / 2 - edgePad) / orbitJitter;
     const ringRadius = Math.min(safeScatter, maxFitRadius);
@@ -381,6 +381,7 @@ export function CanvasText({
     safeScatter,
     safeLoadDuration,
     safeMorphDuration,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- replayKey intentionally invalidates buildParticles to replay the intro
     replayKey,
   ]);
 

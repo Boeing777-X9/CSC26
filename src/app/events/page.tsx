@@ -45,6 +45,76 @@ export interface EventItem {
 const hasText = (v?: string | null): v is string =>
   Boolean(v && v.trim() !== "" && v.trim() !== "-");
 
+const getEventYear = (event: Pick<EventItem, "year" | "date">): string =>
+  event.year || event.date?.match(/\b(20\d{2})\b/)?.[0] || "";
+
+const matchesEventSearch = (event: EventItem, query: string): boolean => {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return Boolean(
+    (event.title && event.title.toLowerCase().includes(q)) ||
+      (event.description && event.description.toLowerCase().includes(q)) ||
+      (event.category && event.category.toLowerCase().includes(q)) ||
+      (event.venue && event.venue.toLowerCase().includes(q)) ||
+      (event.tags && event.tags.some((t) => t.toLowerCase().includes(q)))
+  );
+};
+
+const getStatusBadgeClass = (status: EventItem["status"]): string => {
+  if (status === "Ongoing") {
+    return "bg-emerald-500/20 text-emerald-400 border-emerald-500/40";
+  }
+  if (status === "Upcoming") {
+    return "bg-[#ff7900]/20 text-[#ff7900] border-[#ff7900]/40";
+  }
+  return "bg-black/75 text-slate-300 border-zinc-700";
+};
+
+function EventPoster({
+  src,
+  alt,
+  className,
+  fallbackClassName = "",
+}: {
+  src?: string | null;
+  alt: string;
+  className?: string;
+  fallbackClassName?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (!src || failed) {
+    return (
+      <div
+        role="img"
+        aria-label={`${alt} — Poster Coming Soon`}
+        className={`w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-zinc-950 via-[#120d08] to-black p-6 text-center select-none ${fallbackClassName}`}
+      >
+        <div className="w-14 h-14 rounded-2xl bg-[#ff7900]/10 border border-[#ff7900]/25 flex items-center justify-center shadow-[0_0_24px_rgba(255,121,0,0.12)]">
+          <Shield className="w-7 h-7 text-[#ff7900]/80" />
+        </div>
+        <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#ff7900]/85 font-semibold">
+          Poster Coming Soon
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={getOptimizedImage(src)}
+      alt={alt}
+      loading="lazy"
+      className={className}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 const parseEventDate = (dateStr: string): number => {
   if (!dateStr) return 0;
   const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -73,7 +143,7 @@ const getOptimizedImage = (url: string) => {
 
 export default function EventsPage() {
   const router = useRouter();
-  const [selectedYear, setSelectedYear] = useState<string>("2026");
+  const [selectedYear, setSelectedYear] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedEventForCertificate, setSelectedEventForCertificate] = useState<EventItem | null>(null);
 
@@ -184,51 +254,48 @@ export default function EventsPage() {
     fetchEvents();
   }, []);
 
-  const filteredEvents = useMemo(() => {
-    return events.filter((event) => {
-      const eventYearMatch = event.year || event.date?.match(/\b(20\d{2})\b/)?.[0] || "";
-      
-      const matchesYear = selectedYear === "All" || eventYearMatch === selectedYear;
-      const matchesSearch =
-        (event.title && event.title.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (event.description && event.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (event.category && event.category.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (event.tags && event.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase())));
+  const pastEvents = useMemo(
+    () => events.filter((e) => e.status !== "Upcoming" && e.status !== "Ongoing"),
+    [events]
+  );
 
-      return matchesYear && matchesSearch;
+  const filteredEvents = useMemo(() => {
+    return pastEvents.filter((event) => {
+      const eventYearMatch = getEventYear(event);
+      const matchesYear = selectedYear === "All" || eventYearMatch === selectedYear;
+      return matchesYear && matchesEventSearch(event, searchQuery);
     });
-  }, [events, selectedYear, searchQuery]);
+  }, [pastEvents, selectedYear, searchQuery]);
 
   const upcomingEvents = useMemo(() => {
     return events.filter((e) => {
       const isUpcomingOrOngoing = e.status === "Upcoming" || e.status === "Ongoing";
-      if (!isUpcomingOrOngoing) return false;
-
-      const matchesSearch = !searchQuery ||
-        (e.title && e.title.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (e.description && e.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (e.category && e.category.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (e.tags && e.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase())));
-
-      return matchesSearch;
+      return isUpcomingOrOngoing && matchesEventSearch(e, searchQuery);
     });
   }, [events, searchQuery]);
 
+  const upcomingMarqueeText = useMemo(() => {
+    const years = Array.from(new Set(upcomingEvents.map(getEventYear).filter(Boolean)));
+    return years.length === 1
+      ? `UPCOMING EVENTS ${years[0]} • CYBER SPACE CLUB MUJ • `
+      : "UPCOMING EVENTS • CYBER SPACE CLUB MUJ • ";
+  }, [upcomingEvents]);
+
   const availableYears = useMemo(() => {
     const ySet = new Set<string>();
-    events.forEach((e) => {
-      if (e.year) ySet.add(e.year);
-      else {
-        const match = e.date?.match(/\b(20\d{2})\b/);
-        if (match) ySet.add(match[0]);
-      }
+    pastEvents.forEach((e) => {
+      const y = getEventYear(e);
+      if (y) ySet.add(y);
     });
-    const order = ["2027", "2026", "2025", "2024", "All"];
-    order.forEach((y) => {
-      if (y !== "All") ySet.add(y);
-    });
-    return order.filter((y) => y === "All" || ySet.has(y));
-  }, [events]);
+    const sorted = Array.from(ySet).sort((a, b) => Number(b) - Number(a));
+    return [...sorted, "All"];
+  }, [pastEvents]);
+
+  useEffect(() => {
+    if (selectedYear !== "All" && !availableYears.includes(selectedYear)) {
+      setSelectedYear("All");
+    }
+  }, [availableYears, selectedYear]);
 
   const handleOpenEventModal = (event: EventItem) => {
     const isUpcomingOrOngoing = event.status === "Upcoming" || event.status === "Ongoing";
@@ -281,8 +348,6 @@ export default function EventsPage() {
     URL.revokeObjectURL(SVGURL);
   };
 
-  const placeholderImage = "https://placehold.co/600x800/1a1a1a/ff7900?text=Poster+Coming+Soon";
-
   return (
     <div className="min-h-screen bg-transparent text-slate-100 py-6 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-4">
@@ -297,36 +362,21 @@ export default function EventsPage() {
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-gradient-to-r from-white/[0.08] via-white/[0.04] to-white/[0.08] p-2 sm:p-2.5 px-4 sm:px-5 rounded-3xl sm:rounded-full border border-white/15 hover:border-white/25 backdrop-blur-2xl my-4 shadow-[0_8px_32px_0_rgba(0,0,0,0.6),inset_0_1px_1px_0_rgba(255,255,255,0.25)] transition-all duration-500">
-          <div className="flex items-center gap-2 overflow-x-auto sm:overflow-visible w-full sm:w-auto py-1 sm:py-0 no-scrollbar">
-            {availableYears.map((year) => (
-              <button
-                key={year}
-                onClick={() => setSelectedYear(year)}
-                className={`px-5 py-2 rounded-full text-xs font-bold font-mono transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                  selectedYear === year
-                    ? "bg-gradient-to-r from-[#ff7900] via-[#ff8c1a] to-[#ffa022] text-black shadow-[0_0_20px_rgba(255,121,0,0.6),inset_0_1px_2px_rgba(255,255,255,0.6)]"
-                    : "bg-white/[0.05] hover:bg-white/[0.14] text-slate-300 hover:text-white border border-white/10 hover:border-white/30 backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]"
-                }`}
-              >
-                {year === "All" ? "All Events" : year}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#ff7900] drop-shadow-[0_0_8px_rgba(255,121,0,0.7)] pointer-events-none" />
+        <div className="flex items-center justify-center my-4">
+          <div className="relative w-full max-w-xl bg-gradient-to-r from-white/[0.08] via-white/[0.04] to-white/[0.08] p-2 rounded-full border border-white/15 hover:border-white/25 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.6),inset_0_1px_1px_0_rgba(255,255,255,0.25)] transition-all duration-500">
+            <Search className="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-[#ff7900] drop-shadow-[0_0_8px_rgba(255,121,0,0.7)] pointer-events-none" />
             <input
               type="text"
               placeholder="Search events by title, tag, venue..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="min-h-[40px] w-full pl-10 pr-9 py-2 bg-black/50 border border-white/15 focus:border-[#ff7900] rounded-full text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ff7900]/40 backdrop-blur-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.7)] transition-all font-sans"
+              className="min-h-[40px] w-full pl-10 pr-10 py-2 bg-black/50 border border-white/15 focus:border-[#ff7900] rounded-full text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ff7900]/40 backdrop-blur-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.7)] transition-all font-sans"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-2 p-0.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                 title="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
@@ -335,134 +385,161 @@ export default function EventsPage() {
           </div>
         </div>
 
-        <div className="space-y-4 pt-1 pb-2">
-          <div className="w-full flex flex-col items-center justify-center overflow-hidden">
-            <CurvedTextLoop 
-              marqueeText="UPCOMING EVENTS 2026 • CYBER SPACE CLUB MUJ • "
-              speed={1.4}
-              direction="left"
-              interactive={true}
-            />
-          </div>
-
-          {upcomingEvents.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {upcomingEvents.map((event) => (
-                <SpotlightCard
-                  key={event.id}
-                  onClick={() => handleOpenEventModal(event)}
-                  spotlightColor="rgba(255, 121, 0, 0.25)"
-                  className="group relative cursor-pointer hover:border-[#ff7900]/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-[#ff7900]/10"
-                >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-black">
-                    <img
-                      src={event.poster ? getOptimizedImage(event.poster) : placeholderImage}
-                      alt={event.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = placeholderImage;
-                      }}
-                    />
-
-                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10">
-                      <span className="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-black/80 backdrop-blur-md text-[#ff7900] border border-[#ff7900]/40 uppercase">
-                        {event.category}
-                      </span>
-                      <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 backdrop-blur-md uppercase">
-                        {event.status}
-                      </span>
-                    </div>
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent pointer-events-none" />
-
-                    <div className="absolute bottom-0 left-0 right-0 p-5 space-y-3 z-10">
-                      <h3 className="text-2xl font-black text-white tracking-tight drop-shadow-md group-hover:text-[#ff7900] transition-colors">
-                        {event.title}
-                      </h3>
-
-                      <div className="pt-2 flex items-center justify-between text-xs font-mono text-slate-300 border-t border-zinc-800/80">
-                        <span className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5 text-[#ff7900]" /> {event.date}</span>
-                        <span className="text-[#ff7900] font-bold group-hover:underline flex items-center gap-1">Register Now <ArrowRight className="w-3.5 h-3.5" /></span>
-                      </div>
-                    </div>
-                  </div>
-                </SpotlightCard>
-              ))}
-            </div>
-          )}
-        </div>
-
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <ScrollingLoader />
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredEvents.length > 0 ? (
-              filteredEvents.map((event) => (
-                <SpotlightCard
-                  key={event.id}
-                  onClick={() => handleOpenEventModal(event)}
-                  spotlightColor="rgba(255, 121, 0, 0.25)"
-                  className="group relative cursor-pointer hover:border-[#ff7900]/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-[#ff7900]/10"
-                >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-black">
-                    <img
-                      src={event.poster ? getOptimizedImage(event.poster) : placeholderImage}
-                      alt={event.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = placeholderImage;
-                      }}
-                    />
+          <div className="space-y-10">
+            {upcomingEvents.length > 0 && (
+              <div className="space-y-4 pt-1 pb-2">
+                <div className="w-full flex flex-col items-center justify-center overflow-hidden">
+                  <CurvedTextLoop 
+                    marqueeText={upcomingMarqueeText}
+                    speed={1.4}
+                    direction="left"
+                    interactive={true}
+                  />
+                </div>
 
-                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10">
-                      <span className="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-black/75 backdrop-blur-md text-[#ff7900] border border-[#ff7900]/40">
-                        {event.category}
-                      </span>
-                      <span className={`px-3 py-1 rounded-full text-[11px] font-semibold bg-black/75 backdrop-blur-md border ${
-                        event.status === "Ongoing"
-                          ? "text-emerald-400 border-emerald-500/40"
-                          : "text-slate-300 border-zinc-700"
-                      }`}>
-                        {event.status}
-                      </span>
-                    </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {upcomingEvents.map((event) => (
+                    <SpotlightCard
+                      key={event.id}
+                      onClick={() => handleOpenEventModal(event)}
+                      spotlightColor="rgba(255, 121, 0, 0.25)"
+                      className="group relative cursor-pointer hover:border-[#ff7900]/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-[#ff7900]/10"
+                    >
+                      <div className="relative aspect-[3/4] w-full overflow-hidden bg-black">
+                        <EventPoster
+                          src={event.poster}
+                          alt={event.title}
+                          className="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
+                        />
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent pointer-events-none" />
-
-                    <div className="absolute bottom-0 left-0 right-0 p-5 space-y-2 z-10">
-                      <h3 className="text-2xl font-black text-white tracking-tight drop-shadow-md group-hover:text-[#ff7900] transition-colors">
-                        {event.title}
-                      </h3>
-
-                      {event.tags && event.tags.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                          {event.tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="px-2.5 py-0.5 rounded-md bg-black/70 backdrop-blur-md border border-zinc-800 text-zinc-300 text-xs font-sans font-medium"
-                            >
-                              #{tag}
-                            </span>
-                          ))}
+                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10">
+                          <span className="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-black/80 backdrop-blur-md text-[#ff7900] border border-[#ff7900]/40 uppercase">
+                            {event.category}
+                          </span>
+                          <span className={`px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border uppercase ${getStatusBadgeClass(event.status)}`}>
+                            {event.status}
+                          </span>
                         </div>
-                      )}
-                    </div>
-                  </div>
-                </SpotlightCard>
-              ))
-            ) : (
-              <div className="col-span-full text-center py-16 bg-[#161922] rounded-2xl border border-slate-800">
-                <Calendar className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-                <h3 className="text-lg font-bold text-white">No Events Found</h3>
-                <p className="text-slate-400 text-sm mt-1">
-                  No events matched your filter criteria for {selectedYear}.
-                </p>
+
+                        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent pointer-events-none" />
+
+                        <div className="absolute bottom-0 left-0 right-0 p-5 space-y-3 z-10">
+                          <h3 className="text-2xl font-black text-white tracking-tight drop-shadow-md group-hover:text-[#ff7900] transition-colors">
+                            {event.title}
+                          </h3>
+
+                          <div className="pt-2 flex items-center justify-between text-xs font-mono text-slate-300 border-t border-zinc-800/80">
+                            <span className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5 text-[#ff7900]" /> {event.date}</span>
+                            <span className="text-[#ff7900] font-bold group-hover:underline flex items-center gap-1">Register Now <ArrowRight className="w-3.5 h-3.5" /></span>
+                          </div>
+                        </div>
+                      </div>
+                    </SpotlightCard>
+                  ))}
+                </div>
               </div>
             )}
+
+            <section className="space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                    Past Events &amp; Certificates
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Browse completed events and verify or download participation certificates.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 overflow-x-auto sm:overflow-visible w-full sm:w-auto py-1 sm:py-0 no-scrollbar">
+                  {availableYears.map((year) => (
+                    <button
+                      key={year}
+                      type="button"
+                      onClick={() => setSelectedYear(year)}
+                      className={`px-5 py-2 rounded-full text-xs font-bold font-mono transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                        selectedYear === year
+                          ? "bg-gradient-to-r from-[#ff7900] via-[#ff8c1a] to-[#ffa022] text-black shadow-[0_0_20px_rgba(255,121,0,0.6),inset_0_1px_2px_rgba(255,255,255,0.6)]"
+                          : "bg-white/[0.05] hover:bg-white/[0.14] text-slate-300 hover:text-white border border-white/10 hover:border-white/30 backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]"
+                      }`}
+                    >
+                      {year === "All" ? "All Events" : year}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredEvents.length > 0 ? (
+                  filteredEvents.map((event) => (
+                    <SpotlightCard
+                      key={event.id}
+                      onClick={() => handleOpenEventModal(event)}
+                      spotlightColor="rgba(255, 121, 0, 0.25)"
+                      className="group relative cursor-pointer hover:border-[#ff7900]/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-[#ff7900]/10"
+                    >
+                      <div className="relative aspect-[3/4] w-full overflow-hidden bg-black">
+                        <EventPoster
+                          src={event.poster}
+                          alt={event.title}
+                          className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
+                        />
+
+                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10">
+                          <span className="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-black/75 backdrop-blur-md text-[#ff7900] border border-[#ff7900]/40 uppercase">
+                            {event.category}
+                          </span>
+                          <span className={`px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border uppercase ${getStatusBadgeClass(event.status)}`}>
+                            {event.status}
+                          </span>
+                        </div>
+
+                        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent pointer-events-none" />
+
+                        <div className="absolute bottom-0 left-0 right-0 p-5 space-y-2 z-10">
+                          <h3 className="text-2xl font-black text-white tracking-tight drop-shadow-md group-hover:text-[#ff7900] transition-colors">
+                            {event.title}
+                          </h3>
+
+                          {event.tags && event.tags.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                              {event.tags.map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="px-2.5 py-0.5 rounded-md bg-black/70 backdrop-blur-md border border-zinc-800 text-zinc-300 text-xs font-sans font-medium"
+                                >
+                                  #{tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          <div className="pt-2 flex items-center justify-between text-xs font-mono text-slate-300 border-t border-zinc-800/80">
+                            <span className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5 text-[#ff7900]" /> {event.date}</span>
+                            <span className="text-[#ff7900] font-bold group-hover:underline flex items-center gap-1">Details <ArrowRight className="w-3.5 h-3.5" /></span>
+                          </div>
+                        </div>
+                      </div>
+                    </SpotlightCard>
+                  ))
+                ) : (
+                  <div className="col-span-full text-center py-16 bg-[#161922] rounded-2xl border border-slate-800">
+                    <Calendar className="w-12 h-12 text-slate-600 mx-auto mb-3" />
+                    <h3 className="text-lg font-bold text-white">No Events Found</h3>
+                    <p className="text-slate-400 text-sm mt-1">
+                      {searchQuery.trim()
+                        ? `No past events matched "${searchQuery.trim()}"${selectedYear === "All" ? "" : ` in ${selectedYear}`}.`
+                        : `No past events found for ${selectedYear}.`}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </section>
           </div>
         )}
       </div>
@@ -508,14 +585,11 @@ export default function EventsPage() {
 
               {/* LEFT: Edge-to-edge poster sized to fit without cropping or bars */}
               <div className="relative w-full max-h-[38vh] md:max-h-none md:h-full md:w-auto md:max-w-[50%] shrink-0 overflow-hidden bg-black flex items-center justify-center">
-                <img
-                  src={ev.poster ? getOptimizedImage(ev.poster) : placeholderImage}
+                <EventPoster
+                  src={ev.poster}
                   alt={ev.title}
-                  loading="lazy"
                   className="w-full h-full md:w-auto md:h-full object-contain block"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = placeholderImage;
-                  }}
+                  fallbackClassName="min-h-[220px] md:w-[360px]"
                 />
               </div>
 
@@ -544,7 +618,7 @@ export default function EventsPage() {
 
                 {/* 3. Description (hidden if empty or "-") */}
                 {hasText(ev.description) && (
-                  <p className="text-sm text-zinc-400 mt-3 leading-relaxed line-clamp-4">
+                  <p className="text-sm text-zinc-400 mt-3 leading-relaxed">
                     {ev.description}
                   </p>
                 )}
@@ -553,11 +627,11 @@ export default function EventsPage() {
                 {metaFields.length > 0 && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 sm:gap-y-4 border-y border-white/[0.08] py-4 my-5">
                     {metaFields.map((field) => (
-                      <div key={field.label}>
+                      <div key={field.label} className="min-w-0">
                         <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
                           {field.label}
                         </div>
-                        <div className="font-sans text-sm font-medium text-white mt-0.5 truncate">
+                        <div className="font-sans text-sm font-medium text-white mt-0.5 break-words">
                           {field.value}
                         </div>
                       </div>
@@ -601,12 +675,19 @@ export default function EventsPage() {
                           Winners
                         </div>
                         <div className="space-y-1 text-sm">
-                          {ev.winners.map((w, idx) => (
-                            <div key={idx} className="text-zinc-300">
-                              <span className="text-white font-medium">{w.position}. {w.name}</span>
-                              {w.prize && <span className="text-[#ff7900]"> · {w.prize}</span>}
-                            </div>
-                          ))}
+                          {ev.winners.map((w, idx) => {
+                            const pos = String(w.position ?? "").trim();
+                            const formattedPos = /^\d+$/.test(pos) ? `${pos}.` : pos;
+                            return (
+                              <div key={idx} className="text-zinc-300">
+                                <span className="text-white font-medium">
+                                  {formattedPos ? `${formattedPos} ` : ""}
+                                  {w.name}
+                                </span>
+                                {w.prize && <span className="text-[#ff7900]"> · {w.prize}</span>}
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     )}
