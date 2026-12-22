@@ -582,29 +582,29 @@ export default function EventsPage() {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-5xl max-h-[90vh] md:h-[600px] bg-[#0d0d0d] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row"
+              className="relative w-full max-w-5xl max-h-[90vh] md:h-[600px] bg-[#0d0d0d] border border-white/10 rounded-2xl shadow-2xl overflow-y-auto md:overflow-hidden flex flex-col md:flex-row"
             >
               <button
                 type="button"
                 onClick={() => setSelectedEventForCertificate(null)}
-                className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full bg-black/70 md:bg-transparent text-zinc-200 md:text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+                className="sticky md:absolute top-3 right-3 sm:top-4 sm:right-4 self-end md:self-auto mr-3 mt-3 -mb-14 md:m-0 z-30 flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full bg-black/75 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none text-zinc-200 md:text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
               </button>
 
               {/* LEFT: Edge-to-edge poster sized to fit without cropping or bars */}
-              <div className="relative w-full max-h-[38vh] md:max-h-none md:h-full md:w-auto md:max-w-[50%] shrink-0 overflow-hidden bg-black flex items-center justify-center">
+              <div className="relative w-full md:h-full md:w-auto md:max-w-[50%] shrink-0 bg-black flex items-center justify-center">
                 <EventPoster
                   src={ev.poster}
                   alt={ev.title}
-                  className="w-full h-full md:w-auto md:h-full object-contain block"
-                  fallbackClassName="min-h-[220px] md:w-[360px]"
+                  className="w-full h-auto md:w-auto md:h-full object-contain block"
+                  fallbackClassName="min-h-[240px] md:w-[360px]"
                 />
               </div>
 
               {/* RIGHT: Editorial content */}
-              <div className="flex-1 min-h-0 min-w-0 p-5 sm:p-8 flex flex-col overflow-y-auto md:h-full font-sans">
+              <div className="flex-1 min-w-0 p-5 sm:p-8 flex flex-col md:min-h-0 md:overflow-y-auto md:h-full font-sans">
                 {/* 1. Status line */}
                 <div className="flex items-center gap-2 pr-10 text-xs text-zinc-400">
                   <span
