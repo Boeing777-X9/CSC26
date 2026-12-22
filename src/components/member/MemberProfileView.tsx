@@ -230,7 +230,7 @@ export default function MemberProfileView({
           <div className="order-2 sm:order-3 flex items-center gap-3">
             {isAdmin && (
               <Link
-                href="/admin"
+                href="/whoarewe"
                 className="inline-flex items-center min-h-[40px] sm:min-h-0 text-xs font-mono text-[#ff7900] hover:underline"
               >
                 Admin

@@ -13,12 +13,12 @@ export type AdminPageKey =
 
 export const ASSIGNABLE_ADMIN_PAGES: { key: Exclude<AdminPageKey, "access" | "socials">; label: string; href: string }[] =
 [
-  { key: "events", label: "Manage Events", href: "/admin/events" },
-  { key: "certificates", label: "Certificates", href: "/admin/certificates" },
-  { key: "registrations", label: "Registrations", href: "/admin/registeration" },
-  { key: "participant_logs", label: "Participant Profile Logs", href: "/admin/participant-logs" },
-  { key: "checkin", label: "QR Check-In & Rooms", href: "/admin/checkin" },
-  { key: "audit", label: "Audit Log", href: "/admin/audit" }
+  { key: "events", label: "Manage Events", href: "/whoarewe/events" },
+  { key: "certificates", label: "Certificates", href: "/whoarewe/certificates" },
+  { key: "registrations", label: "Registrations", href: "/whoarewe/registeration" },
+  { key: "participant_logs", label: "Participant Profile Logs", href: "/whoarewe/participant-logs" },
+  { key: "checkin", label: "QR Check-In & Rooms", href: "/whoarewe/checkin" },
+  { key: "audit", label: "Audit Log", href: "/whoarewe/audit" }
 ];
 
 const ALL_ADMIN_PAGE_KEYS: AdminPageKey[] =

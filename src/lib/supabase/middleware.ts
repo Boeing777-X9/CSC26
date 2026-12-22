@@ -11,8 +11,8 @@ export async function updateSession(request: NextRequest)
   }
 
   const pathname = request.nextUrl.pathname;
-  const isTargetingAdmin = pathname.startsWith("/admin");
-  const isLoginPage = pathname === "/admin/login";
+  const isTargetingAdmin = pathname.startsWith("/whoarewe");
+  const isLoginPage = pathname === "/whoarewe/login";
   const isProtectedMemberRoute = pathname === "/member";
 
   if (!isTargetingAdmin && !isProtectedMemberRoute)
@@ -39,12 +39,12 @@ export async function updateSession(request: NextRequest)
 
   if (!supabaseUrl || !supabaseAnonKey)
   {
-    const isTargetingAdmin = request.nextUrl.pathname.startsWith("/admin");
-    const isLoginPage = request.nextUrl.pathname === "/admin/login";
+    const isTargetingAdmin = request.nextUrl.pathname.startsWith("/whoarewe");
+    const isLoginPage = request.nextUrl.pathname === "/whoarewe/login";
     if (isTargetingAdmin && !isLoginPage)
     {
       const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = "/admin/login";
+      redirectUrl.pathname = "/whoarewe/login";
       redirectUrl.searchParams.set("redirectedFrom", request.nextUrl.pathname);
       return NextResponse.redirect(redirectUrl);
     }
@@ -116,7 +116,7 @@ export async function updateSession(request: NextRequest)
   if (isTargetingAdmin && !isLoginPage && !user)
   {
     const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = "/admin/login";
+    redirectUrl.pathname = "/whoarewe/login";
     redirectUrl.searchParams.set("redirectedFrom", request.nextUrl.pathname);
     return NextResponse.redirect(redirectUrl);
   }
@@ -124,7 +124,7 @@ export async function updateSession(request: NextRequest)
   if (isLoginPage && user)
   {
     const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = "/admin";
+    redirectUrl.pathname = "/whoarewe";
     return NextResponse.redirect(redirectUrl);
   }
 

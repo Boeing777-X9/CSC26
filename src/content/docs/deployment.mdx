@@ -9,7 +9,7 @@ Configure the Vercel project with Bun:
 
 - **Install Command**: `bun install`
 - **Build Command**: `bun run build`
-- **Environment Variables**: Copy all keys from `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`).
+- **Environment Variables**: Copy all keys from `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`). Optional Google Wallet pass signing keys (`GOOGLE_WALLET_ISSUER_ID`, `GOOGLE_WALLET_CLASS_ID`, `GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_WALLET_PRIVATE_KEY`) can be added when enabled.
 
 ## Supabase URL Configuration
 
@@ -21,9 +21,13 @@ Under **Supabase Dashboard -> Authentication -> URL Configuration**:
   - `https://csc-26.vercel.app/auth/callback`
   - Optional preview wildcard such as `https://*-boeing777-x9s-projects.vercel.app/auth/callback`
 
+## Database Migrations
+
+SQL migrations in `supabase/migrations/` track schema updates across registrations, `cyberspace_profiles` onboarding, audit triggers, team card `display_order`, and `social_clicks` RLS policies. Apply any new migration on Supabase before merging dependent frontend changes into `main`.
+
 ## Repository Conventions
 
 - Never commit private member PII (DOBs, personal Gmails, registration numbers) into `src/data/` or client files; store them only in Supabase `public.members`.
 - Keep `.agents/` and `skills-lock.json` untracked via `.gitignore`.
-- New or updated TypeScript/TSX code in auth, member, teams, middleware, and docs routes uses Allman braces (`{` on its own line) without inline comments.
-- Run `npx tsc --noEmit` and `bun run build` before merging into `main`.
+- New or updated TypeScript/TSX code in auth, crud, admin, events/forms, teams, and middleware routes uses Allman braces (`{` on its own line) without inline comments.
+- Run `bunx tsc --noEmit`, `bun run lint`, and `bun run build` before merging into `main`.

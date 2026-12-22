@@ -74,56 +74,56 @@ export default function AdminDashboard()
   [
     {
       key: "events",
-      href: "/admin/events",
+      href: "/whoarewe/events",
       title: "Events",
       hint: "Create events, posters, live status",
       icon: <Calendar className="w-4 h-4 text-[#ff7900]" />
     },
     {
       key: "registrations",
-      href: "/admin/registeration",
+      href: "/whoarewe/registeration",
       title: "Registrations",
       hint: "Teams, screenshots, UTR verification",
       icon: <Users className="w-4 h-4 text-[#ff7900]" />
     },
     {
       key: "registrations",
-      href: "/admin/registeration?tab=directory",
+      href: "/whoarewe/registeration?tab=directory",
       title: "Participant Directory",
       hint: "CSC IDs and joined events",
       icon: <BadgeCheck className="w-4 h-4 text-[#ff7900]" />
     },
     {
       key: "checkin",
-      href: "/admin/checkin",
+      href: "/whoarewe/checkin",
       title: "QR Check-In & Rooms",
       hint: "Scan passes and allot rooms",
       icon: <QrCode className="w-4 h-4 text-[#ff7900]" />
     },
     {
       key: "certificates",
-      href: "/admin/certificates",
+      href: "/whoarewe/certificates",
       title: "Certificates",
       hint: "Show or hide event certificates",
       icon: <Award className="w-4 h-4 text-[#ff7900]" />
     },
     {
       key: "participant_logs",
-      href: "/admin/participant-logs",
+      href: "/whoarewe/participant-logs",
       title: "Participant Logs",
       hint: "Directory edits and signup changes",
       icon: <History className="w-4 h-4 text-[#ff7900]" />
     },
     {
       key: "audit",
-      href: "/admin/audit",
+      href: "/whoarewe/audit",
       title: "Audit Log",
       hint: "Admin changes and field diffs",
       icon: <FileClock className="w-4 h-4 text-[#ff7900]" />
     },
     {
       key: "team",
-      href: "/admin/team",
+      href: "/whoarewe/team",
       title: "Team Roster",
       hint: "Edit cards, positions, crop photos",
       icon: <UserCog className="w-4 h-4 text-[#ff7900]" />,
@@ -131,7 +131,7 @@ export default function AdminDashboard()
     },
     {
       key: "access",
-      href: "/admin/access",
+      href: "/whoarewe/access",
       title: "Admin Access",
       hint: "Manage admin & super admin access",
       icon: <ShieldCheck className="w-4 h-4 text-[#ff7900]" />,
@@ -139,7 +139,7 @@ export default function AdminDashboard()
     },
     {
       key: "socials",
-      href: "/admin/socials",
+      href: "/whoarewe/socials",
       title: "Social Analytics",
       hint: "Member link click log",
       icon: <BarChart3 className="w-4 h-4 text-[#ff7900]" />

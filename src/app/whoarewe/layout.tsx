@@ -20,16 +20,16 @@ interface AdminNavItem
 
 const ADMIN_NAV_ITEMS: AdminNavItem[] =
 [
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/events", label: "Events", key: "events" },
-  { href: "/admin/registeration", label: "Registrations", key: "registrations" },
-  { href: "/admin/checkin", label: "Check-In", key: "checkin" },
-  { href: "/admin/certificates", label: "Certificates", key: "certificates" },
-  { href: "/admin/participant-logs", label: "Participant Logs", key: "participant_logs" },
-  { href: "/admin/audit", label: "Audit Log", key: "audit" },
-  { href: "/admin/team", label: "Team", key: "team", superOnly: true },
-  { href: "/admin/access", label: "Access", key: "access", superOnly: true },
-  { href: "/admin/socials", label: "Socials", key: "socials" }
+  { href: "/whoarewe", label: "Overview" },
+  { href: "/whoarewe/events", label: "Events", key: "events" },
+  { href: "/whoarewe/registeration", label: "Registrations", key: "registrations" },
+  { href: "/whoarewe/checkin", label: "Check-In", key: "checkin" },
+  { href: "/whoarewe/certificates", label: "Certificates", key: "certificates" },
+  { href: "/whoarewe/participant-logs", label: "Participant Logs", key: "participant_logs" },
+  { href: "/whoarewe/audit", label: "Audit Log", key: "audit" },
+  { href: "/whoarewe/team", label: "Team", key: "team", superOnly: true },
+  { href: "/whoarewe/access", label: "Access", key: "access", superOnly: true },
+  { href: "/whoarewe/socials", label: "Socials", key: "socials" }
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode })
@@ -137,7 +137,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return () => globalThis.clearTimeout(timer);
   }, [visibleItems, pathname, router]);
 
-  if (pathname === "/admin/login")
+  if (pathname === "/whoarewe/login")
   {
     return <>{children}</>;
   }
@@ -153,8 +153,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             >
               {visibleItems.map((item) =>
               {
-                const active = item.href === "/admin"
-                  ? pathname === "/admin"
+                const active = item.href === "/whoarewe"
+                  ? pathname === "/whoarewe"
                   : pathname === item.href || pathname.startsWith(item.href + "/");
 
                 return (

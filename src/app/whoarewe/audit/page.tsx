@@ -179,7 +179,7 @@ export default function AdminAuditLogPage()
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
-              href="/admin/participant-logs"
+              href="/whoarewe/participant-logs"
               className="flex items-center gap-2 border border-zinc-700 bg-zinc-900 px-4 py-2 rounded-xl text-xs font-mono text-zinc-200 hover:border-[#ff7900] hover:text-white"
             >
               Participant Profile Logs
