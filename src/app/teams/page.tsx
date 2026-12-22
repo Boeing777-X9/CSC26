@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { User } from "lucide-react";
 import PixelTransition from "@/components/ui/PixelTransition";
 import "@/app/globals.css";
 import { motion } from "framer-motion";
@@ -106,7 +107,7 @@ const SectionHeader = ({ title }: { title: string }) => (
   <motion.div
     initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
     whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-    viewport={{ once: false, amount: 0.3, margin: "0px 0px -80px 0px" }}
+    viewport={{ once: true, amount: 0.3, margin: "0px 0px -80px 0px" }}
     transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
     className="relative mb-6 sm:mb-8 w-full flex flex-col items-center justify-center select-none"
   >
@@ -116,7 +117,7 @@ const SectionHeader = ({ title }: { title: string }) => (
     <motion.div
       initial={{ scaleX: 0, opacity: 0 }}
       whileInView={{ scaleX: 1, opacity: 1 }}
-      viewport={{ once: false, amount: 0.3, margin: "0px 0px -80px 0px" }}
+      viewport={{ once: true, amount: 0.3, margin: "0px 0px -80px 0px" }}
       transition={{ duration: 1.0, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
       className="h-[2px] w-32 mx-auto mt-2 bg-gradient-to-r from-transparent via-orange-500 to-transparent rounded-full origin-center"
     />
@@ -200,7 +201,24 @@ function FlipCard({
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-white/10 via-neutral-900/80 to-[#0a0a0f]">
-            <span className="text-4xl text-orange-500/60">👤</span>
+            <div className="w-20 h-20 rounded-full bg-[#ff7900]/10 border border-[#ff7900]/30 flex items-center justify-center shadow-[0_0_24px_rgba(255,121,0,0.15)]">
+              {(() => {
+                const initials = name
+                  .trim()
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((w) => w[0].toUpperCase())
+                  .join("");
+                return initials ? (
+                  <span className="font-mono text-2xl font-bold tracking-wider text-[#ff7900]">
+                    {initials}
+                  </span>
+                ) : (
+                  <User className="w-9 h-9 text-[#ff7900]/80" />
+                );
+              })()}
+            </div>
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />

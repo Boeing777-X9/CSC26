@@ -65,7 +65,7 @@ export async function linkVisitorIdentityRecord(
   input: LinkVisitorInput
 ): Promise<void>
 {
-  await supabase.rpc("link_visitor_from_site",
+  const { error } = await supabase.rpc("link_visitor_from_site",
   {
     p_visitor_id: input.visitorId,
     p_name: input.name,
@@ -75,6 +75,11 @@ export async function linkVisitorIdentityRecord(
     p_ip_address: input.ipAddress,
     p_user_agent: input.userAgent
   });
+
+  if (error)
+  {
+    throw new Error(`link_visitor_from_site RPC failed: ${error.message}`);
+  }
 }
 
 export async function listSocialClicks(

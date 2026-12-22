@@ -53,7 +53,7 @@ export function GalleryShowcase() {
         drift={7}
         onPhotoClick={(_, index) => setActiveIndex(index)}
       >
-        <header className="pointer-events-none relative z-10 px-[4vw] pt-[14svh]">
+        <header className="pointer-events-none relative z-10 px-[4vw] pt-[max(76px,14svh)] lg:pt-[max(72px,14svh)]">
           <h1 className="text-[clamp(1.75rem,4.6vw,4.75rem)] leading-[1] font-medium tracking-[-0.035em]">
             <span className="block">Screenshots from</span>
             <span className="block text-[#ff7900]/90">the real world</span>

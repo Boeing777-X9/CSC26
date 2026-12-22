@@ -156,6 +156,7 @@ export default function VantaFogBackground({
         vantaEffectRef.current = null;
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only Vanta WebGL setup; dynamic option updates are handled in the effect below
   }, []);
 
   // Update uniforms if colors change dynamically

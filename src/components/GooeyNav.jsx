@@ -28,6 +28,10 @@ const GooeyNav = ({
     return idx === -1 ? 0 : idx;
   });
 
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
+  const handleIndexChangeRef = useRef(null);
+
   useEffect(() => {
     const idx = items.findIndex(item => {
       if (item.href === '/') {
@@ -38,8 +42,8 @@ const GooeyNav = ({
       }
       return location.pathname === item.href;
     });
-    if (idx !== -1 && idx !== activeIndex) {
-      handleIndexChange(idx);
+    if (idx !== -1 && idx !== activeIndexRef.current) {
+      handleIndexChangeRef.current?.(idx);
     }
   }, [location.pathname, location.hash, items]);
 
@@ -142,6 +146,7 @@ const GooeyNav = ({
       makeParticles(filterRef.current);
     }
   };
+  handleIndexChangeRef.current = handleIndexChange;
 
   const handleClick = (e, index) => {
     if (activeIndex === index) return;

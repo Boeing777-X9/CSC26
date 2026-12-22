@@ -33,30 +33,34 @@ export default function Footer() {
               Contact Us
             </h4>
             <div className="space-y-3 font-sans text-xs">
-              <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-[#FF8C32] shrink-0 mt-2.5" />
-                <div className="min-w-0">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3">
+                  <Phone className="w-4 h-4 text-[#FF8C32] shrink-0" />
                   <a
                     href="tel:+919599415311"
                     className="inline-flex items-center min-h-[44px] font-bold text-white hover:text-[#FF8C32] transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C32]"
                   >
                     +91 95994 15311
                   </a>
-                  <p className="text-zinc-300 font-medium -mt-2">Abhinav Trikha</p>
+                </div>
+                <div className="pl-7">
+                  <p className="text-zinc-300 font-medium">Abhinav Trikha</p>
                   <p className="text-zinc-400 text-[11px]">Chairperson</p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-[#FF8C32] shrink-0 mt-2.5" />
-                <div className="min-w-0">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3">
+                  <Phone className="w-4 h-4 text-[#FF8C32] shrink-0" />
                   <a
                     href="tel:+919235285754"
                     className="inline-flex items-center min-h-[44px] font-bold text-white hover:text-[#FF8C32] transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C32]"
                   >
                     +91 92352 85754
                   </a>
-                  <p className="text-zinc-300 font-medium -mt-2">Ambika Seth</p>
+                </div>
+                <div className="pl-7">
+                  <p className="text-zinc-300 font-medium">Ambika Seth</p>
                   <p className="text-zinc-400 text-[11px]">Vice Chairperson</p>
                 </div>
               </div>
@@ -80,30 +84,34 @@ export default function Footer() {
               <span>Partnerships</span>
             </h4>
             <div className="space-y-3 font-sans text-xs">
-              <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-[#FF8C32] shrink-0 mt-2.5" />
-                <div className="min-w-0">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3">
+                  <Phone className="w-4 h-4 text-[#FF8C32] shrink-0" />
                   <a
                     href="tel:+919810208341"
                     className="inline-flex items-center min-h-[44px] font-bold text-white hover:text-[#FF8C32] transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C32]"
                   >
                     +91 98102 08341
                   </a>
-                  <p className="text-[#DDDDDD] font-medium -mt-2">Amritansh Srivastava</p>
+                </div>
+                <div className="pl-7">
+                  <p className="text-[#DDDDDD] font-medium">Amritansh Srivastava</p>
                   <p className="text-zinc-400 text-[11px]">General Secretary</p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-[#FF8C32] shrink-0 mt-2.5" />
-                <div className="min-w-0">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3">
+                  <Phone className="w-4 h-4 text-[#FF8C32] shrink-0" />
                   <a
                     href="tel:+919555672750"
                     className="inline-flex items-center min-h-[44px] font-bold text-white hover:text-[#FF8C32] transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C32]"
                   >
                     +91 95556 72750
                   </a>
-                  <p className="text-[#DDDDDD] font-medium -mt-2">Harshit Raj Singh</p>
+                </div>
+                <div className="pl-7">
+                  <p className="text-[#DDDDDD] font-medium">Harshit Raj Singh</p>
                   <p className="text-zinc-400 text-[11px]">Executive Secretary</p>
                 </div>
               </div>
@@ -150,7 +158,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom Copyright & Admin link */}
+        {/* Bottom Copyright & Documentation link */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans text-xs text-zinc-400 text-center sm:text-left">
           <p>© {new Date().getFullYear()} CYBER SPACE CLUB, MUJ. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-4">
