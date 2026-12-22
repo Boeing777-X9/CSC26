@@ -138,10 +138,9 @@ function FlipCard({
   priority = false
 }: FlipCardProps)
 {
-  const [rotateX, setRotateX] = useState<number>(0);
-  const [rotateY, setRotateY] = useState<number>(0);
   const [imgFailed, setImgFailed] = useState<boolean>(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const tiltRafRef = useRef<number>(0);
 
   const safeLinkedin = sanitizeUrl("linkedin", linkedin);
   const safeInstagram = sanitizeUrl("instagram", instagram);
@@ -157,32 +156,35 @@ function FlipCard({
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) =>
   {
-    if (!cardRef.current)
-    {
-      return;
-    }
+    const el = cardRef.current;
+    if (!el) return;
 
     if (e.target && (e.target as HTMLElement).closest('[data-no-flip="true"]'))
     {
-      setRotateX(0);
-      setRotateY(0);
+      if (tiltRafRef.current) cancelAnimationFrame(tiltRafRef.current);
+      el.style.transform = "rotateX(0deg) rotateY(0deg)";
       return;
     }
 
-    const rect = cardRef.current.getBoundingClientRect();
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-
-    setRotateX((mouseY - centerY) / -20);
-    setRotateY((mouseX - centerX) / 20);
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+    if (tiltRafRef.current) cancelAnimationFrame(tiltRafRef.current);
+    tiltRafRef.current = requestAnimationFrame(() =>
+    {
+      const rect = el.getBoundingClientRect();
+      const rx = (clientY - rect.top - rect.height / 2) / -20;
+      const ry = (clientX - rect.left - rect.width / 2) / 20;
+      el.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
   };
 
   const handleMouseLeave = () =>
   {
-    setRotateX(0);
-    setRotateY(0);
+    if (tiltRafRef.current) cancelAnimationFrame(tiltRafRef.current);
+    if (cardRef.current)
+    {
+      cardRef.current.style.transform = "rotateX(0deg) rotateY(0deg)";
+    }
   };
 
   const frontContent = (
@@ -329,7 +331,6 @@ function FlipCard({
         style={
         {
           perspective: "1200px",
-          transform: `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
           transformStyle: "preserve-3d",
           transition: "transform 0.1s ease-out",
         }}
@@ -389,7 +390,6 @@ function FlipCard({
       style={
       {
         perspective: "1200px",
-        transform: `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
         transformStyle: "preserve-3d",
         transition: "transform 0.1s ease-out",
       }}

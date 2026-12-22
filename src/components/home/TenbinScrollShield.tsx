@@ -290,15 +290,16 @@ export default function TenbinScrollShield() {
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
     // 7. Dynamic Interpolation State
-    const isDesktopInit = window.innerWidth >= 1024;
+    let isDesktop = window.innerWidth >= 1024;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const current = {
       x: 0,
-      y: isDesktopInit ? 0.65 : 0.52,
+      y: isDesktop ? 0.65 : 0.52,
       z: 0,
       rotX: 0,
       rotY: 0,
       rotZ: 0,
-      scale: isDesktopInit ? 0.72 : 0.55,
+      scale: isDesktop ? 0.72 : 0.55,
       opacity: 1,
     };
 
@@ -321,6 +322,7 @@ export default function TenbinScrollShield() {
 
     // 8. High-Performance Render Loop with Delta-Time Independence
     const clock = new THREE.Clock();
+    let wasVisible = true;
 
     const animate = () => {
       if (isDestroyed || document.hidden) return;
@@ -328,7 +330,6 @@ export default function TenbinScrollShield() {
 
       const delta = Math.min(clock.getDelta(), 0.05);
       const elapsedTime = clock.getElapsedTime();
-      const isDesktop = window.innerWidth >= 1024;
 
       // Mouse lerp with delta time
       const mouseDamping = 1 - Math.exp(-10 * delta);
@@ -357,8 +358,8 @@ export default function TenbinScrollShield() {
       current.scale += (target.scale - current.scale) * scrollDamping;
       current.opacity += (target.opacity - current.opacity) * scrollDamping;
 
-      // Subtle hover oscillation
-      const hoverY = Math.sin(elapsedTime * 1.5) * 0.035;
+      // Subtle hover oscillation (disabled when reduced motion is preferred)
+      const hoverY = prefersReducedMotion ? 0 : Math.sin(elapsedTime * 1.5) * 0.035;
 
       // Apply coordinates
       shieldRootGroup.position.x = current.x;
@@ -384,14 +385,26 @@ export default function TenbinScrollShield() {
       ring2Mat.opacity = 0.25 * safeOpacity;
       particleMat.opacity = 0.6 * safeOpacity;
 
-      shieldRootGroup.visible = safeOpacity > 0.005;
+      const isNowVisible = safeOpacity > 0.005;
+      shieldRootGroup.visible = isNowVisible;
 
-      // Rotate Cyber HUD Rings
-      ring1.rotation.z += 0.005;
-      ring2.rotation.z -= 0.003;
+      if (!isNowVisible) {
+        if (wasVisible) {
+          wasVisible = false;
+          renderer.clear();
+        }
+        return;
+      }
+      wasVisible = true;
 
-      // Drift cyber particles
-      particlePoints.rotation.y = elapsedTime * 0.02;
+      if (!prefersReducedMotion) {
+        // Rotate Cyber HUD Rings
+        ring1.rotation.z += 0.005;
+        ring2.rotation.z -= 0.003;
+
+        // Drift cyber particles
+        particlePoints.rotation.y = elapsedTime * 0.02;
+      }
 
       renderer.render(scene, camera);
     };
@@ -410,6 +423,7 @@ export default function TenbinScrollShield() {
     // 9. Resize Handler
     const handleResize = () => {
       if (!canvas) return;
+      isDesktop = window.innerWidth >= 1024;
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
