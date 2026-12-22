@@ -11,29 +11,32 @@ const AnimatedShaderBackgroundCanvas = dynamic(
 
 export default function GlobalShaderBackground() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
-  const [hasActivated, setHasActivated] = useState(!isHome);
+  const isOpaqueRoute =
+    pathname === "/" ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/docs");
+  const [hasActivated, setHasActivated] = useState(!isOpaqueRoute);
 
   useEffect(() => {
-    if (!isHome && !hasActivated) {
+    if (!isOpaqueRoute && !hasActivated) {
       setHasActivated(true);
     }
-  }, [isHome, hasActivated]);
+  }, [isOpaqueRoute, hasActivated]);
 
-  if (!hasActivated && isHome) {
+  if (!hasActivated && isOpaqueRoute) {
     return null;
   }
 
   return (
     <div
       className={
-        isHome
+        isOpaqueRoute
           ? "hidden"
           : "fixed inset-0 -z-10 h-screen w-screen pointer-events-none overflow-hidden bg-black"
       }
     >
       {/* Real-time WebGL Animated Shader Canvas */}
-      <AnimatedShaderBackgroundCanvas paused={isHome} className="absolute inset-0 w-full h-full opacity-70" />
+      <AnimatedShaderBackgroundCanvas paused={isOpaqueRoute} className="absolute inset-0 w-full h-full opacity-70" />
       
       {/* Subtle Vignette & Dark Contrast Overlay for Text Readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60 pointer-events-none" />

@@ -512,8 +512,8 @@ export default function AdminTeamManagementPage()
   if (checkingAuth)
   {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center text-[#ff7900]">
-        Verifying credentials...
+      <div className="min-h-[50vh] flex items-center justify-center text-xs font-mono text-zinc-500">
+        Loading...
       </div>
     );
   }
@@ -521,25 +521,22 @@ export default function AdminTeamManagementPage()
   if (!isAuthorized)
   {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center p-4">
-        <ShieldAlert className="w-16 h-16 text-rose-500 mb-4" />
-        <h1 className="text-2xl font-bold text-white mb-2">Restricted</h1>
-        <p className="text-zinc-400 text-center max-w-md text-sm">
-          Only Mohammed and Rudra can manage team roster ({adminEmail ?? "unknown"}).
+      <div className="min-h-[50vh] flex flex-col items-center justify-center p-4">
+        <ShieldAlert className="w-10 h-10 text-rose-500 mb-3" />
+        <h1 className="text-lg font-semibold text-white mb-1">Restricted</h1>
+        <p className="text-zinc-400 text-center max-w-md text-xs font-mono">
+          Super admin access required ({adminEmail ?? "unknown"}).
         </p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-slate-200 p-4 sm:p-8">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="p-5 sm:p-8 text-slate-200">
+      <div className="max-w-6xl mx-auto space-y-5">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-800 pb-4">
           <div>
-            <div className="text-xs font-mono text-zinc-400 mb-1">
-              <Link href="/admin" className="hover:text-[#ff7900]">Admin</Link> / Team Management
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white">Team Cards, Positions &amp; Roster</h1>
+            <h1 className="text-2xl font-bold text-white">Team Cards &amp; Roster</h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

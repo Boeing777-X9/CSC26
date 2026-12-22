@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import {
   ASSIGNABLE_ADMIN_PAGES,
+  isSocialsOwnerEmail,
   listAdminPermissions,
   logAdminAuditEvent,
   removeAdminPermission,
@@ -26,6 +26,7 @@ export default function AdminAccessPage()
   const [admins, setAdmins] = useState<AdminAccessRow[]>([]);
   const [loadingList, setLoadingList] = useState(false);
   const [newEmail, setNewEmail] = useState("");
+  const [newIsSuper, setNewIsSuper] = useState(false);
   const [newPages, setNewPages] = useState<AdminPageKey[]>(["checkin"]);
   const [saving, setSaving] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
@@ -74,7 +75,7 @@ export default function AdminAccessPage()
     setStatusMessage(null);
     setSaving(true);
 
-    const { error } = await upsertAdminPermission(supabase, newEmail, newPages);
+    const { error } = await upsertAdminPermission(supabase, newEmail, newPages, newIsSuper);
     if (error)
     {
       setStatusError(error);
@@ -88,14 +89,55 @@ export default function AdminAccessPage()
       tableName: "admins",
       recordId: newEmail.trim().toLowerCase(),
       summary: `Updated admin access for ${newEmail.trim().toLowerCase()}`,
-      newData: { allowed_pages: newPages }
+      newData: { is_super_admin: newIsSuper, allowed_pages: newPages }
     });
 
     setNewEmail("");
+    setNewIsSuper(false);
     setNewPages(["checkin"]);
     setStatusMessage("Admin permissions saved.");
     await loadAdmins();
     setSaving(false);
+  };
+
+  const handleToggleSuperAdmin = async (row: AdminAccessRow) =>
+  {
+    if (isSocialsOwnerEmail(row.email))
+    {
+      return;
+    }
+
+    setStatusError(null);
+    setStatusMessage(null);
+    const nextSuper = !row.is_super_admin;
+
+    setAdmins((prev) =>
+      prev.map((item) =>
+        item.id === row.id ? { ...item, is_super_admin: nextSuper } : item
+      )
+    );
+
+    const { error } = await upsertAdminPermission(
+      supabase,
+      row.email,
+      row.allowed_pages,
+      nextSuper
+    );
+    if (error)
+    {
+      setStatusError(error);
+      await loadAdmins();
+      return;
+    }
+
+    await logAdminAuditEvent(supabase,
+    {
+      action: "ADMIN_ACCESS_UPDATE",
+      tableName: "admins",
+      recordId: row.id,
+      summary: `${nextSuper ? "Promoted" : "Demoted"} super admin for ${row.email}`,
+      newData: { is_super_admin: nextSuper }
+    });
   };
 
   const handleToggleExistingPage = async (row: AdminAccessRow, key: AdminPageKey) =>
@@ -117,7 +159,7 @@ export default function AdminAccessPage()
       )
     );
 
-    const { error } = await upsertAdminPermission(supabase, row.email, nextPages);
+    const { error } = await upsertAdminPermission(supabase, row.email, nextPages, false);
     if (error)
     {
       setStatusError(error);
@@ -137,7 +179,7 @@ export default function AdminAccessPage()
 
   const handleRemove = async (row: AdminAccessRow) =>
   {
-    if (row.is_super_admin)
+    if (isSocialsOwnerEmail(row.email))
     {
       return;
     }
@@ -167,8 +209,8 @@ export default function AdminAccessPage()
   if (checkingAuth)
   {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center text-[#ff7900]">
-        Verifying credentials...
+      <div className="min-h-[50vh] flex items-center justify-center text-xs font-mono text-zinc-500">
+        Loading...
       </div>
     );
   }
@@ -176,27 +218,24 @@ export default function AdminAccessPage()
   if (!isAuthorized)
   {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center p-4">
-        <ShieldAlert className="w-16 h-16 text-rose-500 mb-4" />
-        <h1 className="text-2xl font-bold text-white mb-2">Restricted</h1>
-        <p className="text-zinc-400 text-center max-w-md text-sm">
-          Only Mohammed and Rudra can manage admin access ({adminEmail ?? "unknown"}).
+      <div className="min-h-[50vh] flex flex-col items-center justify-center p-4">
+        <ShieldAlert className="w-10 h-10 text-rose-500 mb-3" />
+        <h1 className="text-lg font-semibold text-white mb-1">Restricted</h1>
+        <p className="text-zinc-400 text-center max-w-md text-xs font-mono">
+          Super admin access required ({adminEmail ?? "unknown"}).
         </p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-slate-200 p-4 sm:p-8">
-      <div className="max-w-5xl mx-auto space-y-6">
+    <div className="p-5 sm:p-8 text-slate-200">
+      <div className="max-w-5xl mx-auto space-y-5">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-zinc-800 pb-4">
           <div>
-            <div className="text-xs font-mono text-zinc-400 mb-1">
-              <Link href="/admin" className="hover:text-[#ff7900]">Admin</Link> / Access Control
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white">Admin Access Control</h1>
+            <h1 className="text-2xl font-bold text-white">Access Control</h1>
           </div>
-          <span className="text-xs font-mono text-zinc-400">{adminEmail}</span>
+          <span className="text-xs font-mono text-zinc-500">{adminEmail}</span>
         </div>
 
         <form onSubmit={handleAddAdmin} className="rounded-xl border border-zinc-800 bg-[#161922] p-5 space-y-4">
@@ -220,8 +259,18 @@ export default function AdminAccessPage()
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-1">
-            {ASSIGNABLE_ADMIN_PAGES.map((page) => (
+          <div className="flex flex-wrap items-center gap-4 pt-1">
+            <label className="inline-flex items-center gap-2 text-xs font-mono text-[#ff7900] cursor-pointer select-none border border-[#ff7900]/30 rounded-lg px-2.5 py-1 bg-[#ff7900]/10">
+              <input
+                type="checkbox"
+                checked={newIsSuper}
+                onChange={(e) => setNewIsSuper(e.target.checked)}
+                className="w-4 h-4 accent-[#ff7900]"
+              />
+              <span>Super Admin (all except Social Analytics)</span>
+            </label>
+
+            {!newIsSuper && ASSIGNABLE_ADMIN_PAGES.map((page) => (
               <label
                 key={page.key}
                 className="inline-flex items-center gap-2 text-xs font-mono text-zinc-300 cursor-pointer select-none"
@@ -257,22 +306,37 @@ export default function AdminAccessPage()
                   <div className="flex items-center gap-2.5 min-w-0">
                     <ShieldCheck className={`w-4 h-4 shrink-0 ${row.is_super_admin ? "text-[#ff7900]" : "text-zinc-500"}`} />
                     <span className="font-mono text-sm text-white truncate">{row.email}</span>
-                    {row.is_super_admin && (
+                    {isSocialsOwnerEmail(row.email) ? (
                       <span className="text-[11px] font-mono text-[#ff7900]">
-                        Super Admin (Full Access)
+                        Owner Super Admin (Full Access + Social Analytics)
                       </span>
-                    )}
+                    ) : row.is_super_admin ? (
+                      <span className="text-[11px] font-mono text-[#ff7900]">
+                        Super Admin (No Social Analytics)
+                      </span>
+                    ) : null}
                   </div>
 
-                  {!row.is_super_admin && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemove(row)}
-                      className="text-zinc-400 hover:text-rose-400 p-1.5 cursor-pointer"
-                      title="Remove admin"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                  {!isSocialsOwnerEmail(row.email) && (
+                    <div className="flex items-center gap-3 shrink-0">
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-mono text-zinc-300 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={row.is_super_admin}
+                          onChange={() => handleToggleSuperAdmin(row)}
+                          className="w-3.5 h-3.5 accent-[#ff7900]"
+                        />
+                        <span>Super Admin</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => handleRemove(row)}
+                        className="text-zinc-400 hover:text-rose-400 p-1.5 cursor-pointer"
+                        title="Remove admin"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   )}
                 </div>
 
