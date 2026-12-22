@@ -168,7 +168,7 @@ export function validateMujOutlookId(
       valid: false,
       normalized,
       expected,
-      error: `MUJ Outlook ID must match firstname.regno@muj.manipal.edu (${expected}).`
+      error: "MUJ Outlook ID does not match your Name or MUJ Registration Number."
     });
   }
 

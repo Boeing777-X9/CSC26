@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
@@ -23,6 +23,7 @@ const navLinks = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [memberUser, setMemberUser] = useState<User | null>(null);
   const [isClubMember, setIsClubMember] = useState(false);
@@ -32,6 +33,31 @@ export default function Navbar() {
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const prefetchCoreRoutes = () => {
+      for (const link of navLinks) {
+        if (link.href !== pathname) {
+          router.prefetch(link.href);
+        }
+      }
+    };
+
+    const win = typeof window !== "undefined" ? (window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    }) : null;
+
+    if (win?.requestIdleCallback) {
+      const idleId = win.requestIdleCallback(prefetchCoreRoutes, { timeout: 400 });
+      return () => {
+        win.cancelIdleCallback?.(idleId);
+      };
+    }
+
+    const timerId = globalThis.setTimeout(prefetchCoreRoutes, 150);
+    return () => globalThis.clearTimeout(timerId);
+  }, [router, pathname]);
 
   useEffect(() =>
   {
@@ -88,6 +114,15 @@ export default function Navbar() {
     let active = true;
 
     const syncUser = async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!active) return;
+      if (!session?.user) {
+        setMemberUser(null);
+        return;
+      }
+      setMemberUser(session.user);
       const {
         data: { user },
       } = await supabase.auth.getUser();

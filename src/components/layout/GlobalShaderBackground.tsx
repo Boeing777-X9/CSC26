@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 
@@ -11,16 +11,29 @@ const AnimatedShaderBackgroundCanvas = dynamic(
 
 export default function GlobalShaderBackground() {
   const pathname = usePathname();
+  const isHome = pathname === "/";
+  const [hasActivated, setHasActivated] = useState(!isHome);
 
-  // Avoid running duplicate background WebGL shaders on the home page
-  if (pathname === "/") {
+  useEffect(() => {
+    if (!isHome && !hasActivated) {
+      setHasActivated(true);
+    }
+  }, [isHome, hasActivated]);
+
+  if (!hasActivated && isHome) {
     return null;
   }
 
   return (
-    <div className="fixed inset-0 -z-10 h-screen w-screen pointer-events-none overflow-hidden bg-black">
+    <div
+      className={
+        isHome
+          ? "hidden"
+          : "fixed inset-0 -z-10 h-screen w-screen pointer-events-none overflow-hidden bg-black"
+      }
+    >
       {/* Real-time WebGL Animated Shader Canvas */}
-      <AnimatedShaderBackgroundCanvas className="absolute inset-0 w-full h-full opacity-70" />
+      <AnimatedShaderBackgroundCanvas paused={isHome} className="absolute inset-0 w-full h-full opacity-70" />
       
       {/* Subtle Vignette & Dark Contrast Overlay for Text Readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60 pointer-events-none" />
