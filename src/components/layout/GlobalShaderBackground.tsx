@@ -18,7 +18,7 @@ export default function GlobalShaderBackground() {
   }
 
   return (
-    <div className="fixed inset-0 -z-10 h-screen w-screen pointer-events-auto overflow-hidden bg-black">
+    <div className="fixed inset-0 -z-10 h-screen w-screen pointer-events-none overflow-hidden bg-black">
       {/* Real-time WebGL Animated Shader Canvas */}
       <AnimatedShaderBackgroundCanvas className="absolute inset-0 w-full h-full opacity-70" />
       

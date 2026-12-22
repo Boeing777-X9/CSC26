@@ -130,7 +130,7 @@ void main(){gl_Position=position;}`;
       this.scale = scale;
       this.gl = canvas.getContext('webgl2')!;
       if (this.gl) {
-        this.gl.viewport(0, 0, canvas.width * scale, canvas.height * scale);
+        this.gl.viewport(0, 0, canvas.width, canvas.height);
       }
       this.shaderSource = defaultShaderSource;
     }
@@ -161,7 +161,7 @@ void main(){gl_Position=position;}`;
     updateScale(scale: number) {
       this.scale = scale;
       if (this.gl) {
-        this.gl.viewport(0, 0, this.canvas.width * scale, this.canvas.height * scale);
+        this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
       }
     }
 
@@ -341,7 +341,8 @@ void main(){gl_Position=position;}`;
 
   const getDpr = () => {
     const raw = window.devicePixelRatio || 1;
-    return window.innerWidth < 768 ? 1 : Math.max(1, 0.5 * raw);
+    // Cap background shader DPR at 1 to keep fragment shading fast on high-DPI screens
+    return window.innerWidth < 768 ? 0.75 : Math.min(1, Math.max(0.75, 0.5 * raw));
   };
 
   const resize = () => {
@@ -358,15 +359,26 @@ void main(){gl_Position=position;}`;
     }
   };
 
+  let lastFrameTime = 0;
+  const FRAME_INTERVAL = 1000 / 30;
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const loop = (now: number) => {
     if (!rendererRef.current || !pointersRef.current || document.hidden) return;
     
-    rendererRef.current.updateMouse(pointersRef.current.first);
-    rendererRef.current.updatePointerCount(pointersRef.current.count);
-    rendererRef.current.updatePointerCoords(pointersRef.current.coords);
-    rendererRef.current.updateMove(pointersRef.current.move);
-    rendererRef.current.render(now);
-    animationFrameRef.current = requestAnimationFrame(loop);
+    if (now - lastFrameTime >= FRAME_INTERVAL || lastFrameTime === 0) {
+      lastFrameTime = now;
+      rendererRef.current.updateMouse(pointersRef.current.first);
+      rendererRef.current.updatePointerCount(pointersRef.current.count);
+      rendererRef.current.updatePointerCoords(pointersRef.current.coords);
+      rendererRef.current.updateMove(pointersRef.current.move);
+      rendererRef.current.render(now);
+    }
+    if (!prefersReducedMotion) {
+      animationFrameRef.current = requestAnimationFrame(loop);
+    }
   };
 
   useEffect(() => {
