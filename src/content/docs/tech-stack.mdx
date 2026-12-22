@@ -1,26 +1,31 @@
 ---
 title: Architecture and Stack
-description: Stack details, Supabase auth and RLS boundaries, and media handling.
+description: Stack details, Supabase auth and RLS boundaries, participant passes, and media handling.
 ---
 
 ## Tech Stack
 
 - **Next.js 14 (App Router)** and **React 18** with **TypeScript**
-- **Supabase** (`@supabase/ssr` and PostgreSQL 17) for Google OAuth PKCE authentication and database RLS
-- **Tailwind CSS** (`tailwind.config.ts`) plus Three.js, Framer Motion, GSAP, and Lenis for UI motion
-- **Cloudinary** (`cloudinary` and `next-cloudinary`) for portrait transforms and admin uploads
-- **Cloudflare Turnstile** (`@marsidev/react-turnstile`) for form verification
+- **Supabase** (`@supabase/ssr` and PostgreSQL 17) for Google OAuth PKCE authentication, Postgres triggers, RPCs, and Row Level Security
+- **Tailwind CSS** (`tailwind.config.ts`) plus Three.js, Framer Motion, GSAP, and Lenis for UI transitions and scroll effects
+- **Cloudinary** (`cloudinary` and `next-cloudinary`) for transformed portraits, event posters, and payment proof storage
+- **QR and OCR Utilities**: `qrcode` for scannable attendance passes, `html5-qrcode` for admin check-in scanning, and `tesseract.js` for UTR extraction from payment screenshots
 - **Fumadocs** (`fumadocs-core`, `fumadocs-mdx`, `fumadocs-ui`) for `/docs` and `/api/search`
 
-## Auth, Middleware, and RLS
+## Auth, Middleware, and Access Control
 
-- **Middleware (`src/middleware.ts` -> `src/lib/supabase/middleware.ts`)**: Must live inside `src/` because Next.js ignores a root `middleware.ts` when `src/app/` is used. Refreshes SSR auth cookies, redirects `/admin/*` when signed out, and forwards any OAuth callback that hits `/?code=...` to `/auth/callback`.
-- **Member Login (`/login` -> `/auth/callback` -> `/member`)**: Uses Google OAuth only. `/auth/callback` checks whether the user exists in `public.members` (via RLS) or `public.admins`; unrecognized Google accounts are signed out and returned to `/login?error=unauthorized-member`.
-- **Private Member Records (`public.members`)**: Stores personal Gmail IDs, institutional MUJ Outlook IDs, registration numbers, Indian `DD/MM/YYYY` birthdates, and tenure timelines. Anonymous REST access (`anon` / `PUBLIC`) is revoked (`401`). Authenticated reads enforce `members_select_own_or_admin` (`user_id = auth.uid()`, JWT email fallback while `user_id` is null, or `public.admins`). A PostgreSQL trigger (`on_auth_user_sync_member_user_id`) links `auth.users.id` to `public.members.user_id` after Google sign-in.
-- **Resignation Mail Links (`/member`)**: Active CC and EC members get a pre-filled resignation link addressed to `cyber.space@muj.manipal.edu` with all 5 EC members in `Cc`. On desktop it uses `mailto:`; on Android it uses a Chrome `intent:` targeting `com.microsoft.office.outlook` (`scheme=mailto`) with an Outlook Web fallback; on iOS it uses `ms-outlook://compose` with an Outlook Web fallback.
+- **Middleware (`src/middleware.ts` -> `src/lib/supabase/middleware.ts`)**: Placed inside `src/` because Next.js ignores a root `middleware.ts` alongside `src/app/`. Refreshes SSR auth cookies, redirects unauthenticated requests under `/whoarewe/*`, and forwards OAuth callbacks hitting `/?code=...` to `/auth/callback`.
+- **Unified Login (`/login` -> `/auth/callback`)**: Supports Google OAuth for both club members (`public.members`) and event participants (`cyberspace_profiles` / `event_registrations`). Navbar state routes club members to `/member` and non-member signed-in users to `/member/events`.
+- **Participant Directory (`public.cyberspace_profiles`)**: New event registrants verify via Google first, then submit their full name, MUJ registration number, derived academic year, institutional `firstname.regno@muj.manipal.edu` Outlook ID, MUJ course, and country-validated phone number (`src/data/phoneCountries.ts`) to receive a sequential `CSC-YY-XXXX` identifier.
+- **Role-Based Admin Sessions (`public.admins`, `src/lib/crud/auth.ts`)**: Supports individual page keys (`events`, `certificates`, `registrations`, `participant_logs`, `checkin`, `audit`) plus `is_super_admin` flags. `verifyAdminSession()` checks local `getSession()` with a 60-second in-memory cache so switching tabs in `src/app/whoarewe/layout.tsx` avoids repeated network waterfalls. Social Analytics (`/whoarewe/socials` and `public.social_clicks`) remains restricted exclusively to owner emails.
 
-## Public Teams and Media
+## Audit Separation
 
-- Public roster data lives in `src/data/publicTeam.ts` without private emails, registration numbers, or birthdates.
-- Team cards on `/teams` display `Since <Month Year>` badges and flip to show `JWT`, `CC`, `EC`, and `RESIGNED` history.
-- Admin image uploads go through `/api/upload`, which verifies both a Supabase user session and `public.admins` membership before uploading to Cloudinary (`csc_events`).
+- **Database Triggers (`record_audit_log()`)**: Attached to `admins`, `events`, `members`, `event_teams`, `event_registrations`, `cyberspace_profiles`, and `social_clicks` to capture actor email/name, action, changed columns, and `old_data`/`new_data` JSON diffs in `public.audit_logs`.
+- **Admin Audit vs. Participant Logs**: `/whoarewe/audit` filters down to admin and club management mutations (`listAdminChangeAuditLogs`), while `/whoarewe/participant-logs` isolates `cyberspace_profiles`, `event_registrations`, and `event_teams` activity alongside a searchable participant snapshot.
+
+## Teams Roster, Cropper, and Media
+
+- **Hybrid Public Roster (`/teams`)**: `get_public_team_roster()` exposes non-PII public fields (`name`, `position`, `team`, `post`, `status`, `resigned_at`, `member_since`, social links, `quote`, `photo`, `timeline`, `display_order`). Edited cards can move between sections (`EC`, `Community Managers`, `Heads`, `Joint Heads`, `Senior Coordinators`) and sort by `display_order`, while `resigned` entries are hidden publicly.
+- **Admin Team Photo Cropper (`src/components/admin/ImageCropperModal.tsx`)**: Crops local uploads or existing Cloudinary photos (`via /api/admin/fetch-image`) in an `11:15` portrait frame (`660x900`) with a live `/teams` card overlay before uploading through `/api/upload` into Cloudinary (`csc_team`).
+- **Private Member Records (`public.members`)**: Stores personal Gmails, institutional Outlook IDs, registration numbers, birthdates, and timelines. Anonymous REST access is revoked, and authenticated reads enforce `members_select_own_or_admin`.

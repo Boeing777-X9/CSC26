@@ -357,7 +357,7 @@ export default function AdminEventsPage()
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
-              href="/admin/registeration"
+              href="/whoarewe/registeration"
               className="flex items-center gap-2 border border-zinc-800 bg-[#12141b] text-zinc-200 px-3.5 py-2 rounded-lg text-xs font-mono hover:border-zinc-600 transition-colors"
             >
               <Users className="w-3.5 h-3.5 text-[#ff7900]" />
@@ -422,7 +422,7 @@ export default function AdminEventsPage()
                           <ExternalLink className="w-4 h-4" />
                         </Link>
                         <Link
-                          href={`/admin/registeration?eventId=${event.id}`}
+                          href={`/whoarewe/registeration?eventId=${event.id}`}
                           title="View registrations"
                           className="text-zinc-400 hover:text-[#ff7900] transition-colors p-1"
                         >

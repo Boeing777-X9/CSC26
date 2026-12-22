@@ -333,7 +333,7 @@ function AdminRegistrationsContent()
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href="/admin/checkin"
+              href="/whoarewe/checkin"
               className="flex items-center gap-2 bg-[#ff7900] text-black px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#ff8f2b]"
             >
               QR Check-In Scanner

@@ -329,7 +329,7 @@ export default function AdminCheckInPage()
             <h1 className="text-2xl font-bold text-white">QR Check-In &amp; Room Allotment</h1>
           </div>
           <Link
-            href="/admin/registeration"
+            href="/whoarewe/registeration"
             className="text-xs font-mono text-[#ff7900] hover:underline"
           >
             View All Registrations &rarr;

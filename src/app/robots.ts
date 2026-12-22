@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin/", "/member/", "/api/", "/auth/"],
+      disallow: ["/member/", "/api/", "/auth/"],
     },
     sitemap: "https://csc-26.vercel.app/sitemap.xml",
   };

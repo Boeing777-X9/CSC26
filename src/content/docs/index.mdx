@@ -1,27 +1,42 @@
 ---
 title: Overview
-description: Technical notes and setup documentation for the Cyber Space Club (MUJ) website.
+description: Architecture, routes, and portal overview for the Cyber Space Club (MUJ) web platform.
 ---
 
-This repository contains the web platform for **Cyber Space Club** at Manipal University Jaipur (`CSC26`).
+This repository runs the official web platform for **Cyber Space Club** at Manipal University Jaipur (`CSC26`).
 
-## Pages and Routes
+## Public and Participant Routes
 
-- `/` (`src/app/page.tsx`): Public landing page.
-- `/teams` (`src/app/teams/page.tsx`): Advisory board, faculty, EC, and CC roster with tenure flip cards sourced from `src/data/publicTeam.ts`.
-- `/events` (`src/app/events/page.tsx`): Public events list and certificate lookup.
-- `/gallery` (`src/app/gallery/page.tsx`): Club photo gallery.
-- `/certificates` (`src/app/certificates/page.tsx`): Participant certificate lookup.
-- `/login` (`src/app/login/page.tsx`): Google OAuth login restricted to registered club members and admins.
-- `/member` (`src/app/member/page.tsx`): Authenticated member profile, club timeline, MUJ details, and Outlook resignation links.
-- `/admin` (`src/app/admin/page.tsx`): Admin management portal gated by `public.admins`.
-- `/docs` (`src/app/docs/[[...slug]]/page.tsx`): This documentation portal (`Ctrl+K` / `Cmd+K` search via `/api/search`).
+- `/` (`src/app/page.tsx`): Landing page with 3D club shield scroll choreography, Vanta atmospheric shader, and overview sections.
+- `/teams` (`src/app/teams/page.tsx`): Faculty, DSW, Advisory Board, EC, and CC roster combining `src/data/publicTeam.ts` with live overrides from `get_public_team_roster()`. Active cards flip to show club tenure (`JWT`, `CC`, `EC`) and personal quotes.
+- `/events` (`src/app/events/page.tsx`): Upcoming/ongoing events, past events archive, full-poster detail modal, and certificate verification.
+- `/events/forms` (`src/app/events/forms/page.tsx`): Google OAuth event registration flow with initial participant onboarding (`CSC ID` directory profile, MUJ Outlook ID format check, country-code phone validation), team invite code creation/joining, Razorpay proof upload, and Tesseract OCR UTR extraction.
+- `/gallery` (`src/app/gallery/page.tsx`): Club photo gallery showcase.
+- `/certificates` (`src/app/certificates/page.tsx`): Participant certificate lookup by MUJ registration number.
+- `/login` (`src/app/login/page.tsx`): Google OAuth sign-in routing club members to `/member` and event participants to `/member/events`.
+- `/member` (`src/app/member/page.tsx`): Club member profile, club timeline, MUJ details, outlook resignation links, and admin preview switcher.
+- `/member/events` (`src/app/member/events/page.tsx`): Participant dashboard displaying joined events, digital event pass cards, QR attendance codes, team invite links, and WhatsApp group links.
+- `/docs` (`src/app/docs/[[...slug]]/page.tsx`): Documentation portal with Fumadocs UI and `/api/search`.
+- `/robots.txt` and `/sitemap.xml`: Crawler rules and dynamic sitemap metadata routes.
+
+## Admin Portal (`/whoarewe`)
+
+The `/whoarewe` workspace uses a persistent sub-navigation bar (`src/app/whoarewe/layout.tsx`) with cached admin session checks (`src/lib/crud/auth.ts`) and per-page access control:
+
+- `/whoarewe/events`: Create/edit/delete events, upload posters to Cloudinary (`csc_events`), and toggle live registration.
+- `/whoarewe/registeration`: View individual/team signups, payment proofs, UTR verification, and participant directory (`cyberspace_profiles`), plus CSV export.
+- `/whoarewe/checkin`: Camera QR scanner and manual lookup for gate attendance check-in and room allotment.
+- `/whoarewe/certificates`: Toggle participant certificate visibility per event.
+- `/whoarewe/participant-logs`: Separate participant audit log covering directory profile updates (`cyberspace_profiles`), registrations, and teams.
+- `/whoarewe/audit`: Admin change log covering events, team roster updates, admin permissions, check-ins, and media uploads.
+- `/whoarewe/team` (Super Admin): Manage active/resigned roster, edit team card data/order/tier/domain/designation dropdowns, live front/back card preview, and built-in `11:15` portrait cropper (`csc_team`).
+- `/whoarewe/access` (Super Admin): Grant/revoke individual admin page access and Super Admin privileges.
+- `/whoarewe/socials` (Owners only): Track team social link clicks across signed-in, cookie, and IP-matched sessions.
 
 ## Maintainers
 
-- **Mohammed Faisal**: Architecture, Supabase auth and RLS, backend APIs, deployment
-- **Ojash**: Event and certificate modules
-- **Rudra Pratap Singh**: UI components, home sections, gallery styling
+- **Mohammed Faisal** (`Senior Coordinator Technical`): System architecture, Supabase schema, RLS policies, CRUD data layer, Google OAuth onboarding, event registration/QR systems, audit and participant logging, team card editor and photo cropper, and deployment.
+- **Rudra Pratap Singh** (`Joint Head of Technical`): Frontend UI components, mobile responsiveness, landing WebGL and scroll sections, gallery polish, SEO metadata routes, and client rendering performance tuning.
 
 ## Next
 

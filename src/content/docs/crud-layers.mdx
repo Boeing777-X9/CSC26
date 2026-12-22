@@ -7,21 +7,22 @@ Database queries and RPC calls are grouped under `src/lib/crud/` instead of runn
 
 ## Domain Modules
 
-- **`auth.ts`** (`auth.getUser`, `public.admins`): Exports `getCurrentUser`, `isAdminEmail`, and `verifyAdminSession`.
+- **`auth.ts`** (`auth.getSession`, `auth.getUser`, `public.admins`): Exports `getCurrentUser`, `isAdminEmail`, `isSocialsOwnerEmail`, `invalidateAdminSessionCache`, `verifyAdminSession`, `listAdminPermissions`, `upsertAdminPermission`, and `removeAdminPermission`.
 - **`events.ts`** (`public.events`): Exports `listVisibleEvents`, `listAllEvents`, `listOpenRegistrationEvents`, `getEventById`, `getPaidEventForUpload`, `createEvent`, `updateEvent`, `deleteEvent`, `listEventsForCertificates`, `toggleEventCertificates`, and `listEventOptionsForAdmin`.
-- **`registrations.ts`** (`public.event_registrations`, `public.event_teams`, `get_event_team_summary`, `submit_event_registration`): Exports `getEventTeamSummary`, `submitEventRegistration`, `listAllRegistrations`, `listAllEventTeams`, `setTeamPaymentVerified`, and `listUserCertificatesByEmail`.
-- **`members.ts`** (`public.members`): Exports `hasAccessibleMemberRow` and `listAccessibleMembers`, mapping rows to `MemberRecord`.
-- **`analytics.ts`** (`public.social_clicks`, `public.visitor_identities`, `log_social_click`, `link_visitor_from_site`): Exports `logSocialClickRecord`, `linkVisitorIdentityRecord`, `listSocialClicks`, and `deleteSocialClick`.
-- **`audit.ts`** (`public.audit_logs`, `log_admin_audit_event`): Exports `listAuditLogs` and `logAdminAuditEvent`.
+- **`registrations.ts`** (`public.cyberspace_profiles`, `public.event_registrations`, `public.event_teams`): Exports `getEventTeamSummary`, `submitEventRegistration`, `listAllRegistrations`, `listAllEventTeams`, `setTeamPaymentVerified`, `listUserCertificatesByEmail`, `lookupCyberspaceId`, `getMyParticipantProfile`, `saveParticipantDirectoryProfile`, `listCyberspaceProfiles`, `getMyRegisteredEvents`, `updateRegistrationCheckinAndRoom`, and `findAdminScanTarget`.
+- **`members.ts`** (`public.members`, `get_public_team_roster`): Exports `hasAccessibleMemberRow`, `listAccessibleMembers`, `listAdminTeamMembers`, `getPublicTeamRoster`, `createTeamMemberRecord`, `updateTeamMemberRecord`, `markTeamMemberResigned`, `restoreTeamMemberRecord`, `formatShortMonthYear`, and `formatFullMonthYear`.
+- **`analytics.ts`** (`public.social_clicks`, `public.visitor_identities`): Exports `logSocialClickRecord`, `linkVisitorIdentityRecord`, `listSocialClicks`, and `deleteSocialClick`.
+- **`audit.ts`** (`public.audit_logs`, `log_admin_audit_event`): Exports `listAuditLogs`, `listAdminChangeAuditLogs`, `listParticipantAuditLogs`, and `logAdminAuditEvent`.
 - **`index.ts`**: Barrel re-export imported via `@/lib/crud`.
 
 ## Access Boundaries
 
 - **`events`**: Public reads when `is_visible` is not false; admin-only create, update, and delete via RLS.
-- **`event_teams` and `event_registrations`**: Public registration inserts and team summaries run through `SECURITY DEFINER` RPCs (`submit_event_registration`, `get_event_team_summary`); full reads, updates, and deletes require admin access.
-- **`members`**: Own-row reads (`user_id = auth.uid()` or JWT email fallback) or admin reads; `user_id` is synced by auth triggers.
-- **`social_clicks` and `visitor_identities`**: Writes go through server RPCs (`log_social_click`, `link_visitor_from_site`); reads and deletes require admin access.
-- **`audit_logs`**: Populated by PostgreSQL triggers (`record_audit_log`) and `log_admin_audit_event`; admin-only reads, with updates and deletes revoked.
+- **`cyberspace_profiles`**: Users can view and update their own profile via Google auth (`get_my_participant_profile`, `save_participant_profile`); admins can list all directory profiles in `/whoarewe/registeration` and `/whoarewe/participant-logs`.
+- **`event_teams` and `event_registrations`**: Public registration inserts, duplicate-signup guards, and team summaries run through `SECURITY DEFINER` RPCs (`submit_event_registration`, `get_event_team_summary`); full reads, updates, and check-ins require admin access.
+- **`members`**: Public non-PII roster reads run through `get_public_team_roster()`. Private PII reads enforce `members_select_own_or_admin`; inserts, updates, card edits, and resign/restore updates require super-admin RLS (`Super admins can ... members`).
+- **`social_clicks` and `visitor_identities`**: Writes run through server RPCs; reads and deletes on `public.social_clicks` enforce owner-only RLS (`mohammedfaisal.twf@gmail.com` and `rudrapratapsinghc83@gmail.com`).
+- **`audit_logs`**: Populated automatically by PostgreSQL `record_audit_log()` triggers across 7 tables plus `log_admin_audit_event()`; admin-only reads, with updates and deletes revoked.
 
 ## Adding Operations
 

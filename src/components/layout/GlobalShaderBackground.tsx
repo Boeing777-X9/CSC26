@@ -13,7 +13,7 @@ export default function GlobalShaderBackground() {
   const pathname = usePathname();
   const isOpaqueRoute =
     pathname === "/" ||
-    pathname.startsWith("/admin") ||
+    pathname.startsWith("/whoarewe") ||
     pathname.startsWith("/docs");
   const [hasActivated, setHasActivated] = useState(!isOpaqueRoute);
 

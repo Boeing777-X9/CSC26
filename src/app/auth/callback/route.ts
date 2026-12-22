@@ -20,7 +20,7 @@ export async function GET(request: Request)
   const rawCookieNext = cookieStore.get("csc_auth_next")?.value;
   const decodedCookieNext = rawCookieNext ? decodeURIComponent(rawCookieNext) : null;
   const next = getSafeNextPath(searchParams.get("next") ?? decodedCookieNext);
-  const fallbackLogin = next.startsWith("/admin") ? "/admin/login" : "/login";
+  const fallbackLogin = next.startsWith("/whoarewe") ? "/whoarewe/login" : "/login";
 
   if (code)
   {
@@ -33,7 +33,7 @@ export async function GET(request: Request)
         next.startsWith("/member/events") ||
         next.startsWith("/certificates");
 
-      if (next.startsWith("/admin") || isParticipantRoute)
+      if (next.startsWith("/whoarewe") || isParticipantRoute)
       {
         const allowRes = NextResponse.redirect(`${origin}${next}`);
         allowRes.cookies.delete("csc_auth_next");
