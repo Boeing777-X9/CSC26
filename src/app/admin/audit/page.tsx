@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { listAuditLogs, verifyAdminSession, type AuditLogRow } from "@/lib/crud";
+import { listAdminChangeAuditLogs, verifyAdminSession, type AuditLogRow } from "@/lib/crud";
 import { FileClock, RefreshCw, Search, ShieldAlert, ChevronDown, ChevronUp } from "lucide-react";
 
 function getActionBadge(action: string): string
@@ -55,7 +55,7 @@ export default function AdminAuditLogPage()
   const loadLogs = useCallback(async () =>
   {
     setLoadingLogs(true);
-    const data = await listAuditLogs(supabase, 500);
+    const data = await listAdminChangeAuditLogs(supabase, 500);
     setLogs(data);
     setLoadingLogs(false);
   }, [supabase]);
@@ -176,19 +176,27 @@ export default function AdminAuditLogPage()
               <span>Admin Audit Log</span>
             </h1>
             <p className="text-xs text-zinc-400 mt-1">
-              Immutable record of who modified what, exact field diffs, and timestamps.
+              Admin &amp; club management changes (events, team roster, access, check-in updates, media uploads).
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={loadLogs}
-            disabled={loadingLogs}
-            className="flex items-center gap-2 border border-zinc-700 bg-zinc-900 px-4 py-2 rounded-xl text-xs font-mono text-white hover:border-[#ff7900] cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-4 h-4 text-[#ff7900] ${loadingLogs ? "animate-spin" : ""}`} />
-            Refresh
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/admin/participant-logs"
+              className="flex items-center gap-2 border border-zinc-700 bg-zinc-900 px-4 py-2 rounded-xl text-xs font-mono text-zinc-200 hover:border-[#ff7900] hover:text-white"
+            >
+              Participant Profile Logs
+            </Link>
+            <button
+              type="button"
+              onClick={loadLogs}
+              disabled={loadingLogs}
+              className="flex items-center gap-2 border border-zinc-700 bg-zinc-900 px-4 py-2 rounded-xl text-xs font-mono text-white hover:border-[#ff7900] cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`w-4 h-4 text-[#ff7900] ${loadingLogs ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

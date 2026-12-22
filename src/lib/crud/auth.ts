@@ -4,6 +4,7 @@ export type AdminPageKey =
   | "events"
   | "certificates"
   | "registrations"
+  | "participant_logs"
   | "checkin"
   | "socials"
   | "audit"
@@ -15,6 +16,7 @@ export const ASSIGNABLE_ADMIN_PAGES: { key: Exclude<AdminPageKey, "access">; lab
   { key: "events", label: "Manage Events", href: "/admin/events" },
   { key: "certificates", label: "Certificates", href: "/admin/certificates" },
   { key: "registrations", label: "Registrations", href: "/admin/registeration" },
+  { key: "participant_logs", label: "Participant Profile Logs", href: "/admin/participant-logs" },
   { key: "checkin", label: "QR Check-In & Rooms", href: "/admin/checkin" },
   { key: "socials", label: "Social Analytics", href: "/admin/socials" },
   { key: "audit", label: "Audit Log", href: "/admin/audit" }
@@ -25,6 +27,7 @@ const ALL_ADMIN_PAGE_KEYS: AdminPageKey[] =
   "events",
   "certificates",
   "registrations",
+  "participant_logs",
   "checkin",
   "socials",
   "audit",

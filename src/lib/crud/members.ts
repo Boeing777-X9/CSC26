@@ -25,6 +25,7 @@ interface MemberRow
   github: string | null;
   quote: string | null;
   photo: string | null;
+  display_order: number | null;
   timeline: unknown;
 }
 
@@ -48,6 +49,7 @@ export interface PublicRosterMember
   github: string | null;
   quote: string | null;
   photo: string | null;
+  display_order: number | null;
   timeline: TimelineEntry[];
 }
 
@@ -58,6 +60,27 @@ export interface CreateTeamMemberInput
   team: string;
   post: string;
   memberSince: string;
+  displayOrder?: number | null;
+  gmail?: string | null;
+  outlookId?: string | null;
+  registrationNo?: string | null;
+  branchCourse?: string | null;
+  dob?: string | null;
+  linkedin?: string | null;
+  instagram?: string | null;
+  github?: string | null;
+  quote?: string | null;
+  photo?: string | null;
+}
+
+export interface UpdateTeamMemberInput
+{
+  name: string;
+  position: "EC" | "CC";
+  team: string;
+  post: string;
+  memberSince: string;
+  displayOrder: number | null;
   gmail?: string | null;
   outlookId?: string | null;
   registrationNo?: string | null;
@@ -71,7 +94,7 @@ export interface CreateTeamMemberInput
 }
 
 const MEMBER_SELECT_COLUMNS =
-  "id, user_id, name, position, team, post, status, resigned_at, dob, branch_course, outlook_id, registration_no, gmail, previous_jwt, previous_cc, member_since, linkedin, instagram, github, quote, photo, timeline";
+  "id, user_id, name, position, team, post, status, resigned_at, dob, branch_course, outlook_id, registration_no, gmail, previous_jwt, previous_cc, member_since, linkedin, instagram, github, quote, photo, display_order, timeline";
 
 function mapRowToMemberRecord(row: MemberRow): MemberRecord
 {
@@ -97,6 +120,7 @@ function mapRowToMemberRecord(row: MemberRow): MemberRecord
     github: row.github ?? undefined,
     quote: row.quote ?? undefined,
     photo: row.photo ?? undefined,
+    displayOrder: row.display_order ?? null,
     timeline: Array.isArray(row.timeline) ? (row.timeline as TimelineEntry[]) : []
   });
 }
@@ -186,6 +210,7 @@ export async function listAdminTeamMembers(supabase: SupabaseClient): Promise<Ad
     .select(MEMBER_SELECT_COLUMNS)
     .order("status", { ascending: true })
     .order("position", { ascending: false })
+    .order("display_order", { ascending: true, nullsFirst: false })
     .order("name", { ascending: true });
 
   return ((data ?? []) as MemberRow[]).map((row) => (
@@ -220,6 +245,7 @@ export async function getPublicTeamRoster(
     github: typeof row.github === "string" ? row.github : null,
     quote: typeof row.quote === "string" ? row.quote : null,
     photo: typeof row.photo === "string" ? row.photo : null,
+    display_order: typeof row.display_order === "number" ? row.display_order : null,
     timeline: Array.isArray(row.timeline) ? (row.timeline as TimelineEntry[]) : []
   }));
 
@@ -254,6 +280,7 @@ export async function createTeamMemberRecord(
         status: "active",
         resigned_at: null,
         member_since: since,
+        display_order: input.displayOrder ?? null,
         gmail: input.gmail?.trim() || null,
         outlook_id: input.outlookId?.trim() || null,
         registration_no: input.registrationNo?.trim() || null,
@@ -277,6 +304,49 @@ export async function createTeamMemberRecord(
   if (!data)
   {
     return { error: "Could not insert member. Apply the pending SQL migrations in Supabase first." };
+  }
+  return { error: null };
+}
+
+export async function updateTeamMemberRecord(
+  supabase: SupabaseClient,
+  memberId: string,
+  input: UpdateTeamMemberInput
+): Promise<{ error: string | null }>
+{
+  const { data, error } = await supabase
+    .from("members")
+    .update(
+    {
+      name: input.name.trim(),
+      position: input.position,
+      team: input.team.trim(),
+      post: input.post.trim(),
+      member_since: input.memberSince.trim(),
+      display_order: input.displayOrder,
+      gmail: input.gmail?.trim() || null,
+      outlook_id: input.outlookId?.trim() || null,
+      registration_no: input.registrationNo?.trim() || null,
+      branch_course: input.branchCourse?.trim() || null,
+      dob: input.dob?.trim() || null,
+      linkedin: input.linkedin?.trim() || null,
+      instagram: input.instagram?.trim() || null,
+      github: input.github?.trim() || null,
+      quote: input.quote?.trim() || null,
+      photo: input.photo?.trim() || null,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", memberId)
+    .select("id")
+    .maybeSingle();
+
+  if (error)
+  {
+    return { error: error.message };
+  }
+  if (!data)
+  {
+    return { error: "No team member row updated. Ensure super-admin permissions are active." };
   }
   return { error: null };
 }

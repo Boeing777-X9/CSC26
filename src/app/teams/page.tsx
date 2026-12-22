@@ -432,40 +432,6 @@ function classifyDbMemberSection(row: PublicRosterMember): "ec" | "cm" | "heads"
   return "senior";
 }
 
-function mergeStaticWithDb(
-  staticList: PublicMember[],
-  dbByName: Map<string, PublicRosterMember>
-): PublicMember[]
-{
-  const result: PublicMember[] = [];
-  for (const member of staticList)
-  {
-    const dbRow = dbByName.get(member.name.trim().toLowerCase());
-    if (dbRow?.status === "resigned")
-    {
-      continue;
-    }
-    if (!dbRow)
-    {
-      result.push(member);
-      continue;
-    }
-    result.push(
-    {
-      ...member,
-      post: dbRow.post || member.post,
-      photo: dbRow.photo ?? member.photo,
-      quote: dbRow.quote ?? member.quote,
-      linkedin: dbRow.linkedin ?? member.linkedin,
-      instagram: dbRow.instagram ?? member.instagram,
-      github: dbRow.github ?? member.github,
-      memberSince: dbRow.member_since || member.memberSince,
-      timeline: dbRow.timeline.length > 0 ? dbRow.timeline : member.timeline
-    });
-  }
-  return result;
-}
-
 export default function TeamPage()
 {
   const supabase = useMemo(() => createClient(), []);
@@ -507,79 +473,92 @@ export default function TeamPage()
       });
     }
 
-    const dbByName = new Map<string, PublicRosterMember>();
+    const staticOrderMap = new Map<string, number>();
+    const staticByName = new Map<string, { member: PublicMember; section: "ec" | "cm" | "heads" | "joint" | "senior" }>();
+
+    const registerStatic = (list: PublicMember[], section: "ec" | "cm" | "heads" | "joint" | "senior") =>
+    {
+      list.forEach((m, index) =>
+      {
+        const key = m.name.trim().toLowerCase();
+        staticOrderMap.set(key, 1000 + index);
+        staticByName.set(key, { member: m, section });
+      });
+    };
+
+    registerStatic(executiveBoard, "ec");
+    registerStatic(communityManagers, "cm");
+    registerStatic(heads, "heads");
+    registerStatic(jointHeads, "joint");
+    registerStatic(seniorCoordinators, "senior");
+
+    const sections: Record<
+      "ec" | "cm" | "heads" | "joint" | "senior",
+      { member: PublicMember; order: number }[]
+    > =
+    {
+      ec: [],
+      cm: [],
+      heads: [],
+      joint: [],
+      senior: []
+    };
+
+    const dbHandledNames = new Set<string>();
+
     for (const row of dbRoster)
     {
-      dbByName.set(row.name.trim().toLowerCase(), row);
-    }
+      const key = row.name.trim().toLowerCase();
+      dbHandledNames.add(key);
 
-    const staticNames = new Set<string>(
-    [
-      ...executiveBoard,
-      ...communityManagers,
-      ...heads,
-      ...jointHeads,
-      ...seniorCoordinators
-    ].map((m) => m.name.trim().toLowerCase()));
-
-    const mergedExec = mergeStaticWithDb(executiveBoard, dbByName);
-    const mergedCm = mergeStaticWithDb(communityManagers, dbByName);
-    const mergedHeads = mergeStaticWithDb(heads, dbByName);
-    const mergedJoint = mergeStaticWithDb(jointHeads, dbByName);
-    const mergedSenior = mergeStaticWithDb(seniorCoordinators, dbByName);
-
-    for (const row of dbRoster)
-    {
       if (row.status === "resigned")
       {
         continue;
       }
-      if (staticNames.has(row.name.trim().toLowerCase()))
-      {
-        continue;
-      }
+
+      const fallbackStatic = staticByName.get(key)?.member;
       const converted: PublicMember =
       {
         name: row.name,
-        post: row.post,
-        photo: row.photo ?? "",
-        quote: row.quote ?? undefined,
-        linkedin: row.linkedin ?? undefined,
-        instagram: row.instagram ?? undefined,
-        github: row.github ?? undefined,
-        memberSince: row.member_since,
-        timeline: row.timeline
+        post: row.post || fallbackStatic?.post || "",
+        photo: row.photo ?? fallbackStatic?.photo ?? "",
+        quote: row.quote ?? fallbackStatic?.quote,
+        linkedin: row.linkedin ?? fallbackStatic?.linkedin,
+        instagram: row.instagram ?? fallbackStatic?.instagram,
+        github: row.github ?? fallbackStatic?.github,
+        memberSince: row.member_since || fallbackStatic?.memberSince,
+        timeline: row.timeline.length > 0 ? row.timeline : fallbackStatic?.timeline
       };
-      const section = classifyDbMemberSection(row);
-      if (section === "ec")
-      {
-        mergedExec.push(converted);
-      }
-      else if (section === "cm")
-      {
-        mergedCm.push(converted);
-      }
-      else if (section === "heads")
-      {
-        mergedHeads.push(converted);
-      }
-      else if (section === "joint")
-      {
-        mergedJoint.push(converted);
-      }
-      else
-      {
-        mergedSenior.push(converted);
-      }
+
+      const targetSection = classifyDbMemberSection(row);
+      const order = row.display_order ?? staticOrderMap.get(key) ?? 5000;
+      sections[targetSection].push({ member: converted, order });
     }
+
+    staticByName.forEach((entry, key) =>
+    {
+      if (!dbHandledNames.has(key))
+      {
+        sections[entry.section].push(
+        {
+          member: entry.member,
+          order: staticOrderMap.get(key) ?? 5000
+        });
+      }
+    });
+
+    const sortSection = (items: { member: PublicMember; order: number }[]) =>
+      items
+        .sort((a, b) => a.order - b.order || a.member.name.localeCompare(b.member.name))
+        .map((item) => item.member);
 
     return (
     {
-      activeExecBoard: mergedExec,
-      activeCommunityManagers: mergedCm,
-      activeHeads: mergedHeads,
-      activeJointHeads: mergedJoint,
-      activeSeniorCoordinators: mergedSenior
+      activeExecBoard: sortSection(sections.ec),
+      activeCommunityManagers: sortSection(sections.cm),
+      activeHeads: sortSection(sections.heads),
+      activeJointHeads: sortSection(sections.joint),
+      activeSeniorCoordinators: sortSection(sections.senior)
     });
   }, [dbRoster]);
 

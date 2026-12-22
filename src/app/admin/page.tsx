@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { verifyAdminSession, type AdminPageKey } from "@/lib/crud";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Calendar, ShieldAlert, LayoutDashboard, LogOut, Award, Users, BarChart3, FileClock, QrCode, ShieldCheck, UserCog, BadgeCheck } from "lucide-react";
+import { Calendar, ShieldAlert, LayoutDashboard, LogOut, Award, Users, BarChart3, FileClock, QrCode, ShieldCheck, UserCog, BadgeCheck, History } from "lucide-react";
 import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
 
 export default function AdminDashboard() {
@@ -189,7 +189,20 @@ export default function AdminDashboard() {
               <FileClock className="w-8 h-8 text-[#ff7900] mb-4 group-hover:scale-110 transition-transform" />
               <h3 className="text-lg font-bold text-white mb-1.5">Audit Log</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Inspect every admin change, actor email, field-level diff, and exact timestamp.
+                Admin and club management changes, actor email, field-level diffs, and exact timestamps.
+              </p>
+            </Link>
+            )}
+
+            {canAccess("participant_logs") && (
+            <Link 
+              href="/admin/participant-logs" 
+              className="group block bg-[#161922] border border-zinc-800 rounded-2xl p-6 hover:border-[#ff7900] hover:shadow-[0_0_25px_rgba(255,121,0,0.15)] transition-all duration-300 hover:-translate-y-1"
+            >
+              <History className="w-8 h-8 text-[#ff7900] mb-4 group-hover:scale-110 transition-transform" />
+              <h3 className="text-lg font-bold text-white mb-1.5">Participant Profile Logs</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Separate log of participant profile edits, CSC ID updates, and registration changes.
               </p>
             </Link>
             )}
