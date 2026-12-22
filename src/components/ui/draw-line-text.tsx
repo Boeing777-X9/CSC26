@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 interface DrawLineTextProps {
   text?: string;
@@ -27,6 +27,7 @@ export const DrawLineText: React.FC<DrawLineTextProps> = ({
   as: Component = "h1",
 }) => {
   const [mounted, setMounted] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     setMounted(true);
@@ -36,8 +37,8 @@ export const DrawLineText: React.FC<DrawLineTextProps> = ({
   const defaultViewBox =
     viewBox ||
     (text.length > 18
-      ? `0 0 ${Math.max(1220, Math.round(text.length * 56 + 50))} 160`
-      : "0 0 960 160");
+      ? `0 0 ${Math.max(1240, Math.round(text.length * 56 + 60))} 160`
+      : "0 0 1000 160");
 
   const defaultFontSize = fontSize
     ? typeof fontSize === "number"
@@ -59,7 +60,7 @@ export const DrawLineText: React.FC<DrawLineTextProps> = ({
       {/* SVG Wordmark with clean stroke draw-line animation */}
       <svg
         viewBox={defaultViewBox}
-        className="w-full h-auto max-h-[140px] overflow-visible"
+        className="w-full h-auto max-h-[140px] overflow-hidden"
         aria-hidden="true"
       >
         <motion.text
@@ -73,11 +74,15 @@ export const DrawLineText: React.FC<DrawLineTextProps> = ({
           strokeLinejoin="round"
           className={`font-cyber font-black ${preserveCase ? "" : "uppercase"}`}
           letterSpacing={letterSpacing}
-          initial={{
-            strokeDasharray: strokeDash,
-            strokeDashoffset: strokeDash,
-            fillOpacity: 0,
-          }}
+          initial={
+            prefersReducedMotion
+              ? { strokeDasharray: strokeDash, strokeDashoffset: 0, fillOpacity: 1 }
+              : {
+                  strokeDasharray: strokeDash,
+                  strokeDashoffset: strokeDash,
+                  fillOpacity: 0,
+                }
+          }
           animate={
             mounted
               ? {
@@ -86,17 +91,21 @@ export const DrawLineText: React.FC<DrawLineTextProps> = ({
                 }
               : {}
           }
-          transition={{
-            strokeDashoffset: {
-              duration: 1.6,
-              ease: [0.25, 1, 0.5, 1],
-            },
-            fillOpacity: {
-              duration: 0.8,
-              ease: "easeOut",
-              delay: 0.9,
-            },
-          }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : {
+                  strokeDashoffset: {
+                    duration: 1.6,
+                    ease: [0.25, 1, 0.5, 1],
+                  },
+                  fillOpacity: {
+                    duration: 0.8,
+                    ease: "easeOut",
+                    delay: 0.9,
+                  },
+                }
+          }
           style={{
             fill: color,
             fontSize: defaultFontSize,

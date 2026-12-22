@@ -73,7 +73,7 @@ export function GalleryShowcase() {
             type="button"
             onClick={() => setActiveIndex(null)}
             aria-label="Close photo"
-            className="absolute top-5 right-5 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white transition hover:border-[#ff7900] hover:text-[#ff7900] cursor-pointer"
+            className="absolute top-4 right-4 sm:top-5 sm:right-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/80 text-white transition hover:border-[#ff7900] hover:text-[#ff7900] cursor-pointer touch-manipulation"
           >
             <X className="h-5 w-5" />
           </button>
@@ -85,7 +85,7 @@ export function GalleryShowcase() {
               setActiveIndex((activeIndex - 1 + photos.length) % photos.length);
             }}
             aria-label="Previous photo"
-            className="absolute left-4 sm:left-6 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white transition hover:border-[#ff7900] hover:text-[#ff7900] cursor-pointer"
+            className="absolute left-3 sm:left-6 bottom-6 sm:bottom-auto z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/80 text-white transition hover:border-[#ff7900] hover:text-[#ff7900] cursor-pointer touch-manipulation"
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
@@ -115,7 +115,7 @@ export function GalleryShowcase() {
               setActiveIndex((activeIndex + 1) % photos.length);
             }}
             aria-label="Next photo"
-            className="absolute right-4 sm:right-6 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white transition hover:border-[#ff7900] hover:text-[#ff7900] cursor-pointer"
+            className="absolute right-3 sm:right-6 bottom-6 sm:bottom-auto z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/80 text-white transition hover:border-[#ff7900] hover:text-[#ff7900] cursor-pointer touch-manipulation"
           >
             <ChevronRight className="h-6 w-6" />
           </button>

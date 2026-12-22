@@ -120,11 +120,14 @@ export default function VantaFogBackground({
             vantaEffectRef.current = null;
           }
 
+          const isMobile = window.innerWidth < 768;
+          const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
           vantaEffectRef.current = w.VANTA.FOG({
             el: containerRef.current,
             THREE: w.THREE,
-            mouseControls: options?.mouseControls ?? true,
-            touchControls: options?.touchControls ?? true,
+            mouseControls: options?.mouseControls ?? !isMobile,
+            touchControls: options?.touchControls ?? false,
             gyroControls: options?.gyroControls ?? false,
             minHeight: options?.minHeight ?? 200.0,
             minWidth: options?.minWidth ?? 200.0,
@@ -133,7 +136,7 @@ export default function VantaFogBackground({
             lowlightColor: effectiveLowlight,
             baseColor: effectiveBase,
             blurFactor: effectiveBlur,
-            speed: effectiveSpeed,
+            speed: prefersReducedMotion ? 0.15 : effectiveSpeed,
             zoom: effectiveZoom,
           });
 

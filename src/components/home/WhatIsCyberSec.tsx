@@ -145,7 +145,7 @@ export default function WhatIsCyberSec() {
           aria-labelledby="security-topic-title"
         >
           <div
-            className="relative w-full max-w-lg rounded-2xl border border-[#ff7900]/70 bg-[#090a0f] p-6 sm:p-7 text-white shadow-[0_0_40px_rgba(255,121,0,0.28)]"
+            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-[#ff7900]/70 bg-[#090a0f] p-5 sm:p-7 text-white shadow-[0_0_40px_rgba(255,121,0,0.28)]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Row: Topic Badge on Left, Club Logo + Close on Right */}
