@@ -46,10 +46,15 @@ export const metadata: Metadata =
 {
   metadataBase: new URL("https://csc-26.vercel.app"),
   title: "CYBER SPACE CLUB | Manipal University Jaipur",
-  description: "The flagship student cybersecurity society at MUJ",
+  description:
+    "Cyber Space Club at Manipal University Jaipur (MUJ) — student-led cybersecurity society hosting CTFs, workshops, hackathons, and security research.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: "CYBER SPACE CLUB | Manipal University Jaipur",
-    description: "The flagship student cybersecurity society at MUJ — CTFs, workshops and hackathons.",
+    description:
+      "Cyber Space Club at Manipal University Jaipur (MUJ) — student-led cybersecurity society hosting CTFs, workshops, hackathons, and security research.",
     url: "/",
     siteName: "Cyber Space Club, MUJ",
     type: "website",
@@ -58,9 +63,39 @@ export const metadata: Metadata =
   twitter: {
     card: "summary_large_image",
     title: "CYBER SPACE CLUB | Manipal University Jaipur",
-    description: "The flagship student cybersecurity society at MUJ — CTFs, workshops and hackathons.",
+    description:
+      "Cyber Space Club at Manipal University Jaipur (MUJ) — student-led cybersecurity society hosting CTFs, workshops, hackathons, and security research.",
     images: ["/images/csc-3d-shield.png"],
   },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://csc-26.vercel.app/#organization",
+      name: "Cyber Space Club, Manipal University Jaipur",
+      alternateName: "CSC MUJ",
+      url: "https://csc-26.vercel.app",
+      logo: "https://csc-26.vercel.app/images/csc-3d-shield.png",
+      description:
+        "Cyber Space Club at Manipal University Jaipur (MUJ) — student-led cybersecurity society hosting CTFs, workshops, hackathons, and security research.",
+      parentOrganization: {
+        "@type": "CollegeOrUniversity",
+        name: "Manipal University Jaipur",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://csc-26.vercel.app/#website",
+      url: "https://csc-26.vercel.app",
+      name: "CYBER SPACE CLUB | Manipal University Jaipur",
+      publisher: {
+        "@id": "https://csc-26.vercel.app/#organization",
+      },
+    },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -84,6 +119,10 @@ export default function RootLayout({
       className={`dark ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${orbitron.variable} ${chakraPetch.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-black text-white font-sans antialiased relative overflow-x-clip">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <GlobalShaderBackground />
         <Navbar />
         <div className="flex-1 min-w-0">{children}</div>
