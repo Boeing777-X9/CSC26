@@ -14,6 +14,7 @@ import {
   type AdminPageKey
 } from "@/lib/crud";
 import { Plus, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
+import { HoldToConfirmButton } from "@/components/ui/microinteractions";
 
 export default function AdminAccessPage()
 {
@@ -183,10 +184,6 @@ export default function AdminAccessPage()
     {
       return;
     }
-    if (!confirm(`Remove admin access for ${row.email}?`))
-    {
-      return;
-    }
     setStatusError(null);
     const { error } = await removeAdminPermission(supabase, row.id, row.email);
     if (error)
@@ -328,14 +325,14 @@ export default function AdminAccessPage()
                         />
                         <span>Super Admin</span>
                       </label>
-                      <button
-                        type="button"
-                        onClick={() => handleRemove(row)}
-                        className="text-zinc-400 hover:text-rose-400 p-1.5 cursor-pointer"
-                        title="Remove admin"
+                      <HoldToConfirmButton
+                        onConfirm={() => handleRemove(row)}
+                        holdLabel="Hold..."
+                        title="Hold to remove admin access"
+                        className="text-zinc-400 hover:text-rose-400 p-1.5 rounded-lg cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button>
+                      </HoldToConfirmButton>
                     </div>
                   )}
                 </div>

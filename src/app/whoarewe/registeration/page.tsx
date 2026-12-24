@@ -16,7 +16,12 @@ import {
   type RegistrationRow,
   type TeamRow
 } from "@/lib/crud";
-import { CheckCircle2, Download, ExternalLink, ShieldAlert, Search } from "lucide-react";
+import { CheckCircle2, Copy, Download, ExternalLink, ShieldAlert, Search } from "lucide-react";
+import {
+  EmptyStateTransition,
+  FloatingSelectionToolbar,
+  TableSkeletonRows,
+} from "@/components/ui/microinteractions";
 
 function AdminRegistrationsContent()
 {
@@ -39,6 +44,8 @@ function AdminRegistrationsContent()
   });
   const [teamsById, setTeamsById] = useState<Record<string, TeamRow>>({});
   const [loadingData, setLoadingData] = useState(false);
+  const [selectedRegIds, setSelectedRegIds] = useState<Set<string>>(new Set());
+  const [copiedSelectedEmails, setCopiedSelectedEmails] = useState(false);
 
   const loadData = useCallback(async () =>
   {
@@ -407,6 +414,24 @@ function AdminRegistrationsContent()
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="bg-zinc-900 text-zinc-400 font-mono text-[11px] uppercase border-b border-zinc-800">
                 <tr>
+                  <th className="px-4 py-3.5 w-10">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all registrations"
+                      checked={
+                        filteredRegistrations.length > 0 &&
+                        filteredRegistrations.every((r) => selectedRegIds.has(r.id))
+                      }
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedRegIds(new Set(filteredRegistrations.map((r) => r.id)));
+                        } else {
+                          setSelectedRegIds(new Set());
+                        }
+                      }}
+                      className="w-4 h-4 accent-[#ff7900] cursor-pointer"
+                    />
+                  </th>
                   <th className="px-4 py-3.5">CSC ID</th>
                   <th className="px-4 py-3.5">Participant</th>
                   <th className="px-4 py-3.5">Course &amp; Year</th>
@@ -418,15 +443,23 @@ function AdminRegistrationsContent()
               </thead>
               <tbody className="divide-y divide-zinc-800/60">
                 {loadingData ? (
-                  <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-zinc-400 font-mono">
-                      Loading registrations...
-                    </td>
-                  </tr>
+                  <TableSkeletonRows rows={6} cols={8} />
                 ) : filteredRegistrations.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-zinc-500">
-                      No registrations found.
+                    <td colSpan={8} className="p-4">
+                      <EmptyStateTransition
+                        icon={<Search className="w-6 h-6 text-[#ff7900]" />}
+                        title="No Registrations Found"
+                        description="No registrations matched your current filter or search query."
+                        onReset={
+                          searchQuery || selectedEventId !== "all"
+                            ? () => {
+                                setSearchQuery("");
+                                setSelectedEventId("all");
+                              }
+                            : undefined
+                        }
+                      />
                     </td>
                   </tr>
                 ) : (
@@ -435,8 +468,30 @@ function AdminRegistrationsContent()
                     const team = reg.team_id ? teamsById[reg.team_id] : undefined;
                     const utr = reg.utr_number || team?.utr_number;
                     const proof = reg.payment_proof_url || team?.payment_proof_url;
+                    const isSelected = selectedRegIds.has(reg.id);
                     return (
-                      <tr key={reg.id} className="hover:bg-zinc-800/20">
+                      <tr
+                        key={reg.id}
+                        className={`transition-colors ${
+                          isSelected ? "bg-[#ff7900]/10" : "hover:bg-zinc-800/20"
+                        }`}
+                      >
+                        <td className="px-4 py-3.5">
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${reg.name}`}
+                            checked={isSelected}
+                            onChange={() => {
+                              setSelectedRegIds((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(reg.id)) next.delete(reg.id);
+                                else next.add(reg.id);
+                                return next;
+                              });
+                            }}
+                            className="w-4 h-4 accent-[#ff7900] cursor-pointer"
+                          />
+                        </td>
                         <td className="px-4 py-3.5 font-mono text-xs text-[#ff7900]">
                           {reg.cyberspace_id || "Pending"}
                         </td>
@@ -604,6 +659,43 @@ function AdminRegistrationsContent()
           </div>
         </div>
       </div>
+
+      <FloatingSelectionToolbar
+        selectedLabels={filteredRegistrations
+          .filter((r) => selectedRegIds.has(r.id))
+          .map((r) => r.name)}
+        onClear={() => setSelectedRegIds(new Set())}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={async () => {
+                const emails = filteredRegistrations
+                  .filter((r) => selectedRegIds.has(r.id) && r.email)
+                  .map((r) => r.email)
+                  .join(", ");
+                if (emails) {
+                  await navigator.clipboard.writeText(emails);
+                  setCopiedSelectedEmails(true);
+                  setTimeout(() => setCopiedSelectedEmails(false), 1800);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-mono text-white hover:border-[#ff7900]/50 transition-colors cursor-pointer"
+            >
+              <Copy className="w-3.5 h-3.5 text-[#ff7900]" />
+              {copiedSelectedEmails ? "Copied Emails" : "Copy Emails"}
+            </button>
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#ff7900] px-3 py-1.5 text-xs font-mono font-bold text-black hover:bg-[#ff8f2b] transition-colors cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export CSV
+            </button>
+          </>
+        }
+      />
     </div>
   );
 }

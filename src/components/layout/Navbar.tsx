@@ -193,7 +193,7 @@ export default function Navbar() {
                   href={link.href}
                   className={cn(
                     "relative inline-flex items-center justify-center py-1 px-2 text-xs sm:text-[13px] lg:text-[13.5px] font-medium rounded-md transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900]",
-                    active ? "text-white" : "text-white/70 hover:text-white"
+                    active ? "text-white" : "text-white/85 hover:text-white"
                   )}
                 >
                   {link.label}
@@ -283,7 +283,7 @@ export default function Navbar() {
                         "min-h-[44px] px-3.5 py-2.5 text-sm font-medium rounded-xl transition-colors duration-200 flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900]",
                         active
                           ? "text-white bg-white/10"
-                          : "text-white/75 hover:text-white hover:bg-white/5"
+                          : "text-white/85 hover:text-white hover:bg-white/5"
                       )}
                     >
                       <span className="relative flex items-center gap-2">

@@ -23,6 +23,10 @@ import {
 import { getStoredParticipantToken, saveStoredParticipantIdentity } from "@/lib/participantProfile";
 const EventPassCard = dynamic(() => import("@/components/events/EventPassCard"), { ssr: false });
 import {
+  FormProgressBar,
+  ParticleBurst,
+} from "@/components/ui/microinteractions";
+import {
   MUJ_COURSE_GROUPS,
   calculateYearFromRegNo,
   extractUtrFromOcrText
@@ -1176,8 +1180,9 @@ function EventFormsContent()
   {
     return (
       <div className="min-h-[calc(100vh-80px)] px-4 pt-8 pb-12 sm:px-8">
-        <div className="mx-auto max-w-xl rounded-xl border border-white/10 bg-black/55 p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-5">
+        <div className="mx-auto max-w-xl rounded-xl border border-white/10 bg-black/55 p-6 sm:p-8 space-y-6 relative overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-5 relative">
+            <ParticleBurst trigger={Boolean(submitted)} className="absolute left-1/2 top-4" />
             <div className="space-y-1">
               <span className="text-xs font-mono uppercase tracking-wider text-[#ff7900]">
                 Registration Confirmed
@@ -1431,6 +1436,24 @@ function EventFormsContent()
               />
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
+                <FormProgressBar
+                  completed={
+                    [
+                      name.trim().length > 0,
+                      Boolean(computedYear),
+                      course.trim().length > 0,
+                      phone.replace(/\D/g, "").length >= 10,
+                      ...(event.is_team_event
+                        ? [teamMode === "create" ? teamName.trim().length > 0 : Boolean(teamSummary)]
+                        : []),
+                      ...(requiresPayment
+                        ? [Boolean(paymentProofUrl) || utrNumber.trim().length >= 6]
+                        : []),
+                    ].filter(Boolean).length
+                  }
+                  total={4 + (event.is_team_event ? 1 : 0) + (requiresPayment ? 1 : 0)}
+                  label="Registration Progress"
+                />
                 <div className="flex items-center justify-between gap-4 pb-3.5 border-b border-white/10">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="font-mono text-xs font-semibold text-[#ff7900] shrink-0">

@@ -4,6 +4,9 @@ export const metadata = {
   title: "Gallery | CYBER SPACE CLUB MUJ",
   description:
     "Explore scenes, events, hackathons, and moments captured at CYBER SPACE CLUB Manipal University Jaipur.",
+  alternates: {
+    canonical: "/gallery",
+  },
 };
 
 export default function GalleryPage() {

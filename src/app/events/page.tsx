@@ -11,7 +11,12 @@ import { syncVisitorProfile } from "@/lib/trackSocialClick";
 import DrawLineText from "@/components/ui/draw-line-text";
 import CurvedTextLoop from "@/components/ui/curved-text-loop";
 import SpotlightCard from "@/components/ui/spotlight-card";
-import { ScrollingLoader } from "@/components/ui/ScrollingLoader";
+import {
+  EmptyStateTransition,
+  EventCardSkeletonGrid,
+  ParticleBurst,
+  SkeletonTransition,
+} from "@/components/ui/microinteractions";
 import { 
   Calendar, Award, Download, Search, CheckCircle2, X, 
   MapPin, Clock, AlertCircle, ExternalLink, ArrowRight,
@@ -395,11 +400,10 @@ export default function EventsPage() {
           </div>
         </div>
 
-        {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <ScrollingLoader />
-          </div>
-        ) : (
+        <SkeletonTransition
+          loading={loading}
+          skeleton={<EventCardSkeletonGrid count={6} />}
+        >
           <div className="space-y-10">
             {upcomingEvents.length > 0 && (
               <div className="space-y-4 pt-1 pb-2">
@@ -538,20 +542,25 @@ export default function EventsPage() {
                     </SpotlightCard>
                   ))
                 ) : (
-                  <div className="col-span-full text-center py-16 bg-[#161922] rounded-2xl border border-slate-800">
-                    <Calendar className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-                    <h3 className="text-lg font-bold text-white">No Events Found</h3>
-                    <p className="text-slate-400 text-sm mt-1">
-                      {searchQuery.trim()
+                  <EmptyStateTransition
+                    className="col-span-full"
+                    icon={<Calendar className="w-6 h-6 text-[#ff7900]" />}
+                    title="No Events Found"
+                    description={
+                      searchQuery.trim()
                         ? `No past events matched "${searchQuery.trim()}"${selectedYear === "All" ? "" : ` in ${selectedYear}`}.`
-                        : `No past events found for ${selectedYear}.`}
-                    </p>
-                  </div>
+                        : `No past events found for ${selectedYear}.`
+                    }
+                    onReset={() => {
+                      setSearchQuery("");
+                      setSelectedYear("All");
+                    }}
+                  />
                 )}
               </div>
             </section>
           </div>
-        )}
+        </SkeletonTransition>
       </div>
 
       {selectedEventForCertificate && (() => {
@@ -792,8 +801,9 @@ export default function EventsPage() {
                         {hasSearched && (
                           <div className="pt-1">
                             {verifiedCert ? (
-                              <div className="space-y-2.5">
-                                <div className="flex items-center justify-between text-xs text-zinc-300">
+                              <div className="space-y-2.5 relative">
+                                <div className="flex items-center justify-between text-xs text-zinc-300 relative">
+                                  <ParticleBurst trigger={Boolean(verifiedCert)} className="absolute left-12 top-2" />
                                   <span className="font-mono uppercase tracking-wider text-[#ff7900]">
                                     Verified · {verifiedCert.participantName}
                                   </span>

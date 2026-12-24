@@ -23,6 +23,7 @@ import {
   ExternalLink,
   Users
 } from "lucide-react";
+import { HoldToConfirmButton } from "@/components/ui/microinteractions";
 
 interface EventFormState
 {
@@ -315,10 +316,6 @@ export default function AdminEventsPage()
 
   const handleDelete = async (id: string) =>
   {
-    if (!confirm("Are you sure you want to delete this event? This cannot be undone."))
-    {
-      return;
-    }
     setLoading(true);
     await deleteEvent(supabase, id);
     await fetchEvents();
@@ -435,13 +432,14 @@ export default function AdminEventsPage()
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(event.id)}
-                          className="text-zinc-400 hover:text-rose-500 transition-colors p-1 cursor-pointer"
+                        <HoldToConfirmButton
+                          onConfirm={() => handleDelete(event.id)}
+                          holdLabel="Hold to Delete"
+                          title="Hold to delete event"
+                          className="text-zinc-400 hover:text-rose-500 transition-colors p-1.5 rounded-lg cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
-                        </button>
+                        </HoldToConfirmButton>
                       </div>
                     </td>
                   </tr>

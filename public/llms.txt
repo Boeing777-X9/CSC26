@@ -1,0 +1,20 @@
+# Cyber Space Club — Manipal University Jaipur (CSC MUJ)
+
+> Cyber Space Club is the flagship student-led cybersecurity society at Manipal University Jaipur (MUJ), focused on Capture The Flag (CTF) competitions, hands-on security workshops, hackathons, and cybersecurity research.
+
+## Key Pages
+- Home (`/`): Overview of Cyber Space Club, mission, cybersecurity focus areas, and club highlights.
+- Events (`/events`): Upcoming and past CTFs, workshops, hackathons, and registration details.
+- Teams (`/teams`): Club leadership, core committee, and domain teams.
+- Gallery (`/gallery`): Photos and highlights from club events and hackathons.
+- Documentation (`/docs`): Technical documentation and guides for CSC MUJ platforms and workflows.
+- Certificates (`/certificates`): Verification and lookup for event and workshop certificates.
+
+## Focus Areas
+- Capture The Flag (CTF) challenges and competitive security training
+- Hands-on cybersecurity workshops, red/blue teaming, and secure coding
+- Hackathons, technical talks, and student-led security research
+
+## Affiliation
+- Institution: Manipal University Jaipur (MUJ), Jaipur, Rajasthan, India
+- Website: https://csc-26.vercel.app

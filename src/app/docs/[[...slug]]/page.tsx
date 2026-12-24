@@ -55,5 +55,8 @@ export function generateMetadata({ params }: DocsPageProps): Metadata
   {
     title: `${page.data.title} | CSC MUJ Docs`,
     description: page.data.description,
+    alternates: {
+      canonical: `/${["docs", ...(params.slug ?? [])].join("/")}`,
+    },
   });
 }

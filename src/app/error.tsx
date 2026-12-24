@@ -19,7 +19,7 @@ export default function Error({
     <div className="min-h-[calc(100vh-80px)] w-full flex flex-col items-center justify-center px-4 py-12 overflow-hidden">
       <RetroTvErrorCard statusCode="500" screenText=" ERROR" />
       <div className="mt-4 flex flex-col items-center gap-3 text-center">
-        <p className="text-sm font-mono text-zinc-400">
+        <p className="text-sm font-mono text-zinc-300">
           Something went wrong while rendering this page.
         </p>
         <div className="flex items-center gap-3">
